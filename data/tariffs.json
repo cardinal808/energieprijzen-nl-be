@@ -267,8 +267,9 @@
           "periods": [
             {
               "from": "2026-11-30",
-              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Tibber publiceert de opslag niet vooraf: gebruiker vult zelf in" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Onbekend: gebruiker vult zelf in" }
+              "markup_import": { "value": 0.018, "unit": "EUR/kWh", "source": "https://tibber.com/nl/stroomprijs", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "FAQ: verkoopvergoeding 0,0180 per kWh is even hoog als de inkoopvergoeding; klopt met de all-in kwartierprijzen van 29-11 t/m 1-12-2026 (0,0180 incl. btw)" },
+              "markup_export": { "value": -0.018, "unit": "EUR/kWh", "source": "https://tibber.com/nl/stroomprijs", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Verkoopvergoeding 0,0180 per kWh wordt op teruglevering ingehouden; buiten saldering dus beursprijs min 0,018 (afgeleid)" },
+              "markup_export_in_saldo": { "value": 0.0, "unit": "EUR/kWh", "source": "https://tibber.com/nl/stroomprijs", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "FAQ: teruglevering = beursprijs + inkoopvergoeding + energiebelasting + btw min verkoopvergoeding 0,0180; die vallen tegen elkaar weg" }
             }
           ]
         }
