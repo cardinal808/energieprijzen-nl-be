@@ -38,9 +38,9 @@ def q(start: datetime, market: float, buy: BuyParts, sell: SellParts) -> PricePo
 
 @pytest.mark.parametrize("market", [-0.25, -0.01, 0.0, 0.05, 0.4])
 def test_buy_is_sum_of_parts(market):
-    parts = BuyParts(markup=0.02, energy_tax=0.09, network=0.01, levies=0.003, vat=0.03, bonus=0.004)
+    parts = BuyParts(markup=0.02, energy_tax=0.09, network=0.01, levies=0.003, vat=0.03)
     p = q(T0, market, parts, SellParts())
-    expected = market + 0.02 + 0.09 + 0.01 + 0.003 + 0.03 - 0.004
+    expected = market + 0.02 + 0.09 + 0.01 + 0.003 + 0.03
     assert p.buy == pytest.approx(expected, abs=SUM_TOLERANCE)
     assert p.as_dict()["buy"] == pytest.approx(compose_buy(market, parts))
 
@@ -192,7 +192,7 @@ def test_buy_attributes_schema_1():
     assert attrs["tariff_checked"] == "2026-11-01"
     assert [r["value"] for r in attrs["raw_today"]] == [p.buy for p in today]
     assert attrs["prices"][0].keys() >= {"start", "end", "market", "buy", "sell", "buy_parts", "sell_parts"}
-    assert set(attrs["prices"][0]["buy_parts"]) == {"markup", "energy_tax", "network", "levies", "vat", "bonus"}
+    assert set(attrs["prices"][0]["buy_parts"]) == {"markup", "energy_tax", "network", "levies", "vat"}
     assert set(attrs["prices"][0]["sell_parts"]) == {"markup", "energy_tax", "vat", "bonus"}
 
 

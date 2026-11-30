@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (P3, rekenregels na de reactie van ZEPHYR)
+
+- R1: nieuw veld `solar_bonus_window` (`"daylight"` of `null`). `price_points()` krijgt een `daylight`-functie van de afnemer; bij een venster zonder daglichtinformatie volgt een fout. Zonneplan staat op `"daylight"`.
+- R2: `sell_in_saldo = (markt + markup_export_in_saldo + energiebelasting) × (1 + btw) + bonus`. Nieuw veld `markup_export_in_saldo`, standaard de opslag afname; een eigen waarde van de gebruiker (incl. btw) gaat voor.
+- R3: geen bonus meer in `buy` en `buy_parts`.
+- R5: `export_vat` geldt alleen voor `sell` buiten de saldering (vastgelegd in de documentatie).
+- Testvectoren: per kwartier een veld `daylight` (vaste regel 08:00–17:00 lokale tijd, staat in het document) en een extra vector met een ongelijke opslag binnen de saldering.
+
 ## Tabel 2026-11-30 (P3, deel 1)
 
 Alleen data; de kern blijft 0.4.0.

@@ -32,7 +32,6 @@ class BuyParts:
     network: float = 0.0
     levies: float = 0.0
     vat: float = 0.0
-    bonus: float = 0.0
 
     def as_dict(self) -> dict[str, float]:
         return {
@@ -41,7 +40,6 @@ class BuyParts:
             "network": self.network,
             "levies": self.levies,
             "vat": self.vat,
-            "bonus": self.bonus,
         }
 
 
@@ -70,16 +68,8 @@ class SellParts:
 
 
 def compose_buy(market: float, parts: BuyParts) -> float:
-    """buy = market + markup + energy_tax + network + levies + vat - bonus."""
-    return (
-        market
-        + parts.markup
-        + parts.energy_tax
-        + parts.network
-        + parts.levies
-        + parts.vat
-        - parts.bonus
-    )
+    """buy = market + markup + energy_tax + network + levies + vat."""
+    return market + parts.markup + parts.energy_tax + parts.network + parts.levies + parts.vat
 
 
 def compose_sell(market: float, parts: SellParts) -> float:

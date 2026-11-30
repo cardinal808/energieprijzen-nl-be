@@ -118,6 +118,7 @@
                 "note": "Overdag bij positieve prijs, tot 7.500 kWh/jaar; venster en jaargrens niet gemodelleerd"
               },
               "solar_bonus_base": "market_plus_markup",
+              "solar_bonus_window": "daylight",
               "export_vat": false,
               "export_rule": "Marktprijs + 0,02 + 10% bonus over (marktprijs + 0,02)."
             },
@@ -149,6 +150,7 @@
                 "note": "Overdag bij positieve prijs, tot 7.500 kWh/jaar; venster en jaargrens niet gemodelleerd"
               },
               "solar_bonus_base": "market_plus_markup",
+              "solar_bonus_window": "daylight",
               "export_vat": true,
               "export_rule": "Na 1-1-2027: marktprijs incl. btw + 0,02 + 10% bonus (eigen site)."
             }

@@ -25,6 +25,18 @@ USER_VALUES_FOR_NULL = {"markup_import": 0.0242, "markup_export": -0.0218}
 
 VECTOR_DAYS = (date(2026, 12, 1), date(2027, 1, 5))
 
+# Fixed daylight rule for the vectors only (the consumer uses sun up/down):
+# local time from 08:00 up to 17:00.
+DAYLIGHT_LOCAL_HOURS = (8, 17)
+
+# Extra vector: a custom supplier with a different markup within netting.
+SALDO_CASE = {"markup_import": 0.0242, "markup_export": -0.0218, "markup_export_in_saldo": -0.0219}
+
+
+def vector_daylight(start: datetime) -> bool:
+    h = start.astimezone(TZ).hour
+    return DAYLIGHT_LOCAL_HOURS[0] <= h < DAYLIGHT_LOCAL_HOURS[1]
+
 
 def market_day(day: date) -> list[MarketPrice]:
     """Deterministic quarter prices for a local day, including negatives."""
@@ -45,10 +57,11 @@ def _r(x: float | None) -> float | None:
 
 def _compute(table, supplier, day, user, market):
     rates = resolve_rates(table, supplier, day, user)
-    pts = price_points(market, rates)
+    pts = price_points(market, rates, vector_daylight)
     return [
         {
             "start": p.start.isoformat(),
+            "daylight": vector_daylight(p.start),
             "market": _r(p.market),
             "buy": _r(p.buy),
             "sell": _r(p.sell),
@@ -64,10 +77,12 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
     """Vectors for every NL supplier in the table and a 'custom' supplier."""
     vectors = []
     suppliers = sorted(k for k, s in table["suppliers"].items() if s["country"] == "NL")
-    for supplier in suppliers + ["custom"]:
+    cases: list[tuple[str, dict[str, float] | None]] = [(s, None) for s in suppliers + ["custom"]]
+    cases.append(("custom", SALDO_CASE))
+    for supplier, fixed in cases:
         for day in VECTOR_DAYS:
             market = market_day(day)
-            user: dict[str, float] = {}
+            user: dict[str, float] = dict(fixed or {})
             try:
                 expected = _compute(table, supplier, day, user, market)
             except ValueMissing:
@@ -89,6 +104,11 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
         "format": 1,
         "core_version": __version__,
         "tolerance": TOLERANCE,
+        "daylight": {
+            "rule": "local time from start hour up to end hour; consumers use their own daylight",
+            "timezone": "Europe/Amsterdam",
+            "local_hours": list(DAYLIGHT_LOCAL_HOURS),
+        },
         "units": "EUR/kWh",
         "vectors": vectors,
     }

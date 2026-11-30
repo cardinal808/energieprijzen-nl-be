@@ -130,10 +130,12 @@
         "from": { "$ref": "#/$defs/date" },
         "markup_import": { "$ref": "#/$defs/tariffValue" },
         "markup_export": { "$ref": "#/$defs/tariffValue" },
+        "markup_export_in_saldo": { "$ref": "#/$defs/tariffValue" },
         "factor": { "$ref": "#/$defs/tariffValue" },
         "fixed_per_day": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus_base": { "enum": ["market", "market_plus_markup"] },
+        "solar_bonus_window": { "enum": ["daylight", null] },
         "export_vat": { "type": "boolean" },
         "export_rule": { "type": "string" },
         "rounding": {
