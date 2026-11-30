@@ -1,5 +1,13 @@
 # Changelog
 
+## Tabel 2026-11-30 (P3, deel 1)
+
+Alleen data; de kern blijft 0.4.0.
+
+- DELTA Energie: inkoopvergoeding 0,012548 incl. btw en teruglevering tegen beursprijs (`markup_export` 0, `export_vat` false), uit de consumentenfolder van 23-4-2026.
+- EnergyZero: `markup_export` −0,02242 buiten saldering, uit de eigen supportpagina.
+- Nog `null` (geen bedrag op de eigen site gevonden): NextEnergy, easyEnergy, Energiedirect, Tibber, Frank Energie.
+
 ## 0.4.0 (P2b)
 
 - Publicatie naar GitHub Pages onder `/v2/`: `tariffs.json`, `tariffs.schema.json`, `meta.json` (datum, versie, commit, sha256) en `testvectors.json`. De workflow publiceert alleen als de tests slagen en de tabel het schema haalt.
