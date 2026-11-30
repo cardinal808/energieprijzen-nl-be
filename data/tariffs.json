@@ -227,12 +227,13 @@
       "name": "Energiedirect",
       "country": "NL",
       "parent": "essent",
+      "resolution_minutes": 60,
       "contracts": {
         "dynamic": {
           "periods": [
             {
               "from": "2026-11-30",
-              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Nog niet op eigen site gecontroleerd: gebruiker vult zelf in" },
+              "markup_import": { "value": 0.0205, "unit": "EUR/kWh", "source": "https://www.energiedirect.nl/energie/energiecontract/dynamisch", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Tariefopbouw op de pagina: inkoopvergoeding 0,02050 incl. btw (beursprijs 0,25938 + 0,02050 + energiebelasting 0,11085 = 0,39073)" },
               "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Nog niet op eigen site gecontroleerd: gebruiker vult zelf in" }
             }
           ]
