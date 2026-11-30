@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energieprijzen NL/BE",
+        "description": "Kies je land en je aanbieder. Staat je aanbieder er niet bij? Kies dan \"Andere aanbieder\"; je vult de bedragen dan zelf in.",
+        "data": {
+          "country": "Land",
+          "supplier": "Aanbieder"
+        }
+      },
+      "amounts": {
+        "title": "Eigen bedragen",
+        "description": "Bedragen in €/kWh incl. btw, zoals je aanbieder ze opgeeft. Verplicht omdat ze in de tabel onbekend zijn: {required}. De andere velden zijn optioneel; vul je ze in, dan gaan ze vóór de tabel.",
+        "data": {
+          "markup_import": "Inkoopvergoeding (afname)",
+          "markup_export": "Opslag teruglevering (negatief = je betaalt)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Deze aanbieder is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Eigen bedragen",
+        "description": "Bedragen in €/kWh incl. btw. Ingevulde bedragen gaan vóór de tarieventabel.",
+        "data": {
+          "markup_import": "Inkoopvergoeding (afname)",
+          "markup_export": "Opslag teruglevering (negatief = je betaalt)"
+        }
+      }
+    }
+  }
+}

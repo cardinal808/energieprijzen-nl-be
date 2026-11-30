@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energy prices NL/BE",
+        "description": "Choose your country and supplier. Choose \"Other supplier\" if yours is not listed; you then enter the amounts yourself.",
+        "data": {
+          "country": "Country",
+          "supplier": "Supplier"
+        }
+      },
+      "amounts": {
+        "title": "Your own amounts",
+        "description": "Amounts in €/kWh incl. VAT, as shown by your supplier. Required because they are unknown in the table: {required}. Other fields are optional; if you fill them in, they override the table.",
+        "data": {
+          "markup_import": "Purchase markup (import)",
+          "markup_export": "Feed-in markup (export; negative = you pay)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This supplier is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Your own amounts",
+        "description": "Amounts in €/kWh incl. VAT. Filled-in amounts override the tariff table.",
+        "data": {
+          "markup_import": "Purchase markup (import)",
+          "markup_export": "Feed-in markup (export; negative = you pay)"
+        }
+      }
+    }
+  }
+}

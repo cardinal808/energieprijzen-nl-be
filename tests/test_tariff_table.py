@@ -1,0 +1,98 @@
+"""Tariff table format 2: schema check, fallback and user values."""
+
+import copy
+import json
+from datetime import date
+
+import pytest
+
+from conftest import FIXTURES
+from core.tariff_table import (
+    TableInvalid,
+    ValueMissing,
+    active_period,
+    choose_table,
+    load_bundled,
+    missing_fields,
+    resolve,
+    validate,
+    validation_errors,
+)
+
+
+@pytest.fixture
+def example():
+    return json.loads((FIXTURES / "tariffs_example.json").read_text(encoding="utf-8"))
+
+
+def test_bundled_table_is_valid():
+    table = load_bundled()
+    assert table["format"] == 2
+
+
+def test_example_table_is_valid(example):
+    assert validation_errors(example) == []
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda t: t.update(format=1),
+        lambda t: t.pop("suppliers"),
+        lambda t: t["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"][1]["markup_import"].pop("source_incl_vat"),
+        lambda t: t["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"][1]["markup_import"].update(value="0,02"),
+        lambda t: t["suppliers"].update({"Met Hoofdletter": t["suppliers"]["voorbeeld"]}),
+        lambda t: t["countries"].update(DE={}),
+    ],
+)
+def test_invalid_tables_rejected(example, mutate):
+    bad = copy.deepcopy(example)
+    mutate(bad)
+    with pytest.raises(TableInvalid):
+        validate(bad)
+
+
+def test_choose_downloaded_when_valid(example):
+    choice = choose_table(example, None, bundled=load_bundled())
+    assert choice.origin == "downloaded"
+
+
+def test_broken_download_falls_back_to_last_good(example):
+    broken = copy.deepcopy(example)
+    broken["format"] = 1
+    choice = choose_table(broken, example, bundled=load_bundled())
+    assert choice.origin == "last_good"
+    assert choice.rejected and choice.rejected[0].startswith("downloaded")
+
+
+def test_everything_broken_falls_back_to_bundled():
+    choice = choose_table({"format": 9}, {"nope": True})
+    assert choice.origin == "bundled"
+    assert len(choice.rejected) == 2
+
+
+def test_active_period(example):
+    periods = example["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"]
+    assert active_period(periods, date(2025, 6, 1))["from"] == "2025-01-01"
+    assert active_period(periods, date(2026, 6, 1))["from"] == "2026-01-01"
+    assert active_period(periods, date(2024, 6, 1)) is None
+
+
+def test_null_value_must_be_filled_in_by_user(example):
+    period = example["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"][1]
+    assert missing_fields(period, ["markup_import", "markup_export"]) == ["markup_export"]
+    with pytest.raises(ValueMissing) as err:
+        resolve("markup_export", period["markup_export"])
+    assert err.value.field == "markup_export"
+    assert resolve("markup_export", period["markup_export"], user_value=-0.01) == -0.01
+
+
+def test_user_value_overrides_table(example):
+    period = example["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"][1]
+    assert resolve("markup_import", period["markup_import"]) == 0.0242
+    assert resolve("markup_import", period["markup_import"], user_value=0.015) == 0.015
+
+
+def test_absent_field_counts_as_missing(example):
+    period = example["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"][0]
+    assert missing_fields(period, ["markup_export"]) == ["markup_export"]
