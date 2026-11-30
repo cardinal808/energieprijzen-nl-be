@@ -28,12 +28,14 @@ Er wordt alleen gepubliceerd als alle tests slagen en de tabel het schema haalt.
 
 ## De tabel
 
-Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. Is een waarde onbekend, dan staat er `null`: de afnemer vraagt de gebruiker dan om het bedrag. Een bedrag dat de gebruiker zelf invult, gaat altijd vóór de tabel.
+Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. De waarden zijn standaardwaarden: een afnemer laat de gebruiker elk veld aanpassen, en een eigen bedrag gaat altijd vóór de tabel. Is een waarde onbekend, dan staat er `null` en moet de gebruiker het bedrag zelf invullen.
 
 ## Rekenregels (NL)
 
 - `buy = (markt + opslag + energiebelasting) × (1 + btw)`
-- `sell` = markt (× (1 + btw) als de aanbieder btw over teruglevering betaalt) + opslag teruglevering + bonus; dit is de regel buiten saldering. Binnen het saldo (tot 1-1-2027) levert teruglevering `sell_in_saldo` = `buy` op.
+- `sell` = markt (× (1 + btw) als de aanbieder btw over teruglevering betaalt) + opslag teruglevering + bonus; dit is de regel buiten saldering. `export_vat` geldt alleen hier.
+- Bonus: alleen bij een positieve marktprijs; met `solar_bonus_window: "daylight"` alleen in kwartieren die de afnemer als daglicht aanmerkt (`price_points(..., daylight=...)`). Geen bonus op afname.
+- Binnen het saldo (tot 1-1-2027): `sell_in_saldo = (markt + markup_export_in_saldo + energiebelasting) × (1 + btw) + bonus`. Zonder eigen waarde is `markup_export_in_saldo` de opslag afname, dus `buy` + bonus.
 - Uurprijzen worden vier gelijke kwartieren; aanbieders die per uur afrekenen krijgen het uurgemiddelde.
 
 ## Gebruiken in een afnemer

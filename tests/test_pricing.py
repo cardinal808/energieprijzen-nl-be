@@ -3,6 +3,7 @@
 Market prices are made up; expected values follow the documented rules.
 """
 
+import json
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -21,6 +22,10 @@ EB = 0.09161
 VAT = 0.21
 
 
+DAY_ALL = lambda _start: True  # noqa: E731
+NIGHT_ALL = lambda _start: False  # noqa: E731
+
+
 def quarters(*prices):
     return [
         MarketPrice(T0 + timedelta(minutes=15 * i), T0 + timedelta(minutes=15 * (i + 1)), p)
@@ -35,7 +40,7 @@ def table():
 
 def test_zonneplan_day(table):
     rates = resolve_rates(table, "zonneplan", DAY)
-    pts = price_points(quarters(0.10, -0.05), rates)
+    pts = price_points(quarters(0.10, -0.05), rates, DAY_ALL)
     markup = 0.02 / 1.21
     assert pts[0].buy == pytest.approx((0.10 + markup + EB) * 1.21, abs=SUM_TOLERANCE)
     # sell: market + 0.02 + 10% of (market + 0.02) when market > 0
@@ -44,12 +49,13 @@ def test_zonneplan_day(table):
     assert pts[1].sell == pytest.approx(-0.05 + 0.02, abs=SUM_TOLERANCE)
     assert pts[1].buy == pytest.approx((-0.05 + markup + EB) * 1.21, abs=SUM_TOLERANCE)
     assert rates.saldering is True
-    assert sell_in_saldo(pts[0], rates) == pts[0].buy
+    # within netting: buy value plus the bonus (R2)
+    assert sell_in_saldo(pts[0], rates) == pytest.approx(pts[0].buy + 0.1 * 0.12, abs=SUM_TOLERANCE)
 
 
 def test_zonneplan_2027_export_vat(table):
     rates = resolve_rates(table, "zonneplan", date(2027, 1, 5))
-    pts = price_points(quarters(0.10), rates)
+    pts = price_points(quarters(0.10), rates, DAY_ALL)
     assert rates.saldering is False
     assert rates.energy_tax == pytest.approx(0.088)
     assert pts[0].sell == pytest.approx(0.10 * 1.21 + 0.02 + 0.1 * 0.12, abs=SUM_TOLERANCE)
@@ -118,10 +124,10 @@ def test_custom_supplier(table):
 
 def test_parts_add_up(table):
     rates = resolve_rates(table, "zonneplan", DAY)
-    for p in price_points(quarters(0.3, 0.0, -0.4), rates):
+    for p in price_points(quarters(0.3, 0.0, -0.4), rates, DAY_ALL):
         bp, sp = p.buy_parts, p.sell_parts
         assert p.buy == pytest.approx(
-            p.market + bp.markup + bp.energy_tax + bp.network + bp.levies + bp.vat - bp.bonus
+            p.market + bp.markup + bp.energy_tax + bp.network + bp.levies + bp.vat
         )
         assert p.sell == pytest.approx(p.market + sp.markup + sp.energy_tax + sp.vat + sp.bonus)
 
@@ -129,3 +135,54 @@ def test_parts_add_up(table):
 def test_to_hourly_keeps_hours():
     hour = [MarketPrice(T0, T0 + timedelta(hours=1), 0.2)]
     assert to_hourly(hour) == hour
+
+
+def test_zonneplan_bonus_only_in_daylight(table):
+    rates = resolve_rates(table, "zonneplan", DAY)
+    assert rates.bonus_window == "daylight"
+    night = price_points(quarters(0.10), rates, NIGHT_ALL)
+    assert night[0].sell == pytest.approx(0.10 + 0.02, abs=SUM_TOLERANCE)
+    assert sell_in_saldo(night[0], rates) == pytest.approx(night[0].buy, abs=SUM_TOLERANCE)
+    with pytest.raises(ValueError):
+        price_points(quarters(0.10), rates)
+
+
+def test_daylight_per_quarter_for_hourly_supplier(table):
+    rates = resolve_rates(
+        table, "custom", DAY, {"markup_import": 0.0242, "markup_export": 0.0}
+    )
+    rates = type(rates)(**{**rates.__dict__, "resolution_minutes": 60, "solar_bonus": 0.1, "bonus_window": "daylight"})
+    pts = price_points(quarters(0.1, 0.1, 0.1, 0.1), rates, lambda s: s >= T0 + timedelta(minutes=30))
+    assert [p.sell_parts.bonus for p in pts] == pytest.approx([0.0, 0.0, 0.01, 0.01])
+
+
+def test_saldo_default_returns_import_markup(table):
+    # ANWB: 0,018 inkoopvergoeding, teruglevering buiten saldering zonder opslag;
+    # binnen saldering komt de inkoopvergoeding terug, dus gelijk aan buy.
+    rates = resolve_rates(table, "anwb_energie", DAY)
+    pts = price_points(quarters(0.10, 0.10, 0.10, 0.10), rates)
+    assert sell_in_saldo(pts[0], rates) == pytest.approx(pts[0].buy, abs=SUM_TOLERANCE)
+
+
+def test_saldo_own_markup_within_netting(table):
+    user = {"markup_import": 0.0242, "markup_export": -0.0218, "markup_export_in_saldo": -0.0219}
+    rates = resolve_rates(table, "custom", DAY, user)
+    pts = price_points(quarters(0.10), rates)
+    expected = (0.10 - 0.0219 / 1.21 + EB) * 1.21
+    assert sell_in_saldo(pts[0], rates) == pytest.approx(expected, abs=SUM_TOLERANCE)
+    assert sell_in_saldo(pts[0], rates) != pytest.approx(pts[0].buy)
+
+
+def test_saldo_markup_from_table(table):
+    t = json.loads(json.dumps(table))
+    period = t["suppliers"]["anwb_energie"]["contracts"]["dynamic"]["periods"][-1]
+    period["markup_export_in_saldo"] = {
+        "value": -0.01, "unit": "EUR/kWh", "source": "test", "checked": "2026-11-30",
+        "verified": False, "source_incl_vat": False,
+    }
+    rates = resolve_rates(t, "anwb_energie", DAY)
+    pts = price_points(quarters(0.10), rates)
+    assert sell_in_saldo(pts[0], rates) == pytest.approx((0.10 - 0.01 + EB) * 1.21, abs=SUM_TOLERANCE)
+    # user value wins over the table
+    rates = resolve_rates(t, "anwb_energie", DAY, {"markup_export_in_saldo": 0.0121})
+    assert rates.markup_export_in_saldo == pytest.approx(0.01)

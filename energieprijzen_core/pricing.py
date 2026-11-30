@@ -10,18 +10,27 @@ Choices (documented for review):
   + bonus. ``markup_export`` is the amount the customer receives on top of
   the market price as the supplier states it (negative = costs); it is not
   converted for VAT.
+- ``export_vat`` only applies to ``sell`` (outside netting). Within netting
+  VAT is always included (see ``sell_in_saldo``).
 - Bonus: ratio x base, only when the market price is positive. The base is
-  the market price, or market + markup_export. Daytime windows and yearly
-  caps are not modelled.
-- Within netting (NL until ``saldering_until``) the export earns the same
-  as the import price; that value is given per price as ``sell_in_saldo``.
-- User amounts (asked by the consumer, e.g. ZEPHYR) are EUR/kWh incl. VAT for the import markup and
-  as received for the export markup, and always win over the table.
+  the market price, or market + markup_export. With ``solar_bonus_window``
+  "daylight" the bonus only counts in quarters the consumer marks as
+  daylight (the consumer decides, e.g. sun up). Yearly caps are not
+  modelled. There is no bonus on import.
+- Within netting (NL until ``saldering_until``):
+  sell_in_saldo = (market + markup_export_in_saldo + energy_tax) x (1 + vat)
+  + bonus. ``markup_export_in_saldo`` defaults to the import markup (the
+  supplier gives the markup back when netting); a supplier that keeps an
+  amount within netting states it in the table.
+- The table holds default values. User amounts (asked by the consumer,
+  e.g. ZEPHYR) always win: EUR/kWh incl. VAT for the import markup and the
+  markup within netting, as received for the export markup.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -47,8 +56,10 @@ class SupplierRates:
     energy_tax: float  # excl. VAT
     markup_import: float  # excl. VAT
     markup_export: float  # as received
+    markup_export_in_saldo: float  # excl. VAT, within netting
     solar_bonus: float  # ratio, 0 = none
     bonus_base: str  # "market" | "market_plus_markup"
+    bonus_window: str | None  # None = always, "daylight"
     export_vat: bool
     saldering: bool
     resolution_minutes: int
@@ -113,6 +124,19 @@ def resolve_rates(
     if me_tv is not None:
         meta.append(_meta(me_tv))
 
+    ms_tv = period.get("markup_export_in_saldo")
+    if user.get("markup_export_in_saldo") is not None:
+        markup_export_in_saldo = to_excl_vat(
+            float(user["markup_export_in_saldo"]), source_incl_vat=True, vat_rate=vat
+        )
+    elif ms_tv is not None and ms_tv.get("value") is not None:
+        markup_export_in_saldo = to_excl_vat(
+            float(ms_tv["value"]), source_incl_vat=ms_tv["source_incl_vat"], vat_rate=vat
+        )
+        meta.append(_meta(ms_tv))
+    else:
+        markup_export_in_saldo = markup_import
+
     bonus_tv = period.get("solar_bonus")
     solar_bonus = 0.0
     if bonus_tv is not None and bonus_tv.get("value") is not None:
@@ -124,8 +148,10 @@ def resolve_rates(
         energy_tax=energy_tax,
         markup_import=markup_import,
         markup_export=me,
+        markup_export_in_saldo=markup_export_in_saldo,
         solar_bonus=solar_bonus,
         bonus_base=period.get("solar_bonus_base", "market"),
+        bonus_window=period.get("solar_bonus_window"),
         export_vat=bool(period.get("export_vat", False)),
         saldering=saldering,
         resolution_minutes=int(s.get("resolution_minutes", 15)) if s else 15,
@@ -149,8 +175,18 @@ def to_hourly(prices: list[MarketPrice]) -> list[MarketPrice]:
     return out
 
 
-def price_points(prices: list[MarketPrice], rates: SupplierRates) -> list[PricePoint]:
-    """All-in price per quarter."""
+def price_points(
+    prices: list[MarketPrice],
+    rates: SupplierRates,
+    daylight: Callable[[datetime], bool] | None = None,
+) -> list[PricePoint]:
+    """All-in price per quarter.
+
+    ``daylight(start)`` tells whether a quarter is daylight; it is needed
+    when the supplier's bonus only counts in daylight.
+    """
+    if rates.solar_bonus and rates.bonus_window == "daylight" and daylight is None:
+        raise ValueError("daylight is needed for a bonus with window 'daylight'")
     source = to_hourly(prices) if rates.resolution_minutes == 60 else prices
     points: list[PricePoint] = []
     for mp in source:
@@ -166,15 +202,25 @@ def price_points(prices: list[MarketPrice], rates: SupplierRates) -> list[PriceP
         if rates.solar_bonus and market > 0:
             base = market + rates.markup_export if rates.bonus_base == "market_plus_markup" else market
             bonus = max(base, 0.0) * rates.solar_bonus
-        sell_parts = SellParts(markup=rates.markup_export, vat=export_vat, bonus=bonus)
 
         cursor = mp.start
         while cursor < mp.end:
+            b = bonus
+            if b and rates.bonus_window == "daylight" and not daylight(cursor):  # type: ignore[misc]
+                b = 0.0
+            sell_parts = SellParts(markup=rates.markup_export, vat=export_vat, bonus=b)
             points.append(PricePoint(cursor, cursor + QUARTER, market, buy_parts, sell_parts))
             cursor += QUARTER
     return points
 
 
 def sell_in_saldo(point: PricePoint, rates: SupplierRates) -> float | None:
-    """Value of exported energy within the netting balance (NL until 2027)."""
-    return point.buy if rates.saldering else None
+    """Value of exported energy within the netting balance (NL until 2027).
+
+    (market + markup_export_in_saldo + energy_tax) x (1 + vat) + bonus;
+    None after netting ends.
+    """
+    if not rates.saldering:
+        return None
+    excl = point.market + rates.markup_export_in_saldo + rates.energy_tax
+    return excl * (1 + rates.vat_rate) + point.sell_parts.bonus
