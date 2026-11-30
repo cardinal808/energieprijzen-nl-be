@@ -95,19 +95,27 @@ def test_delta_consumer_folder(table):
     assert pts[0].sell == pytest.approx(avg, abs=SUM_TOLERANCE)
 
 
-@pytest.mark.parametrize(
-    "supplier",
-    ["energiedirect"],
-)
-def test_null_suppliers_need_user_values(table, supplier):
+def test_null_markups_need_user_values(table):
     with pytest.raises(ValueMissing):
-        resolve_rates(table, supplier, DAY)
-    rates = resolve_rates(table, supplier, DAY, {"markup_import": 0.0242, "markup_export": -0.0218})
+        resolve_rates(table, "custom", DAY)
+    rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.0242, "markup_export": -0.0218})
     pts = price_points(quarters(0.10, 0.10, 0.10, 0.10), rates)
     assert pts[0].buy == pytest.approx((0.10 + 0.0242 / 1.21 + EB) * 1.21, abs=SUM_TOLERANCE)
     assert pts[0].sell == pytest.approx(0.10 - 0.0218, abs=SUM_TOLERANCE)
     # user values are not table values: only VAT and energy tax count as tariff meta
     assert len(rates.meta) == 2
+
+
+def test_energiedirect_from_own_site(table):
+    with pytest.raises(ValueMissing):  # verkoopvergoeding is not published
+        resolve_rates(table, "energiedirect", DAY)
+    rates = resolve_rates(table, "energiedirect", DAY, {"markup_export": -0.02})
+    assert rates.resolution_minutes == 60
+    # tariefopbouw 30-11-2026 19:00: beursprijs 0,25938 incl. btw -> 0,39073
+    pts = price_points(quarters(*[0.25938 / 1.21] * 4), rates)
+    assert pts[0].buy == pytest.approx(0.39073, abs=2e-5)
+    # within netting the inkoopvergoeding comes back (same tariff as afname)
+    assert sell_in_saldo(pts[0], rates) == pytest.approx(pts[0].buy, abs=SUM_TOLERANCE)
 
 
 def test_user_value_overrides_table(table):

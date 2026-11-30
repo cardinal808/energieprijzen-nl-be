@@ -6,6 +6,7 @@
 - easyEnergy: `markup_import` 0,02178 incl. btw en `markup_export` 0 (geen extra kosten voor teruglevering), uit de eigen pagina Onze tarieven.
 - Frank Energie: `markup_import` 0,015 excl. btw (0,01815 incl.), afgeleid uit de markt- en all-in-prijzen op frankenergie.nl; klopt voor elk uur van 29-11 t/m 1-12-2026. `markup_export` blijft `null`.
 - Tibber: `markup_import` 0,018 incl. btw, `markup_export` −0,018 en `markup_export_in_saldo` 0, uit de FAQ op tibber.com/nl/stroomprijs (verkoopvergoeding 0,0180, even hoog als de inkoopvergoeding).
+- Energiedirect: `markup_import` 0,0205 incl. btw uit de tariefopbouw op de eigen pagina; `resolution_minutes` 60 (gemiddelde van vier kwartierprijzen). De verkoopvergoeding wordt niet gepubliceerd: `markup_export` blijft `null`.
 
 ## 0.5.0 (P3, rekenregels na de reactie van ZEPHYR)
 
