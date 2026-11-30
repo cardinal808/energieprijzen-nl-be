@@ -284,7 +284,7 @@
           "periods": [
             {
               "from": "2026-11-30",
-              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Niet op eigen site gevonden: gebruiker vult zelf in" },
+              "markup_import": { "value": 0.015, "unit": "EUR/kWh", "source": "https://www.frankenergie.nl/nl", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Afgeleid uit de prijswidget (markt, markt plus, all-in) op 29-11 t/m 1-12-2026: markt plus = (markt + 0,015) x 1,21 voor elk uur, = 0,01815 incl. btw" },
               "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Hangt af van Slim Terugleveren: gebruiker vult zelf in" }
             }
           ]

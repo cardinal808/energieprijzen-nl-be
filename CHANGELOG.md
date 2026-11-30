@@ -4,6 +4,7 @@
 
 - NextEnergy: `markup_import` 0,021 incl. btw, uit de eigen pagina Dynamische energie. `markup_export` blijft `null`: de verkoopvergoeding staat volgens de voorwaarden alleen in de contractbevestiging.
 - easyEnergy: `markup_import` 0,02178 incl. btw en `markup_export` 0 (geen extra kosten voor teruglevering), uit de eigen pagina Onze tarieven.
+- Frank Energie: `markup_import` 0,015 excl. btw (0,01815 incl.), afgeleid uit de markt- en all-in-prijzen op frankenergie.nl; klopt voor elk uur van 29-11 t/m 1-12-2026. `markup_export` blijft `null`.
 
 ## 0.5.0 (P3, rekenregels na de reactie van ZEPHYR)
 
