@@ -97,7 +97,7 @@ def test_delta_consumer_folder(table):
 
 @pytest.mark.parametrize(
     "supplier",
-    ["energiedirect", "tibber"],
+    ["energiedirect"],
 )
 def test_null_suppliers_need_user_values(table, supplier):
     with pytest.raises(ValueMissing):
@@ -207,3 +207,12 @@ def test_frank_import_matches_own_widget(table):
     rates = resolve_rates(table, "frank_energie", DAY, {"markup_export": 0.0})
     pts = price_points(quarters(0.17225, 0.17225, 0.17225, 0.17225), rates)
     assert pts[0].buy == pytest.approx(0.33742, abs=2e-5)
+
+
+def test_tibber_from_own_site(table):
+    rates = resolve_rates(table, "tibber", DAY)
+    pts = price_points(quarters(0.20), rates)
+    assert pts[0].buy == pytest.approx((0.20 + EB) * 1.21 + 0.018, abs=SUM_TOLERANCE)
+    assert pts[0].sell == pytest.approx(0.20 - 0.018, abs=SUM_TOLERANCE)
+    # within netting: buy minus the 0.018 verkoopvergoeding
+    assert sell_in_saldo(pts[0], rates) == pytest.approx(pts[0].buy - 0.018, abs=SUM_TOLERANCE)
