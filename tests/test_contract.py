@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from core.contract import (
+from energieprijzen_core.contract import (
     SCHEMA_VERSION,
     SUM_TOLERANCE,
     UNRECORDED_ATTRIBUTES,

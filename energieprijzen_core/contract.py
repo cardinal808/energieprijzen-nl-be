@@ -123,6 +123,15 @@ class PricePoint:
         }
 
 
+@dataclass(frozen=True)
+class MarketPrice:
+    """Market price for one interval, EUR/kWh excl. VAT (input)."""
+
+    start: datetime
+    end: datetime
+    price: float
+
+
 # --- NL formula ------------------------------------------------------------
 
 

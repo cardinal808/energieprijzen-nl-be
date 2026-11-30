@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (P2c)
+
+Nieuwe opzet (opdracht v3): één centrale tarieventabel die ZEPHYR uitleest, geen integratie per gebruiker.
+
+- HA-integratie verwijderd: config flow, sensoren, coordinator, service, manifest, vertalingen, HACS-metadata en de bijbehorende tests en CI-jobs.
+- `core/` is nu het losse pakket `energieprijzen_core/` (met `__version__` en het schema), bedoeld om te kopiëren in afnemers.
+- De tabel staat in `data/tariffs.json`.
+- `load_bundled()` vervangen door `load_table(path)`; `choose_table()` vraagt nu altijd de meegeleverde tabel van de afnemer.
+- `MarketPrice` verhuisd naar `contract.py`. De ENTSO-E-parser blijft voor een eventuele variant B, maar wordt niet gebruikt.
+
 ## 0.2.0 (P2a)
 
 - Marktprijs uit ENTSO-E (day-ahead, A44): API-sleutel in de config flow, controle met één verzoek, reauth als de sleutel niet meer werkt. Parser voor kwartier- en uurprijzen en voor ontbrekende posities (A03).

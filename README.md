@@ -1,29 +1,42 @@
 # Energieprijzen NL/BE
 
-Home Assistant-integratie (HACS) die voor Nederlandse en Belgische energieaanbieders de prijs per kwartier levert: de marktprijs en de all-in prijs voor afname en teruglevering, in één vast sensorformaat (schema 1).
+Centrale tarieventabel met de prijsopbouw van Nederlandse en Belgische energieaanbieders: opslagen, teruglevering, belastingen en de regels om er per kwartier een all-in prijs voor afname en teruglevering van te maken.
 
-> **Status: P2a.** Nederlandse aanbieders met een dynamisch contract, marktprijs uit ENTSO-E. EnergyZero en de Nord Pool-sensor als bron zonder sleutel volgen in P2b; België in P3.
+Bedoeld als één centraal punt voor [ZEPHYR](https://github.com/cardinal808) en andere afnemers: zij halen de tabel op en rekenen zelf met hun eigen marktprijs. Er draait geen server en er is geen sleutel nodig.
 
-## Installeren
+> **Status:** de kern (Nederlandse aanbieders met een dynamisch contract) staat in de tabel. Publicatie via GitHub Pages volgt in P2b.
 
-1. Voeg deze repo toe als custom repository in HACS (categorie *Integration*) en installeer.
-2. Vraag een gratis API-sleutel aan op [transparency.entsoe.eu](https://transparency.entsoe.eu) (account aanmaken, daarna "Restful API access" aanvragen).
-3. **Instellingen → Apparaten en diensten → Integratie toevoegen → Energieprijzen NL/BE**. Kies je aanbieder en vul de sleutel in. Staat een bedrag niet in de tabel, dan vraagt de integratie het je.
+## Inhoud
 
-## Sensoren
+| Pad | Wat |
+|---|---|
+| `data/tariffs.json` | De tarieventabel (format 2) |
+| `energieprijzen_core/tariffs.schema.json` | Het JSON Schema van de tabel |
+| `energieprijzen_core/` | Referentie-implementatie in pure Python: tabel laden en controleren, all-in prijs per kwartier berekenen |
+| `tests/` | Vaste testgevallen, waaronder een testdag per aanbieder in de kern |
 
-Per gekozen aanbieder twee sensoren:
+## De tabel
 
-- **afname**: all-in prijs nu (`buy`) in €/kWh, met alle attributen: `prices` per kwartier voor vandaag en morgen, met de onderdelen in `buy_parts` en `sell_parts`.
-- **teruglevering**: all-in terugleverprijs nu (`sell`) in €/kWh. Positief = je ontvangt, negatief = je betaalt.
+Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. Is een waarde onbekend, dan staat er `null`: de afnemer vraagt de gebruiker dan om het bedrag. Een bedrag dat de gebruiker zelf invult, gaat altijd vóór de tabel.
 
-Grote attributen (`prices`, `raw_today`, `raw_tomorrow`, `check`) gaan niet de recorder in.
+## Rekenregels (NL)
 
-## Tarieventabel
+- `buy = (markt + opslag + energiebelasting) × (1 + btw)`
+- `sell` = markt (× (1 + btw) als de aanbieder btw over teruglevering betaalt) + opslag teruglevering + bonus; dit is de regel buiten saldering. Binnen het saldo (tot 1-1-2027) levert teruglevering `sell_in_saldo` = `buy` op.
+- Uurprijzen worden vier gelijke kwartieren; aanbieders die per uur afrekenen krijgen het uurgemiddelde.
 
-De opslagen en belastingen staan in `custom_components/energieprijzen_nl_be/data/tariffs.json` (format 2), met per getal een bron, een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. Het formaat ligt vast in `tariffs.schema.json`; een tabel die het schema niet haalt, wordt niet gebruikt.
+## Gebruiken in een afnemer
 
-Is een waarde onbekend, dan staat er `null`. De integratie vraagt je dan om het bedrag zelf in te vullen. Een eigen bedrag gaat altijd vóór de tabel en kun je later wijzigen via **Instellingen → Apparaten en diensten → Energieprijzen NL/BE → Configureren**.
+Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Enige afhankelijkheid: `jsonschema`.
+
+```python
+from energieprijzen_core.tariff_table import load_table
+from energieprijzen_core.pricing import resolve_rates, price_points
+
+table = load_table("tariffs.json")
+rates = resolve_rates(table, "zonneplan", date.today(), user_values)
+points = price_points(market_prices, rates)
+```
 
 ## Ontwikkelen
 
@@ -31,5 +44,3 @@ Is een waarde onbekend, dan staat er `null`. De integratie vraagt je dan om het 
 pip install -r requirements_test.txt
 python -m pytest
 ```
-
-De kern (`core/`) heeft geen Home Assistant nodig en is los te testen.

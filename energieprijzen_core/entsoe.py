@@ -1,5 +1,6 @@
 """ENTSO-E Transparency Platform: day-ahead prices (documentType A44).
 
+Not used by the central table (variant A); kept for a possible variant B.
 Pure Python. Builds the request parameters and parses the XML answer.
 Based on the public API description of the Transparency Platform only.
 
@@ -14,8 +15,9 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+
+from .contract import MarketPrice
 
 API_URL = "https://web-api.tp.entsoe.eu/api"
 
@@ -33,15 +35,6 @@ class EntsoeError(Exception):
 
 class EntsoeAuthError(EntsoeError):
     """Token missing or invalid (HTTP 401)."""
-
-
-@dataclass(frozen=True)
-class MarketPrice:
-    """Market price for one interval, EUR/kWh excl. VAT."""
-
-    start: datetime
-    end: datetime
-    price: float
 
 
 def request_params(token: str, country: str, start: datetime, end: datetime) -> dict[str, str]:
