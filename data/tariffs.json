@@ -174,13 +174,13 @@
                 "source_incl_vat": false
               },
               "markup_export": {
-                "value": null,
+                "value": -0.02242,
                 "unit": "EUR/kWh",
-                "source": "",
+                "source": "https://support.energyzero.nl/hc/nl/articles/34692213542941-Wat-is-een-kWh-zonder-salderen-waard",
                 "checked": "2026-11-30",
                 "verified": false,
-                "source_incl_vat": true,
-                "note": "Onduidelijk (bronnen spreken elkaar tegen): gebruiker vult zelf in"
+                "source_incl_vat": false,
+                "note": "Buiten saldering: kale beursprijs minus verkoopvergoeding, zonder btw"
               }
             }
           ]
@@ -247,8 +247,9 @@
           "periods": [
             {
               "from": "2026-04-23",
-              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.deltaenergie.nl/tarieven/dynamisch", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Consumentenfolder nog niet gelezen: gebruiker vult zelf in" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Onbekend: gebruiker vult zelf in" }
+              "markup_import": { "value": 0.012548, "unit": "EUR/kWh", "source": "https://www.deltaenergie.nl/media/ohjb20ah/dynamisch-delta-groene-stroom-delta-gas-consumenten-23-april-2026.pdf", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Consumentenfolder 23-4-2026: inkoopvergoeding incl. 21% btw (= 0,01037 excl.)" },
+              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.deltaenergie.nl/media/ohjb20ah/dynamisch-delta-groene-stroom-delta-gas-consumenten-23-april-2026.pdf", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Terugleververgoeding = beursprijs op het moment van teruglevering; geen terugleverkosten genoemd" },
+              "export_vat": false
             }
           ]
         }

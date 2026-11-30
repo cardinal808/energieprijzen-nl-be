@@ -73,9 +73,25 @@ def test_energyzero_source_excl_vat(table):
     assert pts[0].sell == pytest.approx(0.08, abs=SUM_TOLERANCE)
 
 
+def test_energyzero_export_from_table(table):
+    rates = resolve_rates(table, "energyzero", DAY)
+    pts = price_points(quarters(0.10), rates)
+    assert pts[0].sell == pytest.approx(0.10 - 0.02242, abs=SUM_TOLERANCE)
+
+
+def test_delta_consumer_folder(table):
+    rates = resolve_rates(table, "delta_energie", DAY)
+    assert rates.markup_import == pytest.approx(0.012548 / 1.21)
+    pts = price_points(quarters(0.08, 0.10, 0.12, 0.14), rates)
+    avg = (0.08 + 0.10 + 0.12 + 0.14) / 4
+    assert pts[0].buy == pytest.approx((avg + 0.012548 / 1.21 + EB) * 1.21, abs=SUM_TOLERANCE)
+    # teruglevering = beursprijs, buiten saldering zonder btw
+    assert pts[0].sell == pytest.approx(avg, abs=SUM_TOLERANCE)
+
+
 @pytest.mark.parametrize(
     "supplier",
-    ["nextenergy", "easyenergy", "energiedirect", "delta_energie", "tibber", "frank_energie"],
+    ["nextenergy", "easyenergy", "energiedirect", "tibber", "frank_energie"],
 )
 def test_null_suppliers_need_user_values(table, supplier):
     with pytest.raises(ValueMissing):
