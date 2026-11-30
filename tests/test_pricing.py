@@ -97,7 +97,7 @@ def test_delta_consumer_folder(table):
 
 @pytest.mark.parametrize(
     "supplier",
-    ["easyenergy", "energiedirect", "tibber", "frank_energie"],
+    ["energiedirect", "tibber", "frank_energie"],
 )
 def test_null_suppliers_need_user_values(table, supplier):
     with pytest.raises(ValueMissing):
@@ -193,3 +193,10 @@ def test_nextenergy_import_from_own_site(table):
         resolve_rates(table, "nextenergy", DAY)
     rates = resolve_rates(table, "nextenergy", DAY, {"markup_export": -0.0218})
     assert rates.markup_import == pytest.approx(0.021 / 1.21)
+
+
+def test_easyenergy_from_own_site(table):
+    rates = resolve_rates(table, "easyenergy", DAY)
+    pts = price_points(quarters(0.10), rates)
+    assert pts[0].buy == pytest.approx((0.10 + 0.02178 / 1.21 + EB) * 1.21, abs=SUM_TOLERANCE)
+    assert pts[0].sell == pytest.approx(0.10, abs=SUM_TOLERANCE)
