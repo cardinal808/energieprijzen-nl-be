@@ -28,7 +28,7 @@ Er wordt alleen gepubliceerd als alle tests slagen en de tabel het schema haalt.
 
 ## De tabel
 
-Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. De waarden zijn standaardwaarden: een afnemer laat de gebruiker elk veld aanpassen, en een eigen bedrag gaat altijd vóór de tabel. Is een waarde onbekend, dan staat er `null` en moet de gebruiker het bedrag zelf invullen.
+Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. De waarden zijn standaardwaarden: een afnemer laat de gebruiker elk veld aanpassen, en een eigen bedrag gaat altijd vóór de tabel. Is een waarde onbekend, dan staat er `null` en moet de gebruiker het bedrag zelf invullen. Ontbreekt alleen de opslag teruglevering, dan berekent de kern `buy` gewoon en is alleen `sell` leeg (`None`); het veld staat dan in `SupplierRates.missing`.
 
 ## Rekenregels (NL)
 

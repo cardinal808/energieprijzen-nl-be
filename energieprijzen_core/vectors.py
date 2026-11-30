@@ -67,7 +67,9 @@ def _compute(table, supplier, day, user, market):
             "sell": _r(p.sell),
             "sell_in_saldo": _r(sell_in_saldo(p, rates)),
             "buy_parts": {k: _r(v) for k, v in p.buy_parts.as_dict().items()},
-            "sell_parts": {k: _r(v) for k, v in p.sell_parts.as_dict().items()},
+            "sell_parts": None
+            if p.sell_parts is None
+            else {k: _r(v) for k, v in p.sell_parts.as_dict().items()},
         }
         for p in pts
     ]

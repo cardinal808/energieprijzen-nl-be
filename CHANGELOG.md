@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (V17)
+
+- Een ontbrekende `markup_export` (`null` en geen eigen waarde) blokkeert niet meer de hele berekening. `buy` en `sell_in_saldo` worden gewoon berekend; `sell` en `sell_parts` zijn `None` en `SupplierRates.missing` bevat `"markup_export"`, zodat de afnemer een melding kan tonen. Een ontbrekende `markup_import` geeft nog steeds `ValueMissing`.
+- Bij een bonus over markt + opslag teruglevering is ook `sell_in_saldo` `None` als die opslag ontbreekt.
+- Testvectoren: NextEnergy, Energiedirect en Frank Energie hebben nu `sell: null` en geen eigen waarden meer.
+
 ## Tabel 2026-11-30 (P3, deel 2)
 
 - NextEnergy: `markup_import` 0,021 incl. btw, uit de eigen pagina Dynamische energie. `markup_export` blijft `null`: de verkoopvergoeding staat volgens de voorwaarden alleen in de contractbevestiging.
