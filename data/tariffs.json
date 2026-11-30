@@ -216,8 +216,8 @@
           "periods": [
             {
               "from": "2026-11-30",
-              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/media/nsfhjtjd/tarievenblad.pdf", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Tarievenblad noemt geen bedrag: gebruiker vult zelf in" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" }
+              "markup_import": { "value": 0.02178, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/klantenservice/onze-tarieven", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Opslag 2,178 ct/kWh incl. btw (stroom)" },
+              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/klantenservice/onze-tarieven", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Geen extra kosten voor teruglevering; volgens het tarievenblad wordt een overschot per kwartier tegen de beursprijs verrekend. Of de opslag binnen saldering terugkomt, zegt de eigen site niet" }
             }
           ]
         }

@@ -3,6 +3,7 @@
 ## Tabel 2026-11-30 (P3, deel 2)
 
 - NextEnergy: `markup_import` 0,021 incl. btw, uit de eigen pagina Dynamische energie. `markup_export` blijft `null`: de verkoopvergoeding staat volgens de voorwaarden alleen in de contractbevestiging.
+- easyEnergy: `markup_import` 0,02178 incl. btw en `markup_export` 0 (geen extra kosten voor teruglevering), uit de eigen pagina Onze tarieven.
 
 ## 0.5.0 (P3, rekenregels na de reactie van ZEPHYR)
 
