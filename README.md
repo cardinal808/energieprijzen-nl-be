@@ -2,9 +2,15 @@
 
 Home Assistant-integratie (HACS) die voor Nederlandse en Belgische energieaanbieders de prijs per kwartier levert: de marktprijs en de all-in prijs voor afname en teruglevering, in één vast sensorformaat (schema 1).
 
-> **Status: P1 (skeleton).** De config flow werkt, maar er zijn nog geen sensoren. Die komen in P2.
+> **Status: P2a.** Nederlandse aanbieders met een dynamisch contract, marktprijs uit ENTSO-E. EnergyZero en de Nord Pool-sensor als bron zonder sleutel volgen in P2b; België in P3.
 
-## Wat er komt
+## Installeren
+
+1. Voeg deze repo toe als custom repository in HACS (categorie *Integration*) en installeer.
+2. Vraag een gratis API-sleutel aan op [transparency.entsoe.eu](https://transparency.entsoe.eu) (account aanmaken, daarna "Restful API access" aanvragen).
+3. **Instellingen → Apparaten en diensten → Integratie toevoegen → Energieprijzen NL/BE**. Kies je aanbieder en vul de sleutel in. Staat een bedrag niet in de tabel, dan vraagt de integratie het je.
+
+## Sensoren
 
 Per gekozen aanbieder twee sensoren:
 

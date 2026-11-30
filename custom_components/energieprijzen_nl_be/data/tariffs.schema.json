@@ -133,6 +133,8 @@
         "factor": { "$ref": "#/$defs/tariffValue" },
         "fixed_per_day": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus": { "$ref": "#/$defs/tariffValue" },
+        "solar_bonus_base": { "enum": ["market", "market_plus_markup"] },
+        "export_vat": { "type": "boolean" },
         "export_rule": { "type": "string" },
         "rounding": {
           "type": "object",
