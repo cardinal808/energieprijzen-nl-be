@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 (P2b)
+
+- Publicatie naar GitHub Pages onder `/v2/`: `tariffs.json`, `tariffs.schema.json`, `meta.json` (datum, versie, commit, sha256) en `testvectors.json`. De workflow publiceert alleen als de tests slagen en de tabel het schema haalt.
+- `energieprijzen_core/vectors.py`: testvectoren bouwen en controleren (`check_vectors`). Twee vaste dagen (1-12-2026 met saldering, 5-1-2027 zonder), per NL-aanbieder en voor een eigen aanbieder; bij `null`-waarden staan de gebruikte eigen bedragen in de vector.
+- `scripts/build_site.py`: bouwt de site lokaal of in CI.
+
+## 0.3.0 (P2c)
+
+Nieuwe opzet (opdracht v3): één centrale tarieventabel die ZEPHYR uitleest, geen integratie per gebruiker.
+
+- HA-integratie verwijderd: config flow, sensoren, coordinator, service, manifest, vertalingen, HACS-metadata en de bijbehorende tests en CI-jobs.
+- `core/` is nu het losse pakket `energieprijzen_core/` (met `__version__` en het schema), bedoeld om te kopiëren in afnemers.
+- De tabel staat in `data/tariffs.json`.
+- `load_bundled()` vervangen door `load_table(path)`; `choose_table()` vraagt nu altijd de meegeleverde tabel van de afnemer.
+- `MarketPrice` verhuisd naar `contract.py`. De ENTSO-E-parser blijft voor een eventuele variant B, maar wordt niet gebruikt.
+
 ## 0.2.0 (P2a)
 
 - Marktprijs uit ENTSO-E (day-ahead, A44): API-sleutel in de config flow, controle met één verzoek, reauth als de sleutel niet meer werkt. Parser voor kwartier- en uurprijzen en voor ontbrekende posities (A03).

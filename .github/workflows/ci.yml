@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   tests:
-    name: Tests (contract en tarieventabel)
+    name: Tests (tabel en rekenregels)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,31 +18,4 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements_test.txt
-      - run: python -m pytest -q --ignore=tests/ha
-
-  ha:
-    name: Tests (config flow in Home Assistant)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install -r requirements_test.txt -r requirements_test_ha.txt
-      - run: python -m pytest -q tests/ha
-
-  hassfest:
-    name: Hassfest
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: home-assistant/actions/hassfest@master
-
-  hacs:
-    name: HACS
-    runs-on: ubuntu-latest
-    steps:
-      - uses: hacs/action@main
-        with:
-          category: integration
-          ignore: brands description topics
+      - run: python -m pytest -q

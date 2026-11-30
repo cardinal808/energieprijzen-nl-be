@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from conftest import FIXTURES
-from core.entsoe import EntsoeError, parse_day_ahead, request_params
+from energieprijzen_core.entsoe import EntsoeError, parse_day_ahead, request_params
 
 UTC = timezone.utc
 

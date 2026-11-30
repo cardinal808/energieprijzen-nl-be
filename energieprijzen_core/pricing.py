@@ -15,7 +15,7 @@ Choices (documented for review):
   caps are not modelled.
 - Within netting (NL until ``saldering_until``) the export earns the same
   as the import price; that value is given per price as ``sell_in_saldo``.
-- User amounts (config flow) are EUR/kWh incl. VAT for the import markup and
+- User amounts (asked by the consumer, e.g. ZEPHYR) are EUR/kWh incl. VAT for the import markup and
   as received for the export markup, and always win over the table.
 """
 
@@ -25,8 +25,15 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from .contract import QUARTER, PricePoint, SellParts, TariffValueMeta, nl_buy_parts, to_excl_vat
-from .entsoe import MarketPrice
+from .contract import (
+    QUARTER,
+    MarketPrice,
+    PricePoint,
+    SellParts,
+    TariffValueMeta,
+    nl_buy_parts,
+    to_excl_vat,
+)
 from .tariff_table import ValueMissing, active_period, resolve
 
 HOUR = timedelta(hours=1)

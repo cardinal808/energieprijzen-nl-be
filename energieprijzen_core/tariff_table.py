@@ -4,7 +4,8 @@ Pure Python, no Home Assistant imports.
 
 Rules (opdracht par. 7):
 - A table is only used after it passes the JSON Schema.
-- Order of preference: downloaded table, last good table, bundled table.
+- Order of preference: downloaded table, last good table, bundled table
+  (the copy shipped with the consumer, e.g. ZEPHYR).
 - A value of ``null`` means "unknown": the user fills it in. A value the
   user entered always wins over the table.
 """
@@ -19,9 +20,7 @@ from typing import Any, Iterable
 
 from jsonschema import Draft202012Validator
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-SCHEMA_PATH = DATA_DIR / "tariffs.schema.json"
-BUNDLED_TABLE_PATH = DATA_DIR / "tariffs.json"
+SCHEMA_PATH = Path(__file__).resolve().parent / "tariffs.schema.json"
 
 
 class TableInvalid(ValueError):
@@ -59,9 +58,9 @@ def validate(table: Any) -> dict[str, Any]:
     return table
 
 
-def load_bundled() -> dict[str, Any]:
-    """The table shipped with the release (must always be valid)."""
-    return validate(json.loads(BUNDLED_TABLE_PATH.read_text(encoding="utf-8")))
+def load_table(path: str | Path) -> dict[str, Any]:
+    """Load a table from a file and validate it (raises TableInvalid)."""
+    return validate(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 @dataclass(frozen=True)
@@ -74,7 +73,7 @@ class TableChoice:
 def choose_table(
     downloaded: Any | None,
     last_good: Any | None,
-    bundled: dict[str, Any] | None = None,
+    bundled: dict[str, Any],
 ) -> TableChoice:
     """Pick the first valid table: downloaded, last good, bundled."""
     rejected: list[str] = []
@@ -85,8 +84,7 @@ def choose_table(
         if not errors:
             return TableChoice(candidate, origin, tuple(rejected))
         rejected.append(f"{origin}: {errors[0]}")
-    table = bundled if bundled is not None else load_bundled()
-    return TableChoice(validate(table), "bundled", tuple(rejected))
+    return TableChoice(validate(bundled), "bundled", tuple(rejected))
 
 
 # --- Value lookup ----------------------------------------------------------

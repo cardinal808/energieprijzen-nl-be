@@ -7,10 +7,12 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from core.contract import SUM_TOLERANCE
-from core.entsoe import MarketPrice
-from core.pricing import price_points, resolve_rates, sell_in_saldo, to_hourly
-from core.tariff_table import ValueMissing, load_bundled
+from conftest import DATA
+
+from energieprijzen_core.contract import SUM_TOLERANCE
+from energieprijzen_core.contract import MarketPrice
+from energieprijzen_core.pricing import price_points, resolve_rates, sell_in_saldo, to_hourly
+from energieprijzen_core.tariff_table import ValueMissing, load_table
 
 UTC = timezone.utc
 T0 = datetime(2026, 12, 1, 11, 0, tzinfo=UTC)
@@ -28,7 +30,7 @@ def quarters(*prices):
 
 @pytest.fixture(scope="module")
 def table():
-    return load_bundled()
+    return load_table(DATA)
 
 
 def test_zonneplan_day(table):

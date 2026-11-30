@@ -6,13 +6,13 @@ from datetime import date
 
 import pytest
 
-from conftest import FIXTURES
-from core.tariff_table import (
+from conftest import DATA, FIXTURES
+from energieprijzen_core.tariff_table import (
     TableInvalid,
     ValueMissing,
     active_period,
     choose_table,
-    load_bundled,
+    load_table,
     missing_fields,
     resolve,
     validate,
@@ -25,8 +25,8 @@ def example():
     return json.loads((FIXTURES / "tariffs_example.json").read_text(encoding="utf-8"))
 
 
-def test_bundled_table_is_valid():
-    table = load_bundled()
+def test_repo_table_is_valid():
+    table = load_table(DATA)
     assert table["format"] == 2
 
 
@@ -53,20 +53,20 @@ def test_invalid_tables_rejected(example, mutate):
 
 
 def test_choose_downloaded_when_valid(example):
-    choice = choose_table(example, None, bundled=load_bundled())
+    choice = choose_table(example, None, bundled=load_table(DATA))
     assert choice.origin == "downloaded"
 
 
 def test_broken_download_falls_back_to_last_good(example):
     broken = copy.deepcopy(example)
     broken["format"] = 1
-    choice = choose_table(broken, example, bundled=load_bundled())
+    choice = choose_table(broken, example, bundled=load_table(DATA))
     assert choice.origin == "last_good"
     assert choice.rejected and choice.rejected[0].startswith("downloaded")
 
 
 def test_everything_broken_falls_back_to_bundled():
-    choice = choose_table({"format": 9}, {"nope": True})
+    choice = choose_table({"format": 9}, {"nope": True}, bundled=load_table(DATA))
     assert choice.origin == "bundled"
     assert len(choice.rejected) == 2
 
