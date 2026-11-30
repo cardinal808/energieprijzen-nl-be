@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (P2b)
+
+- Publicatie naar GitHub Pages onder `/v2/`: `tariffs.json`, `tariffs.schema.json`, `meta.json` (datum, versie, commit, sha256) en `testvectors.json`. De workflow publiceert alleen als de tests slagen en de tabel het schema haalt.
+- `energieprijzen_core/vectors.py`: testvectoren bouwen en controleren (`check_vectors`). Twee vaste dagen (1-12-2026 met saldering, 5-1-2027 zonder), per NL-aanbieder en voor een eigen aanbieder; bij `null`-waarden staan de gebruikte eigen bedragen in de vector.
+- `scripts/build_site.py`: bouwt de site lokaal of in CI.
+
 ## 0.3.0 (P2c)
 
 Nieuwe opzet (opdracht v3): één centrale tarieventabel die ZEPHYR uitleest, geen integratie per gebruiker.

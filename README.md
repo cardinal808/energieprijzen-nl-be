@@ -4,7 +4,18 @@ Centrale tarieventabel met de prijsopbouw van Nederlandse en Belgische energieaa
 
 Bedoeld als één centraal punt voor [ZEPHYR](https://github.com/cardinal808) en andere afnemers: zij halen de tabel op en rekenen zelf met hun eigen marktprijs. Er draait geen server en er is geen sleutel nodig.
 
-> **Status:** de kern (Nederlandse aanbieders met een dynamisch contract) staat in de tabel. Publicatie via GitHub Pages volgt in P2b.
+> **Status:** de kern (Nederlandse aanbieders met een dynamisch contract) staat in de tabel en wordt gepubliceerd via GitHub Pages.
+
+## Ophalen
+
+| URL | Wat |
+|---|---|
+| `https://cardinal808.github.io/energieprijzen-nl-be/v2/tariffs.json` | De tabel (format 2) |
+| `https://cardinal808.github.io/energieprijzen-nl-be/v2/tariffs.schema.json` | Het schema |
+| `https://cardinal808.github.io/energieprijzen-nl-be/v2/meta.json` | `updated`, `core_version`, `commit` en `sha256` van de tabel; goedkoop om te zien of er iets nieuws is |
+| `https://cardinal808.github.io/energieprijzen-nl-be/v2/testvectors.json` | Testvectoren: vaste marktdagen met de verwachte `buy` en `sell` per aanbieder |
+
+Er wordt alleen gepubliceerd als alle tests slagen en de tabel het schema haalt. Bij een breuk in het formaat komt er een nieuw pad (`/v3/`); `/v2/` blijft dan nog minstens een jaar staan.
 
 ## Inhoud
 
@@ -27,7 +38,13 @@ Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de
 
 ## Gebruiken in een afnemer
 
-Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Enige afhankelijkheid: `jsonschema`.
+Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Enige afhankelijkheid: `jsonschema`. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
+
+```python
+from energieprijzen_core.vectors import check_vectors
+
+assert check_vectors(testvectors, table) == []
+```
 
 ```python
 from energieprijzen_core.tariff_table import load_table
