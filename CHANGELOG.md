@@ -1,5 +1,9 @@
 # Changelog
 
+## Tabel 2026-11-30 (P3, deel 2)
+
+- NextEnergy: `markup_import` 0,021 incl. btw, uit de eigen pagina Dynamische energie. `markup_export` blijft `null`: de verkoopvergoeding staat volgens de voorwaarden alleen in de contractbevestiging.
+
 ## 0.5.0 (P3, rekenregels na de reactie van ZEPHYR)
 
 - R1: nieuw veld `solar_bonus_window` (`"daylight"` of `null`). `price_points()` krijgt een `daylight`-functie van de afnemer; bij een venster zonder daglichtinformatie volgt een fout. Zonneplan staat op `"daylight"`.

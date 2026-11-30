@@ -97,7 +97,7 @@ def test_delta_consumer_folder(table):
 
 @pytest.mark.parametrize(
     "supplier",
-    ["nextenergy", "easyenergy", "energiedirect", "tibber", "frank_energie"],
+    ["easyenergy", "energiedirect", "tibber", "frank_energie"],
 )
 def test_null_suppliers_need_user_values(table, supplier):
     with pytest.raises(ValueMissing):
@@ -186,3 +186,10 @@ def test_saldo_markup_from_table(table):
     # user value wins over the table
     rates = resolve_rates(t, "anwb_energie", DAY, {"markup_export_in_saldo": 0.0121})
     assert rates.markup_export_in_saldo == pytest.approx(0.01)
+
+
+def test_nextenergy_import_from_own_site(table):
+    with pytest.raises(ValueMissing):  # markup_export is still unknown
+        resolve_rates(table, "nextenergy", DAY)
+    rates = resolve_rates(table, "nextenergy", DAY, {"markup_export": -0.0218})
+    assert rates.markup_import == pytest.approx(0.021 / 1.21)

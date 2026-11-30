@@ -199,7 +199,7 @@
           "periods": [
             {
               "from": "2026-11-30",
-              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Niet op eigen site gevonden: gebruiker vult zelf in" },
+              "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "FAQ: 2,1 cent per kWh en 7,9 cent per m3 (incl. btw); afgerond, controle met factuur gewenst" },
               "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" }
             }
           ]
