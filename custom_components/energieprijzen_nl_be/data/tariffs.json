@@ -1,6 +1,292 @@
 {
   "format": 2,
   "updated": "2026-11-30",
-  "countries": {},
-  "suppliers": {}
+  "countries": {
+    "NL": {
+      "vat": [
+        {
+          "from": "2026-01-01",
+          "tariff": {
+            "value": 0.21,
+            "unit": "ratio",
+            "source": "https://www.rijksoverheid.nl/onderwerpen/energie-thuis/vraag-en-antwoord/opbouw-energierekening",
+            "checked": "2026-11-30",
+            "verified": false,
+            "source_incl_vat": false,
+            "note": "21% btw over de volledige energierekening"
+          }
+        }
+      ],
+      "energy_tax": [
+        {
+          "from": "2026-01-01",
+          "tariff": {
+            "value": 0.09161,
+            "unit": "EUR/kWh",
+            "source": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/overige_belastingen/belastingen_op_milieugrondslag/energiebelasting",
+            "checked": "2026-11-30",
+            "verified": false,
+            "source_incl_vat": false,
+            "note": "Schijf 0 t/m 10.000 kWh"
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "tariff": {
+            "value": 0.088,
+            "unit": "EUR/kWh",
+            "source": "https://www.rijksfinancien.nl/sites/default/files/bestanden/belastingplan-2027/pakket-belastingplan-2027/Fiscale-sleuteltabel-2027-incl-correctie-tarieven-energiebelasting-zelfstandigenaftrek.pdf",
+            "checked": "2026-11-30",
+            "verified": false,
+            "source_incl_vat": false,
+            "note": "Belastingplan 2027, nog niet definitief; afgerond op 8,80 cent. Vervangen door het tarief van de Belastingdienst zodra dat er staat."
+          }
+        }
+      ],
+      "saldering_until": "2027-01-01"
+    }
+  },
+  "suppliers": {
+    "anwb_energie": {
+      "name": "ANWB Energie",
+      "country": "NL",
+      "parent": null,
+      "resolution_minutes": 60,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-11-30",
+              "markup_import": {
+                "value": 0.018,
+                "unit": "EUR/kWh",
+                "source": "https://www.anwb.nl/energie/anwb-energie/voordelen",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Ingangsdatum onbekend; datum = controle"
+              },
+              "markup_export": {
+                "value": 0.0,
+                "unit": "EUR/kWh",
+                "source": "https://www.anwb.nl/energie/dynamische-energiecontracten-vergelijken",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Geen terugleverkosten: kale marktprijs buiten saldering"
+              },
+              "export_rule": "Binnen saldo zelfde tarief; daarbuiten kale marktprijs."
+            }
+          ]
+        }
+      }
+    },
+    "zonneplan": {
+      "name": "Zonneplan",
+      "country": "NL",
+      "parent": null,
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-08-01",
+              "markup_import": {
+                "value": 0.02,
+                "unit": "EUR/kWh",
+                "source": "https://www.zonneplan.nl/energie/salderen",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true
+              },
+              "markup_export": {
+                "value": 0.02,
+                "unit": "EUR/kWh",
+                "source": "https://www.zonneplan.nl/energie/salderen",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Inkoopvergoeding ook bij teruglevering, binnen en buiten saldo"
+              },
+              "solar_bonus": {
+                "value": 0.1,
+                "unit": "ratio",
+                "source": "https://www.zonneplan.nl/energie/zonnebonus/",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Overdag bij positieve prijs, tot 7.500 kWh/jaar; venster en jaargrens niet gemodelleerd"
+              },
+              "solar_bonus_base": "market_plus_markup",
+              "export_vat": false,
+              "export_rule": "Marktprijs + 0,02 + 10% bonus over (marktprijs + 0,02)."
+            },
+            {
+              "from": "2027-01-01",
+              "markup_import": {
+                "value": 0.02,
+                "unit": "EUR/kWh",
+                "source": "https://www.zonneplan.nl/energie/salderen",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true
+              },
+              "markup_export": {
+                "value": 0.02,
+                "unit": "EUR/kWh",
+                "source": "https://www.zonneplan.nl/energie/energiecontract-met-zonnepanelen/",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true
+              },
+              "solar_bonus": {
+                "value": 0.1,
+                "unit": "ratio",
+                "source": "https://www.zonneplan.nl/energie/salderen",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Overdag bij positieve prijs, tot 7.500 kWh/jaar; venster en jaargrens niet gemodelleerd"
+              },
+              "solar_bonus_base": "market_plus_markup",
+              "export_vat": true,
+              "export_rule": "Na 1-1-2027: marktprijs incl. btw + 0,02 + 10% bonus (eigen site)."
+            }
+          ]
+        }
+      }
+    },
+    "energyzero": {
+      "name": "EnergyZero",
+      "country": "NL",
+      "parent": null,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-01-01",
+              "markup_import": {
+                "value": 0.028,
+                "unit": "EUR/kWh",
+                "source": "https://support.energyzero.nl/hc/nl/articles/7986421808285-Hoe-is-de-inkoopvergoeding-opgebouwd-voor-consumenten",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": false
+              },
+              "markup_export": {
+                "value": null,
+                "unit": "EUR/kWh",
+                "source": "",
+                "checked": "2026-11-30",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Onduidelijk (bronnen spreken elkaar tegen): gebruiker vult zelf in"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "nextenergy": {
+      "name": "NextEnergy",
+      "country": "NL",
+      "parent": null,
+      "resolution_minutes": 60,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-11-30",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Niet op eigen site gevonden: gebruiker vult zelf in" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" }
+            }
+          ]
+        }
+      }
+    },
+    "easyenergy": {
+      "name": "easyEnergy",
+      "country": "NL",
+      "parent": "nieuwestroom",
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-11-30",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/media/nsfhjtjd/tarievenblad.pdf", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Tarievenblad noemt geen bedrag: gebruiker vult zelf in" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" }
+            }
+          ]
+        }
+      }
+    },
+    "energiedirect": {
+      "name": "Energiedirect",
+      "country": "NL",
+      "parent": "essent",
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-11-30",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Nog niet op eigen site gecontroleerd: gebruiker vult zelf in" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Nog niet op eigen site gecontroleerd: gebruiker vult zelf in" }
+            }
+          ]
+        }
+      }
+    },
+    "delta_energie": {
+      "name": "DELTA Energie",
+      "country": "NL",
+      "parent": "vattenfall",
+      "resolution_minutes": 60,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-04-23",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.deltaenergie.nl/tarieven/dynamisch", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Consumentenfolder nog niet gelezen: gebruiker vult zelf in" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Onbekend: gebruiker vult zelf in" }
+            }
+          ]
+        }
+      }
+    },
+    "tibber": {
+      "name": "Tibber",
+      "country": "NL",
+      "parent": null,
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-11-30",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Tibber publiceert de opslag niet vooraf: gebruiker vult zelf in" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Onbekend: gebruiker vult zelf in" }
+            }
+          ]
+        }
+      }
+    },
+    "frank_energie": {
+      "name": "Frank Energie",
+      "country": "NL",
+      "parent": null,
+      "resolution_minutes": 60,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-11-30",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Niet op eigen site gevonden: gebruiker vult zelf in" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Hangt af van Slim Terugleveren: gebruiker vult zelf in" }
+            }
+          ]
+        }
+      }
+    }
+  }
 }

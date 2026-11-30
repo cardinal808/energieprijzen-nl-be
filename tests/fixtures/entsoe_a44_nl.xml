@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test document, structure per the ENTSO-E API description. -->
+<Publication_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-3:publicationdocument:7:3">
+  <mRID>test</mRID>
+  <type>A44</type>
+  <TimeSeries>
+    <mRID>1</mRID>
+    <curveType>A03</curveType>
+    <Period>
+      <timeInterval>
+        <start>2026-11-29T23:00Z</start>
+        <end>2026-11-30T00:00Z</end>
+      </timeInterval>
+      <resolution>PT15M</resolution>
+      <Point><position>1</position><price.amount>100.00</price.amount></Point>
+      <!-- position 2 missing: same as position 1 (A03) -->
+      <Point><position>3</position><price.amount>-25.50</price.amount></Point>
+      <Point><position>4</position><price.amount>0</price.amount></Point>
+    </Period>
+  </TimeSeries>
+  <TimeSeries>
+    <mRID>2</mRID>
+    <curveType>A01</curveType>
+    <Period>
+      <timeInterval>
+        <start>2026-11-30T00:00Z</start>
+        <end>2026-11-30T02:00Z</end>
+      </timeInterval>
+      <resolution>PT60M</resolution>
+      <Point><position>1</position><price.amount>80</price.amount></Point>
+      <Point><position>2</position><price.amount>120</price.amount></Point>
+    </Period>
+  </TimeSeries>
+</Publication_MarketDocument>

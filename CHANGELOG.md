@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (P2a)
+
+- Marktprijs uit ENTSO-E (day-ahead, A44): API-sleutel in de config flow, controle met één verzoek, reauth als de sleutel niet meer werkt. Parser voor kwartier- en uurprijzen en voor ontbrekende posities (A03).
+- NL-berekening (`core/pricing.py`): `buy = (markt + opslag + energiebelasting) × (1 + btw)`; `sell` volgens de regel buiten saldering, met optionele bonus en btw over teruglevering per aanbieder. Uuraanbieders krijgen het uurgemiddelde over vier gelijke kwartieren.
+- Twee sensoren per aanbieder: afnameprijs en terugleverprijs (€/kWh), met de attributen van schema 1. Per kwartier ook `sell_in_saldo`: wat teruglevering binnen het saldo oplevert (tot 1-1-2027).
+- Service `energieprijzen_nl_be.get_prices` geeft de prijzen voor een periode terug.
+- Tarieventabel gevuld met NL (btw, energiebelasting 2026 en 2027) en de kern van 9 dynamische aanbieders. Alleen bedragen van de site van de aanbieder zelf; onbekend = `null`, die vult de gebruiker in.
+- Tabel: nieuwe velden `solar_bonus_base` en `export_vat`.
+
 ## 0.1.0 (P1)
 
 - Skeleton van de integratie `energieprijzen_nl_be`: manifest, config flow en options flow. Nog geen sensoren (die komen in P2).

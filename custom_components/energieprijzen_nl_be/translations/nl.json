@@ -3,34 +3,67 @@
     "step": {
       "user": {
         "title": "Energieprijzen NL/BE",
-        "description": "Kies je land en je aanbieder. Staat je aanbieder er niet bij? Kies dan \"Andere aanbieder\"; je vult de bedragen dan zelf in.",
+        "description": "Kies je land en je aanbieder. Staat je aanbieder er niet bij? Kies dan \"Andere aanbieder\"; je vult de bedragen dan zelf in. De marktprijs komt van ENTSO-E: vraag een gratis API-sleutel aan op transparency.entsoe.eu.",
         "data": {
           "country": "Land",
-          "supplier": "Aanbieder"
+          "supplier": "Aanbieder",
+          "api_key": "ENTSO-E API-sleutel"
         }
       },
       "amounts": {
         "title": "Eigen bedragen",
-        "description": "Bedragen in €/kWh incl. btw, zoals je aanbieder ze opgeeft. Verplicht omdat ze in de tabel onbekend zijn: {required}. De andere velden zijn optioneel; vul je ze in, dan gaan ze vóór de tabel.",
+        "description": "Verplicht omdat ze in de tarieventabel onbekend zijn: {required}. De andere velden zijn optioneel; vul je ze in, dan gaan ze vóór de tabel. Inkoopvergoeding: €/kWh incl. btw. Opslag teruglevering: wat je bovenop de marktprijs krijgt, zoals je aanbieder het opgeeft (negatief = je betaalt).",
         "data": {
           "markup_import": "Inkoopvergoeding (afname)",
-          "markup_export": "Opslag teruglevering (negatief = je betaalt)"
+          "markup_export": "Opslag teruglevering"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nieuwe ENTSO-E API-sleutel",
+        "description": "ENTSO-E accepteert de API-sleutel niet meer. Vul een nieuwe in.",
+        "data": {
+          "api_key": "ENTSO-E API-sleutel"
         }
       }
     },
+    "error": {
+      "invalid_auth": "ENTSO-E accepteert deze API-sleutel niet.",
+      "cannot_connect": "ENTSO-E is niet bereikbaar. Probeer het later opnieuw."
+    },
     "abort": {
-      "already_configured": "Deze aanbieder is al ingesteld."
+      "already_configured": "Deze aanbieder is al ingesteld.",
+      "reauth_successful": "De API-sleutel is bijgewerkt."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Eigen bedragen",
-        "description": "Bedragen in €/kWh incl. btw. Ingevulde bedragen gaan vóór de tarieventabel.",
+        "description": "Ingevulde bedragen gaan vóór de tarieventabel. Inkoopvergoeding: €/kWh incl. btw. Opslag teruglevering: wat je bovenop de marktprijs krijgt (negatief = je betaalt).",
         "data": {
           "markup_import": "Inkoopvergoeding (afname)",
-          "markup_export": "Opslag teruglevering (negatief = je betaalt)"
+          "markup_export": "Opslag teruglevering"
         }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "buy": { "name": "Afnameprijs" },
+      "sell": { "name": "Terugleverprijs" }
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": { "message": "Deze configuratie is niet geladen." }
+  },
+  "services": {
+    "get_prices": {
+      "name": "Prijzen ophalen",
+      "description": "Geeft de prijzen per kwartier voor een periode.",
+      "fields": {
+        "config_entry_id": { "name": "Aanbieder", "description": "De ingestelde aanbieder." },
+        "start": { "name": "Begin", "description": "Begin van de periode (standaard: alle bekende prijzen)." },
+        "end": { "name": "Eind", "description": "Eind van de periode." }
       }
     }
   }
