@@ -107,8 +107,8 @@ def test_null_markups_need_user_values(table):
 
 
 def test_energiedirect_from_own_site(table):
-    with pytest.raises(ValueMissing):  # verkoopvergoeding is not published
-        resolve_rates(table, "energiedirect", DAY)
+    # verkoopvergoeding is not published: only sell is missing
+    assert resolve_rates(table, "energiedirect", DAY).missing == ("markup_export",)
     rates = resolve_rates(table, "energiedirect", DAY, {"markup_export": -0.02})
     assert rates.resolution_minutes == 60
     # tariefopbouw 30-11-2026 19:00: beursprijs 0,25938 incl. btw -> 0,39073
@@ -126,8 +126,17 @@ def test_user_value_overrides_table(table):
 def test_custom_supplier(table):
     rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.0242, "markup_export": 0.0})
     assert rates.resolution_minutes == 15
-    with pytest.raises(ValueMissing):
-        resolve_rates(table, "custom", DAY, {"markup_import": 0.02})
+    with pytest.raises(ValueMissing):  # no import markup: no price at all
+        resolve_rates(table, "custom", DAY, {"markup_export": 0.0})
+    # no export markup: buy is known, sell is not
+    rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.02})
+    assert rates.missing == ("markup_export",)
+    pts = price_points(quarters(0.10), rates)
+    assert pts[0].buy == pytest.approx((0.10 + 0.02 / 1.21 + EB) * 1.21, abs=SUM_TOLERANCE)
+    assert pts[0].sell is None
+    assert pts[0].as_dict()["sell_parts"] is None
+    # within netting the value does not need the export markup
+    assert sell_in_saldo(pts[0], rates) == pytest.approx(pts[0].buy, abs=SUM_TOLERANCE)
 
 
 def test_parts_add_up(table):
@@ -197,8 +206,9 @@ def test_saldo_markup_from_table(table):
 
 
 def test_nextenergy_import_from_own_site(table):
-    with pytest.raises(ValueMissing):  # markup_export is still unknown
-        resolve_rates(table, "nextenergy", DAY)
+    rates = resolve_rates(table, "nextenergy", DAY)
+    assert rates.missing == ("markup_export",)
+    assert price_points(quarters(0.10), rates)[0].sell is None
     rates = resolve_rates(table, "nextenergy", DAY, {"markup_export": -0.0218})
     assert rates.markup_import == pytest.approx(0.021 / 1.21)
 
@@ -224,3 +234,15 @@ def test_tibber_from_own_site(table):
     assert pts[0].sell == pytest.approx(0.20 - 0.018, abs=SUM_TOLERANCE)
     # within netting: buy minus the 0.018 verkoopvergoeding
     assert sell_in_saldo(pts[0], rates) == pytest.approx(pts[0].buy - 0.018, abs=SUM_TOLERANCE)
+
+
+def test_missing_export_markup_with_bonus_on_markup(table):
+    t = json.loads(json.dumps(table))
+    period = t["suppliers"]["zonneplan"]["contracts"]["dynamic"]["periods"][0]
+    period["markup_export"]["value"] = None
+    rates = resolve_rates(t, "zonneplan", DAY)
+    pts = price_points(quarters(0.10), rates, DAY_ALL)
+    assert pts[0].buy is not None
+    assert pts[0].sell is None
+    # the bonus depends on the unknown markup, so the value within netting is unknown too
+    assert sell_in_saldo(pts[0], rates) is None

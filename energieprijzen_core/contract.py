@@ -85,7 +85,8 @@ class PricePoint:
     end: datetime
     market: float
     buy_parts: BuyParts = field(default_factory=BuyParts)
-    sell_parts: SellParts = field(default_factory=SellParts)
+    # None = export price unknown (a table value is missing); buy is still valid.
+    sell_parts: SellParts | None = field(default_factory=SellParts)
 
     def __post_init__(self) -> None:
         if self.start.tzinfo is None or self.end.tzinfo is None:
@@ -98,7 +99,9 @@ class PricePoint:
         return compose_buy(self.market, self.buy_parts)
 
     @property
-    def sell(self) -> float:
+    def sell(self) -> float | None:
+        if self.sell_parts is None:
+            return None
         return compose_sell(self.market, self.sell_parts)
 
     def as_dict(self) -> dict[str, Any]:
@@ -109,7 +112,7 @@ class PricePoint:
             "buy": self.buy,
             "sell": self.sell,
             "buy_parts": self.buy_parts.as_dict(),
-            "sell_parts": self.sell_parts.as_dict(),
+            "sell_parts": None if self.sell_parts is None else self.sell_parts.as_dict(),
         }
 
 

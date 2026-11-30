@@ -22,6 +22,10 @@ Choices (documented for review):
   + bonus. ``markup_export_in_saldo`` defaults to the import markup (the
   supplier gives the markup back when netting); a supplier that keeps an
   amount within netting states it in the table.
+- A missing export markup (``null`` and no user value) does not block the
+  import price: ``sell`` (and ``sell_parts``) become None and the field is
+  listed in ``SupplierRates.missing``, so the consumer can show a notice.
+  A missing import markup still raises ValueMissing.
 - The table holds default values. User amounts (asked by the consumer,
   e.g. ZEPHYR) always win: EUR/kWh incl. VAT for the import markup and the
   markup within netting, as received for the export markup.
@@ -55,7 +59,7 @@ class SupplierRates:
     vat_rate: float
     energy_tax: float  # excl. VAT
     markup_import: float  # excl. VAT
-    markup_export: float  # as received
+    markup_export: float | None  # as received; None = unknown
     markup_export_in_saldo: float  # excl. VAT, within netting
     solar_bonus: float  # ratio, 0 = none
     bonus_base: str  # "market" | "market_plus_markup"
@@ -64,6 +68,7 @@ class SupplierRates:
     saldering: bool
     resolution_minutes: int
     meta: tuple[TariffValueMeta, ...]
+    missing: tuple[str, ...] = ()  # fields without a value; prices that need them are None
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -120,7 +125,13 @@ def resolve_rates(
     else:
         markup_import = to_excl_vat(mi, source_incl_vat=True, vat_rate=vat)
 
-    me, me_tv = field("markup_export")
+    missing: list[str] = []
+    me: float | None
+    try:
+        me, me_tv = field("markup_export")
+    except ValueMissing:
+        me, me_tv = None, None
+        missing.append("markup_export")
     if me_tv is not None:
         meta.append(_meta(me_tv))
 
@@ -156,6 +167,7 @@ def resolve_rates(
         saldering=saldering,
         resolution_minutes=int(s.get("resolution_minutes", 15)) if s else 15,
         meta=tuple(meta),
+        missing=tuple(missing),
     )
 
 
@@ -198,17 +210,24 @@ def price_points(
             vat_rate=rates.vat_rate,
         )
         export_vat = market * rates.vat_rate if rates.export_vat else 0.0
-        bonus = 0.0
+        bonus: float | None = 0.0
         if rates.solar_bonus and market > 0:
-            base = market + rates.markup_export if rates.bonus_base == "market_plus_markup" else market
-            bonus = max(base, 0.0) * rates.solar_bonus
+            if rates.bonus_base == "market_plus_markup":
+                base = None if rates.markup_export is None else market + rates.markup_export
+            else:
+                base = market
+            bonus = None if base is None else max(base, 0.0) * rates.solar_bonus
 
         cursor = mp.start
         while cursor < mp.end:
             b = bonus
             if b and rates.bonus_window == "daylight" and not daylight(cursor):  # type: ignore[misc]
                 b = 0.0
-            sell_parts = SellParts(markup=rates.markup_export, vat=export_vat, bonus=b)
+            sell_parts = (
+                None
+                if rates.markup_export is None or b is None
+                else SellParts(markup=rates.markup_export, vat=export_vat, bonus=b)
+            )
             points.append(PricePoint(cursor, cursor + QUARTER, market, buy_parts, sell_parts))
             cursor += QUARTER
     return points
@@ -222,5 +241,11 @@ def sell_in_saldo(point: PricePoint, rates: SupplierRates) -> float | None:
     """
     if not rates.saldering:
         return None
+    if point.sell_parts is not None:
+        bonus = point.sell_parts.bonus
+    elif rates.solar_bonus:
+        return None  # bonus depends on the unknown export markup
+    else:
+        bonus = 0.0
     excl = point.market + rates.markup_export_in_saldo + rates.energy_tax
-    return excl * (1 + rates.vat_rate) + point.sell_parts.bonus
+    return excl * (1 + rates.vat_rate) + bonus
