@@ -135,6 +135,7 @@
         "fixed_per_day": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus_base": { "enum": ["market", "market_plus_markup"] },
+        "solar_bonus_max": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus_window": { "enum": ["daylight", null] },
         "export_vat": { "type": "boolean" },
         "export_rule": { "type": "string" },
