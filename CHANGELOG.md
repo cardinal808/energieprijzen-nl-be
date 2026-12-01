@@ -1,5 +1,13 @@
 # Changelog
 
+## Tabel 2026-12-01 (P3c, EnergyZero-familie)
+
+Alleen data; de kern blijft 0.8.0. Merken die via EnergyZero leveren (`parent: energyzero`):
+
+- SamSam: inkoopvergoeding 0,021118 incl. btw (eigen pagina); uur.
+- Hegg Energy: inkoopvergoeding 0,022 excl. btw (eigen pagina; met Hegg Intelligence 0,017, optie zie V16); kwartier.
+- Sunergy, SolarEdge Energie, GroeneStroomLokaal: geen eenduidig eigen bedrag (`null`). Sunergy levert ook via OpenSource Energie; de site van GroeneStroomLokaal was niet bereikbaar.
+
 ## 0.8.0 (P3, grote leveranciers)
 
 - Nieuw optioneel veld `solar_bonus_max` (EUR/kWh): maximum voor de bonus per kWh.
