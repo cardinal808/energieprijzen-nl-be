@@ -134,3 +134,65 @@ def test_basic_checks_without_schema():
     assert any("tibber" in e for e in validation_errors(broken, schema=False))
     del broken["countries"]["NL"]
     assert any("countries/NL" in e for e in validation_errors(broken, schema=False))
+
+
+# --- Compatibility with older cores (min_core) ------------------------------
+
+
+def _since_fields(node, path=""):
+    """(property name, x-since) for every schema property with x-since."""
+    out = []
+    if isinstance(node, dict):
+        for k, v in (node.get("properties") or {}).items():
+            if isinstance(v, dict) and "x-since" in v:
+                out.append((k, v["x-since"]))
+        for v in node.values():
+            out += _since_fields(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += _since_fields(v)
+    return out
+
+
+def _used_keys(node):
+    keys = set()
+    if isinstance(node, dict):
+        for k, v in node.items():
+            keys.add(k)
+            keys |= _used_keys(v)
+    elif isinstance(node, list):
+        for v in node:
+            keys |= _used_keys(v)
+    return keys
+
+
+def test_min_core_covers_used_fields():
+    from energieprijzen_core.tariff_table import SCHEMA_PATH, _version
+
+    schema = json.loads(SCHEMA_PATH.read_text())
+    table = json.loads(DATA.read_text())
+    used = _used_keys(table)
+    needed = max(
+        (_version(since) for name, since in _since_fields(schema) if name in used and name != "min_core"),
+        default=(0, 0, 0),
+    )
+    assert "min_core" in table, "the table must state min_core"
+    assert _version(table["min_core"]) >= needed
+
+
+def test_table_too_new_is_rejected_clearly():
+    from energieprijzen_core import __version__
+    from energieprijzen_core.tariff_table import TableTooNew, choose_table, core_supports, validate
+
+    table = json.loads(DATA.read_text())
+    assert core_supports(table)
+    newer = dict(table, min_core="99.0.0", some_future_field=1)
+    assert not core_supports(newer)
+    for schema in (True, False):
+        with pytest.raises(TableTooNew, match="99.0.0"):
+            validate(newer, schema=schema)
+        choice = choose_table(newer, None, table, schema=schema)
+        assert choice.origin == "bundled"
+        assert choice.needs_core == "99.0.0"
+        assert __version__ in choice.rejected[0]
+    assert choose_table(table, None, table).needs_core is None

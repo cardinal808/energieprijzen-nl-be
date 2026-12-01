@@ -1,6 +1,7 @@
 {
   "format": 2,
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
+  "min_core": "0.8.0",
   "countries": {
     "NL": {
       "vat": [

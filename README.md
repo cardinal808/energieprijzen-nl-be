@@ -51,6 +51,8 @@ Voor elk contract dat niet dynamisch is, vult de gebruiker zijn eigen bedragen i
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
 
+De tabel noemt in `min_core` de laagste kernversie die hem goed rekent. Een oudere kern weigert de tabel met `TableTooNew`; `choose_table(...).needs_core` is dan gezet, zodat de afnemer de gebruiker kan vragen bij te werken.
+
 ```python
 from energieprijzen_core.vectors import check_vectors
 
