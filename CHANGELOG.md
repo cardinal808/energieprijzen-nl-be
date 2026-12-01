@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 (P3, grote leveranciers)
+
+- Nieuw optioneel veld `solar_bonus_max` (EUR/kWh): maximum voor de bonus per kWh.
+- Twaalf aanbieders met een dynamisch contract toegevoegd, alleen met eigen bronnen (anders `null`):
+  - Vattenfall: inkoopvergoeding 0,015 incl. btw (tariefopbouw), verkoopvergoeding 0; uur.
+  - Powerpeers (Vattenfall): inkoopvergoeding 0,01 incl. btw (bevestigd met de prijswidget); kwartier.
+  - Eneco en Oxxio (Eneco): inkoopvergoeding 0,01898 excl. btw, afgeleid uit de getoonde all-in uurprijzen (beide gelijk); uur.
+  - Essent: inkoopvergoeding 0,02528 incl. btw en verkoopvergoeding 0,02089 (tariefopbouw); uur.
+  - Budget Thuis: teruglevering tegen beursprijs; vanaf 1-1-2027 ZonneBonus 30% overdag, max. € 0,06 per kWh; uur.
+  - Greenchoice Dynamisch (geleverd door EnergyZero), Qurrent, Vandebron, Pure Energie, Coolblue Energie, ENGIE: bedragen niet gepubliceerd (`null`), wel resolutie en regels in de notes.
+
 ## 0.7.0 (verzoeken uit de reactie op P4)
 
 - `jsonschema` is optioneel. Zonder het pakket draaien `validate`, `validation_errors`, `load_table` en `choose_table` alleen basiscontroles (`format` 2, `countries.NL`, elke aanbieder heeft `contracts.dynamic.periods`); `schema=True/False` dwingt een keuze af. De publicatie gebruikt altijd het volledige schema.

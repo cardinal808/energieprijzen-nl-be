@@ -261,3 +261,61 @@ def test_user_values_are_excl_vat_also_with_export_vat(table):
     rates = resolve_rates(table, "zonneplan", day_2027, {"markup_export": 0.01})
     pts = price_points(quarters(0.10), rates, NIGHT_ALL)
     assert pts[0].sell == pytest.approx((0.10 + 0.01) * 1.21, abs=SUM_TOLERANCE)
+
+
+def test_vattenfall_and_powerpeers(table):
+    v = resolve_rates(table, "vattenfall", DAY)
+    assert v.resolution_minutes == 60
+    pts = price_points(quarters(0.10, 0.10, 0.10, 0.10), v)
+    assert pts[0].buy == pytest.approx((0.10 + EB) * 1.21 + 0.015, abs=SUM_TOLERANCE)
+    assert pts[0].sell == pytest.approx(0.10, abs=SUM_TOLERANCE)
+    p = resolve_rates(table, "powerpeers", DAY)
+    assert p.resolution_minutes == 15
+    assert p.missing == ("markup_export",)
+    # widget 1-12-2026: all-in minus market (both incl. VAT) = 0,12085
+    pts = price_points(quarters(0.20419 / 1.21), p)
+    assert pts[0].buy - 0.20419 == pytest.approx(0.12085, abs=2e-5)
+
+
+def test_essent_widget(table):
+    r = resolve_rates(table, "essent", DAY)
+    # tariefopbouw 1-12-2026 17:00: beursprijs 0,31034 incl. -> 0,44647; teruglevering 0,25648 - 0,02089
+    pts = price_points(quarters(*[0.25648] * 4), r)
+    assert pts[0].buy == pytest.approx(0.44647, abs=2e-5)
+    assert pts[0].sell == pytest.approx(0.25648 - 0.02089, abs=SUM_TOLERANCE)
+
+
+def test_eneco_and_oxxio_shown_hour_prices(table):
+    for supplier in ("eneco", "oxxio"):
+        r = resolve_rates(table, supplier, DAY)
+        pts = price_points(quarters(*[0.25648] * 4), r)
+        assert pts[0].buy == pytest.approx(0.44415, abs=2e-5)
+
+
+def test_budget_zonnebonus_2027_with_cap(table):
+    day = date(2027, 1, 5)
+    r = resolve_rates(table, "budget_thuis", day, {"markup_import": 0.02})
+    assert r.solar_bonus == pytest.approx(0.3)
+    assert r.solar_bonus_max == pytest.approx(0.06)
+    low = price_points(quarters(*[0.10] * 4), r, DAY_ALL)
+    assert low[0].sell == pytest.approx(0.10 * 1.3, abs=SUM_TOLERANCE)
+    high = price_points(quarters(*[0.30] * 4), r, DAY_ALL)
+    assert high[0].sell == pytest.approx(0.30 + 0.06, abs=SUM_TOLERANCE)  # capped
+    night = price_points(quarters(*[0.30] * 4), r, NIGHT_ALL)
+    assert night[0].sell == pytest.approx(0.30, abs=SUM_TOLERANCE)
+    neg = price_points(quarters(*[-0.01] * 4), r, DAY_ALL)
+    assert neg[0].sell == pytest.approx(-0.01, abs=SUM_TOLERANCE)
+    # 2026: no bonus yet
+    r26 = resolve_rates(table, "budget_thuis", DAY, {"markup_import": 0.02})
+    assert r26.solar_bonus == 0.0
+
+
+@pytest.mark.parametrize(
+    "supplier",
+    ["greenchoice", "qurrent", "vandebron", "budget_thuis", "pure_energie", "coolblue_energie", "engie"],
+)
+def test_unpublished_import_markup_needs_user_value(table, supplier):
+    with pytest.raises(ValueMissing):
+        resolve_rates(table, supplier, DAY)
+    r = resolve_rates(table, supplier, DAY, {"markup_import": 0.02})
+    assert price_points(quarters(0.10), r, DAY_ALL)[0].buy == pytest.approx((0.10 + 0.02 + EB) * 1.21, abs=SUM_TOLERANCE)

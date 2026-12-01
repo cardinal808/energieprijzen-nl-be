@@ -17,7 +17,8 @@ Choices (documented for review):
   the market price, or market + the export markup as received (incl. VAT
   when ``export_vat``). With ``solar_bonus_window``
   "daylight" the bonus only counts in quarters the consumer marks as
-  daylight (the consumer decides, e.g. sun up). Yearly caps are not
+  daylight (the consumer decides, e.g. sun up). ``solar_bonus_max`` caps
+  the bonus per kWh (EUR, no VAT). Yearly caps (kWh per year) are not
   modelled. There is no bonus on import.
 - Within netting (NL until ``saldering_until``):
   sell_in_saldo = (market + markup_export_in_saldo + energy_tax) x (1 + vat)
@@ -65,6 +66,7 @@ class SupplierRates:
     markup_export: float | None  # as received; None = unknown
     markup_export_in_saldo: float  # excl. VAT, within netting
     solar_bonus: float  # ratio, 0 = none
+    solar_bonus_max: float | None  # EUR/kWh cap on the bonus, None = no cap
     bonus_base: str  # "market" | "market_plus_markup"
     bonus_window: str | None  # None = always, "daylight"
     export_vat: bool
@@ -157,6 +159,11 @@ def resolve_rates(
     if bonus_tv is not None and bonus_tv.get("value") is not None:
         solar_bonus = float(bonus_tv["value"])
         meta.append(_meta(bonus_tv))
+    max_tv = period.get("solar_bonus_max")
+    solar_bonus_max: float | None = None
+    if solar_bonus and max_tv is not None and max_tv.get("value") is not None:
+        solar_bonus_max = float(max_tv["value"])
+        meta.append(_meta(max_tv))
 
     return SupplierRates(
         vat_rate=vat,
@@ -165,6 +172,7 @@ def resolve_rates(
         markup_export=me,
         markup_export_in_saldo=markup_export_in_saldo,
         solar_bonus=solar_bonus,
+        solar_bonus_max=solar_bonus_max,
         bonus_base=period.get("solar_bonus_base", "market"),
         bonus_window=period.get("solar_bonus_window"),
         export_vat=export_vat,
@@ -226,6 +234,8 @@ def price_points(
             else:
                 base = market
             bonus = None if base is None else max(base, 0.0) * rates.solar_bonus
+            if bonus is not None and rates.solar_bonus_max is not None:
+                bonus = min(bonus, rates.solar_bonus_max)
 
         cursor = mp.start
         while cursor < mp.end:
