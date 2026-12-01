@@ -331,3 +331,25 @@ def test_energyzero_family(table):
     for supplier in ("sunergy", "solaredge_energie", "groenestroomlokaal"):
         with pytest.raises(ValueMissing):
             resolve_rates(table, supplier, DAY)
+
+
+def test_smaller_suppliers(table):
+    e = resolve_rates(table, "energiek", DAY)
+    assert e.markup_import == pytest.approx(0.0149)
+    assert e.resolution_minutes == 15
+    pts = price_points(quarters(0.10), e, DAY_ALL)
+    assert pts[0].buy == pytest.approx((0.10 + 0.0149 + EB) * 1.21, abs=SUM_TOLERANCE)
+    assert pts[0].sell == pytest.approx(0.10 - 0.0149, abs=SUM_TOLERANCE)
+    n = resolve_rates(table, "noord_energie", DAY)
+    assert n.markup_import == pytest.approx(0.016)
+    assert n.missing == ("markup_export",)
+    s = resolve_rates(table, "samenom", DAY)
+    assert s.markup_import == pytest.approx(0.025 / 1.21)
+    pts = price_points(quarters(0.10), s, DAY_ALL)
+    # tarievenblad: levering = EB 0,11085 incl. + 0,025 incl.
+    assert pts[0].buy == pytest.approx(0.10 * 1.21 + 0.13585, abs=2e-5)
+    assert pts[0].sell == pytest.approx(0.10 - 0.025, abs=SUM_TOLERANCE)
+    assert resolve_rates(table, "energie_vanons", DAY, {"markup_import": 0.02}).resolution_minutes == 60
+    for supplier in ("innova_energie", "energie_vanons", "mega", "groenpand"):
+        with pytest.raises(ValueMissing):
+            resolve_rates(table, supplier, DAY)

@@ -1,5 +1,15 @@
 # Changelog
 
+## Tabel 2026-12-01 (P3c, kleinere aanbieders)
+
+Alleen data; de kern blijft 0.8.0.
+
+- Energiek: inkoopvergoeding 0,0149 excl. btw, beursprijs-afslag bij teruglevering 0,0149; kwartier.
+- Noord Energie: inkoopvergoeding 0,016 excl. btw (tarievenblad Dynamisch 12/2026), teruglevering `null`; kwartier.
+- SamenOm: inkoopvergoeding levering 0,025 incl. btw (0,13585 incl. btw en EB), teruglevering 0,025; kwartier.
+- Innova Energie (uur), Energie VanOns (via EnergyZero, uur), Mega (kwartier), GroenPand (tarieven alleen in klantenportaal): bedragen niet gepubliceerd (`null`).
+- Niet opgenomen: NieuweStroom (zakelijk; consumenten via easyEnergy), Balans (contract alleen bij de eigen thuisbatterij, geen openbaar tarief), Quatt en Tinq (geen eigen dynamisch contract gevonden), HalloStroom (vervallen).
+
 ## Tabel 2026-12-01 (P3c, EnergyZero-familie)
 
 Alleen data; de kern blijft 0.8.0. Merken die via EnergyZero leveren (`parent: energyzero`):
