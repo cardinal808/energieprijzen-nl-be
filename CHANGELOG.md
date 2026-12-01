@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (compatibiliteit met oudere kernen)
+
+- Nieuw veld `min_core` in de tabel: de laagste kernversie die de tabel goed rekent (nu 0.8.0, door `solar_bonus_max`). Velden in het schema die later zijn bijgekomen, dragen `x-since`; een test in CI dwingt af dat `min_core` minstens de hoogste `x-since` van de gebruikte velden is.
+- Een kern die te oud is, weigert de tabel met een duidelijke melding vóór de schemacontrole: `TableTooNew` (subklasse van `TableInvalid`), `core_supports()`, `required_core()`. `choose_table` geeft dan `needs_core` terug, zodat de afnemer de gebruiker kan vragen bij te werken; hij valt intussen terug op de laatste goede of de meegeleverde tabel.
+- Let op: kernen vóór 0.10.0 kennen `min_core` niet. Met `jsonschema` weigeren ze de tabel (onbekend veld); zonder rekenen ze, maar missen `solar_bonus_max` (Budget Thuis vanaf 2027). Afnemers moeten dus naar 0.10.0. Vanaf 0.10.0 breekt een nieuw veld een oudere kern niet meer stil.
+
 ## 0.9.0 (V18, vast of variabel contract)
 
 - Nieuw module `fixed`: een vast of variabel contract als catch-all. De gebruiker vult zelf in (alles per kWh excl. btw): `supply`, optioneel `supply_offpeak`, `feed_in` en `feed_in_cost`. Energiebelasting, btw en saldering komen uit de tabel.
