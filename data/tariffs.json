@@ -505,6 +505,91 @@
           ]
         }
       }
+    },
+    "samsam": {
+      "name": "SamSam",
+      "country": "NL",
+      "parent": "energyzero",
+      "resolution_minutes": 60,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-12-01",
+              "markup_import": { "value": 0.021118, "unit": "EUR/kWh", "source": "https://samsam.nu/groene-energie", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Inkoopvergoeding 0,021118 per kWh stroom (incl. btw); levering via EnergyZero en Kikker Energie" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://samsam.nu/groene-energie", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Niet gepubliceerd" }
+            }
+          ]
+        }
+      }
+    },
+    "hegg_energy": {
+      "name": "Hegg Energy",
+      "country": "NL",
+      "parent": "energyzero",
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-12-01",
+              "markup_import": { "value": 0.022, "unit": "EUR/kWh", "source": "https://hegg.energy/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Inkoopvergoeding €0,022/kWh; staat naast energiebelasting €0,092 (= excl. btw). Met Hegg Intelligence-sturing €0,017 (optie, zie V16)" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://hegg.energy/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "'Geen terugleverkosten'; verkoopvergoeding niet gepubliceerd (wederverkoper van EnergyZero)" }
+            }
+          ]
+        }
+      }
+    },
+    "sunergy": {
+      "name": "Sunergy",
+      "country": "NL",
+      "parent": "energyzero",
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-12-01",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://sunergy.nl/actuele-tarieven", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Wederverkoper van EnergyZero en OpenSource Energie; bedrag niet eenduidig gepubliceerd" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://sunergy.nl/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Niet gepubliceerd" }
+            }
+          ]
+        }
+      }
+    },
+    "solaredge_energie": {
+      "name": "SolarEdge Energie (powered by EnergyZero)",
+      "country": "NL",
+      "parent": "energyzero",
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-12-01",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Contract met EnergyZero; geen eigen tarievenpagina gevonden" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Niet gepubliceerd" }
+            }
+          ]
+        }
+      }
+    },
+    "groenestroomlokaal": {
+      "name": "GroeneStroomLokaal",
+      "country": "NL",
+      "parent": "energyzero",
+      "resolution_minutes": 15,
+      "contracts": {
+        "dynamic": {
+          "periods": [
+            {
+              "from": "2026-12-01",
+              "markup_import": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Handelsnaam van EnergyZero; eigen site niet bereikbaar (certificaat verlopen op 1-12-2026)" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Niet gepubliceerd" }
+            }
+          ]
+        }
+      }
     }
   }
 }

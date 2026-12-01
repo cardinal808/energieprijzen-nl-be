@@ -319,3 +319,15 @@ def test_unpublished_import_markup_needs_user_value(table, supplier):
         resolve_rates(table, supplier, DAY)
     r = resolve_rates(table, supplier, DAY, {"markup_import": 0.02})
     assert price_points(quarters(0.10), r, DAY_ALL)[0].buy == pytest.approx((0.10 + 0.02 + EB) * 1.21, abs=SUM_TOLERANCE)
+
+
+def test_energyzero_family(table):
+    s = resolve_rates(table, "samsam", DAY)
+    assert s.markup_import == pytest.approx(0.021118 / 1.21)
+    assert s.resolution_minutes == 60
+    h = resolve_rates(table, "hegg_energy", DAY)
+    assert h.markup_import == pytest.approx(0.022)
+    assert h.missing == ("markup_export",)
+    for supplier in ("sunergy", "solaredge_energie", "groenestroomlokaal"):
+        with pytest.raises(ValueMissing):
+            resolve_rates(table, supplier, DAY)
