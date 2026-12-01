@@ -54,7 +54,8 @@ def _dump(path: Path, data, compact: bool = False) -> bytes:
 
 
 def build(out: Path) -> dict:
-    table = load_table(ROOT / "data" / "tariffs.json")  # raises if invalid
+    # full JSON Schema is required for publication (needs jsonschema)
+    table = load_table(ROOT / "data" / "tariffs.json", schema=True)
     vectors = build_vectors(table)
     errors = check_vectors(vectors, table)
     if errors:

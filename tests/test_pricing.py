@@ -98,9 +98,9 @@ def test_delta_consumer_folder(table):
 def test_null_markups_need_user_values(table):
     with pytest.raises(ValueMissing):
         resolve_rates(table, "custom", DAY)
-    rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.0242, "markup_export": -0.0218})
+    rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.02, "markup_export": -0.0218})
     pts = price_points(quarters(0.10, 0.10, 0.10, 0.10), rates)
-    assert pts[0].buy == pytest.approx((0.10 + 0.0242 / 1.21 + EB) * 1.21, abs=SUM_TOLERANCE)
+    assert pts[0].buy == pytest.approx((0.10 + 0.02 + EB) * 1.21, abs=SUM_TOLERANCE)
     assert pts[0].sell == pytest.approx(0.10 - 0.0218, abs=SUM_TOLERANCE)
     # user values are not table values: only VAT and energy tax count as tariff meta
     assert len(rates.meta) == 2
@@ -119,12 +119,12 @@ def test_energiedirect_from_own_site(table):
 
 
 def test_user_value_overrides_table(table):
-    rates = resolve_rates(table, "zonneplan", DAY, {"markup_import": 0.0121})
+    rates = resolve_rates(table, "zonneplan", DAY, {"markup_import": 0.01})
     assert rates.markup_import == pytest.approx(0.01)
 
 
 def test_custom_supplier(table):
-    rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.0242, "markup_export": 0.0})
+    rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.02, "markup_export": 0.0})
     assert rates.resolution_minutes == 15
     with pytest.raises(ValueMissing):  # no import markup: no price at all
         resolve_rates(table, "custom", DAY, {"markup_export": 0.0})
@@ -132,7 +132,7 @@ def test_custom_supplier(table):
     rates = resolve_rates(table, "custom", DAY, {"markup_import": 0.02})
     assert rates.missing == ("markup_export",)
     pts = price_points(quarters(0.10), rates)
-    assert pts[0].buy == pytest.approx((0.10 + 0.02 / 1.21 + EB) * 1.21, abs=SUM_TOLERANCE)
+    assert pts[0].buy == pytest.approx((0.10 + 0.02 + EB) * 1.21, abs=SUM_TOLERANCE)
     assert pts[0].sell is None
     assert pts[0].as_dict()["sell_parts"] is None
     # within netting the value does not need the export markup
@@ -166,7 +166,7 @@ def test_zonneplan_bonus_only_in_daylight(table):
 
 def test_daylight_per_quarter_for_hourly_supplier(table):
     rates = resolve_rates(
-        table, "custom", DAY, {"markup_import": 0.0242, "markup_export": 0.0}
+        table, "custom", DAY, {"markup_import": 0.02, "markup_export": 0.0}
     )
     rates = type(rates)(**{**rates.__dict__, "resolution_minutes": 60, "solar_bonus": 0.1, "bonus_window": "daylight"})
     pts = price_points(quarters(0.1, 0.1, 0.1, 0.1), rates, lambda s: s >= T0 + timedelta(minutes=30))
@@ -182,10 +182,10 @@ def test_saldo_default_returns_import_markup(table):
 
 
 def test_saldo_own_markup_within_netting(table):
-    user = {"markup_import": 0.0242, "markup_export": -0.0218, "markup_export_in_saldo": -0.0219}
+    user = {"markup_import": 0.02, "markup_export": -0.0218, "markup_export_in_saldo": -0.018}
     rates = resolve_rates(table, "custom", DAY, user)
     pts = price_points(quarters(0.10), rates)
-    expected = (0.10 - 0.0219 / 1.21 + EB) * 1.21
+    expected = (0.10 - 0.018 + EB) * 1.21
     assert sell_in_saldo(pts[0], rates) == pytest.approx(expected, abs=SUM_TOLERANCE)
     assert sell_in_saldo(pts[0], rates) != pytest.approx(pts[0].buy)
 
@@ -201,7 +201,7 @@ def test_saldo_markup_from_table(table):
     pts = price_points(quarters(0.10), rates)
     assert sell_in_saldo(pts[0], rates) == pytest.approx((0.10 - 0.01 + EB) * 1.21, abs=SUM_TOLERANCE)
     # user value wins over the table
-    rates = resolve_rates(t, "anwb_energie", DAY, {"markup_export_in_saldo": 0.0121})
+    rates = resolve_rates(t, "anwb_energie", DAY, {"markup_export_in_saldo": 0.01})
     assert rates.markup_export_in_saldo == pytest.approx(0.01)
 
 
@@ -246,3 +246,18 @@ def test_missing_export_markup_with_bonus_on_markup(table):
     assert pts[0].sell is None
     # the bonus depends on the unknown markup, so the value within netting is unknown too
     assert sell_in_saldo(pts[0], rates) is None
+
+
+def test_user_values_are_excl_vat_also_with_export_vat(table):
+    day_2027 = date(2027, 1, 5)
+    # Zonneplan 2027 pays VAT on export: table 0,02 incl. -> excl. 0,02/1,21
+    rates = resolve_rates(table, "zonneplan", day_2027)
+    assert rates.export_vat is True
+    assert rates.markup_export == pytest.approx(0.02 / 1.21)
+    pts = price_points(quarters(0.10), rates, NIGHT_ALL)
+    assert pts[0].sell == pytest.approx(0.10 * 1.21 + 0.02, abs=SUM_TOLERANCE)
+    assert pts[0].sell_parts.markup == pytest.approx(0.02 / 1.21)
+    # a user value is excl. VAT: VAT is added on top
+    rates = resolve_rates(table, "zonneplan", day_2027, {"markup_export": 0.01})
+    pts = price_points(quarters(0.10), rates, NIGHT_ALL)
+    assert pts[0].sell == pytest.approx((0.10 + 0.01) * 1.21, abs=SUM_TOLERANCE)

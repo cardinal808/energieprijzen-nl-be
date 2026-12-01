@@ -6,14 +6,16 @@ Choices (documented for review):
 - Import: buy = (market + markup + energy_tax) x (1 + vat), all excl. VAT
   before the VAT step. Markups stated incl. VAT are converted first.
 - Export: ``sell`` follows the rule outside netting:
-  market (x (1 + vat) if the supplier pays VAT on export) + markup_export
-  + bonus. ``markup_export`` is the amount the customer receives on top of
-  the market price as the supplier states it (negative = costs); it is not
-  converted for VAT.
+  (market + markup_export) x (1 + vat) + bonus if the supplier pays VAT on
+  export (``export_vat``), else market + markup_export + bonus.
+  ``markup_export`` is excl. VAT, the amount on top of the market price
+  (negative = costs). A table value stated incl. VAT is converted only when
+  ``export_vat`` is true; without VAT on export, incl. and excl. are equal.
 - ``export_vat`` only applies to ``sell`` (outside netting). Within netting
   VAT is always included (see ``sell_in_saldo``).
 - Bonus: ratio x base, only when the market price is positive. The base is
-  the market price, or market + markup_export. With ``solar_bonus_window``
+  the market price, or market + the export markup as received (incl. VAT
+  when ``export_vat``). With ``solar_bonus_window``
   "daylight" the bonus only counts in quarters the consumer marks as
   daylight (the consumer decides, e.g. sun up). Yearly caps are not
   modelled. There is no bonus on import.
@@ -27,8 +29,9 @@ Choices (documented for review):
   listed in ``SupplierRates.missing``, so the consumer can show a notice.
   A missing import markup still raises ValueMissing.
 - The table holds default values. User amounts (asked by the consumer,
-  e.g. ZEPHYR) always win: EUR/kWh incl. VAT for the import markup and the
-  markup within netting, as received for the export markup.
+  e.g. ZEPHYR) always win and are all EUR/kWh **excl. VAT** (since 0.7.0):
+  ``markup_import``, ``markup_export`` and ``markup_export_in_saldo``. The
+  consumer may convert an amount incl. VAT with ``SupplierRates.vat_rate``.
 """
 
 from __future__ import annotations
@@ -123,7 +126,8 @@ def resolve_rates(
         markup_import = to_excl_vat(mi, source_incl_vat=mi_tv["source_incl_vat"], vat_rate=vat)
         meta.append(_meta(mi_tv))
     else:
-        markup_import = to_excl_vat(mi, source_incl_vat=True, vat_rate=vat)
+        markup_import = mi  # user value, excl. VAT
+    export_vat = bool(period.get("export_vat", False))
 
     missing: list[str] = []
     me: float | None
@@ -134,12 +138,12 @@ def resolve_rates(
         missing.append("markup_export")
     if me_tv is not None:
         meta.append(_meta(me_tv))
+        if export_vat and me is not None:
+            me = to_excl_vat(me, source_incl_vat=me_tv["source_incl_vat"], vat_rate=vat)
 
     ms_tv = period.get("markup_export_in_saldo")
     if user.get("markup_export_in_saldo") is not None:
-        markup_export_in_saldo = to_excl_vat(
-            float(user["markup_export_in_saldo"]), source_incl_vat=True, vat_rate=vat
-        )
+        markup_export_in_saldo = float(user["markup_export_in_saldo"])  # excl. VAT
     elif ms_tv is not None and ms_tv.get("value") is not None:
         markup_export_in_saldo = to_excl_vat(
             float(ms_tv["value"]), source_incl_vat=ms_tv["source_incl_vat"], vat_rate=vat
@@ -163,7 +167,7 @@ def resolve_rates(
         solar_bonus=solar_bonus,
         bonus_base=period.get("solar_bonus_base", "market"),
         bonus_window=period.get("solar_bonus_window"),
-        export_vat=bool(period.get("export_vat", False)),
+        export_vat=export_vat,
         saldering=saldering,
         resolution_minutes=int(s.get("resolution_minutes", 15)) if s else 15,
         meta=tuple(meta),
@@ -209,11 +213,16 @@ def price_points(
             energy_tax=rates.energy_tax,
             vat_rate=rates.vat_rate,
         )
-        export_vat = market * rates.vat_rate if rates.export_vat else 0.0
+        me = rates.markup_export
+        if me is None:
+            export_vat = 0.0
+        else:
+            export_vat = (market + me) * rates.vat_rate if rates.export_vat else 0.0
         bonus: float | None = 0.0
         if rates.solar_bonus and market > 0:
             if rates.bonus_base == "market_plus_markup":
-                base = None if rates.markup_export is None else market + rates.markup_export
+                received = None if me is None else me * (1 + rates.vat_rate) if rates.export_vat else me
+                base = None if received is None else market + received
             else:
                 base = market
             bonus = None if base is None else max(base, 0.0) * rates.solar_bonus

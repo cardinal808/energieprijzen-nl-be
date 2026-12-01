@@ -3,7 +3,10 @@
 Pure Python, no Home Assistant imports.
 
 Rules (opdracht par. 7):
-- A table is only used after it passes the JSON Schema.
+- A table is only used after it passes the JSON Schema. ``jsonschema`` is
+  optional: without it (e.g. in Home Assistant) only basic structure checks
+  run; the full schema check runs in the CI of energieprijzen-nl-be before
+  publication.
 - Order of preference: downloaded table, last good table, bundled table
   (the copy shipped with the consumer, e.g. ZEPHYR).
 - A value of ``null`` means "unknown": the user fills it in. A value the
@@ -17,8 +20,6 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
-
-from jsonschema import Draft202012Validator
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "tariffs.schema.json"
 
@@ -39,28 +40,76 @@ def _load_schema() -> dict[str, Any]:
     return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
-_VALIDATOR = Draft202012Validator(_load_schema())
+_VALIDATOR: Any = None
 
 
-def validation_errors(table: Any) -> list[str]:
-    """All schema errors, as readable strings. Empty list = valid."""
+def schema_available() -> bool:
+    """True if ``jsonschema`` is installed (full schema check possible)."""
+    try:
+        import jsonschema  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def basic_errors(table: Any) -> list[str]:
+    """Structure checks that need no extra package."""
+    if not isinstance(table, dict):
+        return ["<root>: not an object"]
+    errors: list[str] = []
+    if table.get("format") != 2:
+        errors.append(f"format: expected 2, got {table.get('format')!r}")
+    countries = table.get("countries")
+    if not isinstance(countries, dict) or not isinstance(countries.get("NL"), dict):
+        errors.append("countries/NL: missing")
+    suppliers = table.get("suppliers")
+    if not isinstance(suppliers, dict) or not suppliers:
+        errors.append("suppliers: missing or empty")
+    else:
+        for sid, s in suppliers.items():
+            periods = ((s or {}).get("contracts") or {}).get("dynamic", {}).get("periods")
+            if not isinstance(periods, list) or not periods:
+                errors.append(f"suppliers/{sid}/contracts/dynamic/periods: missing or empty")
+    return errors
+
+
+def _schema_errors(table: Any) -> list[str]:
+    global _VALIDATOR
+    if _VALIDATOR is None:
+        from jsonschema import Draft202012Validator
+
+        _VALIDATOR = Draft202012Validator(_load_schema())
     return [
         f"{'/'.join(str(p) for p in err.absolute_path) or '<root>'}: {err.message}"
         for err in sorted(_VALIDATOR.iter_errors(table), key=lambda e: list(e.absolute_path))
     ]
 
 
-def validate(table: Any) -> dict[str, Any]:
+def validation_errors(table: Any, *, schema: bool | None = None) -> list[str]:
+    """All errors, as readable strings. Empty list = valid.
+
+    ``schema``: True = full JSON Schema (needs jsonschema), False = basic
+    checks only, None = full schema if jsonschema is installed, else basic.
+    """
+    if schema is None:
+        schema = schema_available()
+    errors = basic_errors(table)
+    if schema and not errors:
+        errors = _schema_errors(table)
+    return errors
+
+
+def validate(table: Any, *, schema: bool | None = None) -> dict[str, Any]:
     """Return the table if valid, else raise TableInvalid."""
-    errors = validation_errors(table)
+    errors = validation_errors(table, schema=schema)
     if errors:
         raise TableInvalid("; ".join(errors[:5]))
     return table
 
 
-def load_table(path: str | Path) -> dict[str, Any]:
+def load_table(path: str | Path, *, schema: bool | None = None) -> dict[str, Any]:
     """Load a table from a file and validate it (raises TableInvalid)."""
-    return validate(json.loads(Path(path).read_text(encoding="utf-8")))
+    return validate(json.loads(Path(path).read_text(encoding="utf-8")), schema=schema)
 
 
 @dataclass(frozen=True)
@@ -74,17 +123,19 @@ def choose_table(
     downloaded: Any | None,
     last_good: Any | None,
     bundled: dict[str, Any],
+    *,
+    schema: bool | None = None,
 ) -> TableChoice:
     """Pick the first valid table: downloaded, last good, bundled."""
     rejected: list[str] = []
     for origin, candidate in (("downloaded", downloaded), ("last_good", last_good)):
         if candidate is None:
             continue
-        errors = validation_errors(candidate)
+        errors = validation_errors(candidate, schema=schema)
         if not errors:
             return TableChoice(candidate, origin, tuple(rejected))
         rejected.append(f"{origin}: {errors[0]}")
-    return TableChoice(validate(bundled), "bundled", tuple(rejected))
+    return TableChoice(validate(bundled, schema=schema), "bundled", tuple(rejected))
 
 
 # --- Value lookup ----------------------------------------------------------

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (verzoeken uit de reactie op P4)
+
+- `jsonschema` is optioneel. Zonder het pakket draaien `validate`, `validation_errors`, `load_table` en `choose_table` alleen basiscontroles (`format` 2, `countries.NL`, elke aanbieder heeft `contracts.dynamic.periods`); `schema=True/False` dwingt een keuze af. De publicatie gebruikt altijd het volledige schema.
+- **Breuk:** alle eigen waarden van de gebruiker (`markup_import`, `markup_export`, `markup_export_in_saldo`) zijn **excl. btw**. Voorheen waren `markup_import` en `markup_export_in_saldo` incl. btw.
+- `markup_export` is excl. btw. Met `export_vat` geldt `sell = (markt + opslag) × (1 + btw) + bonus`; een tabelwaarde incl. btw wordt dan omgerekend. Zonder btw over teruglevering verandert er niets. De uitkomsten voor de huidige tabel zijn gelijk; bij Zonneplan 2027 is `sell_parts.markup` nu het bedrag excl. btw en zit de btw in `sell_parts.vat`.
+- Testvectoren: `user_values` excl. btw (`markup_import` 0,02, `markup_export_in_saldo` −0,018).
+
 ## 0.6.0 (V17)
 
 - Een ontbrekende `markup_export` (`null` en geen eigen waarde) blokkeert niet meer de hele berekening. `buy` en `sell_in_saldo` worden gewoon berekend; `sell` en `sell_parts` zijn `None` en `SupplierRates.missing` bevat `"markup_export"`, zodat de afnemer een melding kan tonen. Een ontbrekende `markup_import` geeft nog steeds `ValueMissing`.

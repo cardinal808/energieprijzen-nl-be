@@ -28,19 +28,19 @@ Er wordt alleen gepubliceerd als alle tests slagen en de tabel het schema haalt.
 
 ## De tabel
 
-Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. De waarden zijn standaardwaarden: een afnemer laat de gebruiker elk veld aanpassen, en een eigen bedrag gaat altijd vóór de tabel. Is een waarde onbekend, dan staat er `null` en moet de gebruiker het bedrag zelf invullen. Ontbreekt alleen de opslag teruglevering, dan berekent de kern `buy` gewoon en is alleen `sell` leeg (`None`); het veld staat dan in `SupplierRates.missing`.
+Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de overheid), een datum `checked`, `verified` (gecontroleerd met een factuur) en `source_incl_vat`. De waarden zijn standaardwaarden: een afnemer laat de gebruiker elk veld aanpassen, en een eigen bedrag gaat altijd vóór de tabel. Eigen bedragen zijn altijd **excl. btw** (sinds kern 0.7.0). Is een waarde onbekend, dan staat er `null` en moet de gebruiker het bedrag zelf invullen. Ontbreekt alleen de opslag teruglevering, dan berekent de kern `buy` gewoon en is alleen `sell` leeg (`None`); het veld staat dan in `SupplierRates.missing`.
 
 ## Rekenregels (NL)
 
 - `buy = (markt + opslag + energiebelasting) × (1 + btw)`
-- `sell` = markt (× (1 + btw) als de aanbieder btw over teruglevering betaalt) + opslag teruglevering + bonus; dit is de regel buiten saldering. `export_vat` geldt alleen hier.
+- `sell` = (markt + opslag teruglevering) × (1 + btw) + bonus als de aanbieder btw over teruglevering betaalt (`export_vat`), anders markt + opslag teruglevering + bonus; dit is de regel buiten saldering. `export_vat` geldt alleen hier. De opslag teruglevering is excl. btw.
 - Bonus: alleen bij een positieve marktprijs; met `solar_bonus_window: "daylight"` alleen in kwartieren die de afnemer als daglicht aanmerkt (`price_points(..., daylight=...)`). Geen bonus op afname.
 - Binnen het saldo (tot 1-1-2027): `sell_in_saldo = (markt + markup_export_in_saldo + energiebelasting) × (1 + btw) + bonus`. Zonder eigen waarde is `markup_export_in_saldo` de opslag afname, dus `buy` + bonus.
 - Uurprijzen worden vier gelijke kwartieren; aanbieders die per uur afrekenen krijgen het uurgemiddelde.
 
 ## Gebruiken in een afnemer
 
-Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Enige afhankelijkheid: `jsonschema`. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
+Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
 
 ```python
 from energieprijzen_core.vectors import check_vectors

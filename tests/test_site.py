@@ -41,7 +41,7 @@ def test_vectors_cover_core_and_custom():
     assert check_vectors(doc, table) == []
     # null suppliers carry the user values the consumer must apply
     custom = next(v for v in doc["vectors"] if v["supplier"] == "custom")
-    assert custom["user_values"] == {"markup_import": 0.0242, "markup_export": -0.0218}
+    assert custom["user_values"] == {"markup_import": 0.02, "markup_export": -0.0218}
     zonneplan = next(v for v in doc["vectors"] if v["supplier"] == "zonneplan")
     assert zonneplan["user_values"] == {}
 
