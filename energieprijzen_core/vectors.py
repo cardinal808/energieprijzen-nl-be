@@ -21,7 +21,8 @@ DECIMALS = 8
 
 # Fixed amounts for suppliers whose table values are null (the consumer
 # would ask the user for these).
-USER_VALUES_FOR_NULL = {"markup_import": 0.0242, "markup_export": -0.0218}
+# User values are excl. VAT (since 0.7.0).
+USER_VALUES_FOR_NULL = {"markup_import": 0.02, "markup_export": -0.0218}
 
 VECTOR_DAYS = (date(2026, 12, 1), date(2027, 1, 5))
 
@@ -30,7 +31,7 @@ VECTOR_DAYS = (date(2026, 12, 1), date(2027, 1, 5))
 DAYLIGHT_LOCAL_HOURS = (8, 17)
 
 # Extra vector: a custom supplier with a different markup within netting.
-SALDO_CASE = {"markup_import": 0.0242, "markup_export": -0.0218, "markup_export_in_saldo": -0.0219}
+SALDO_CASE = {"markup_import": 0.02, "markup_export": -0.0218, "markup_export_in_saldo": -0.018}
 
 
 def vector_daylight(start: datetime) -> bool:

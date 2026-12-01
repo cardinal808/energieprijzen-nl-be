@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from conftest import DATA, FIXTURES
+from conftest import DATA, FIXTURES, ROOT
 from energieprijzen_core.tariff_table import (
     TableInvalid,
     ValueMissing,
@@ -96,3 +96,41 @@ def test_user_value_overrides_table(example):
 def test_absent_field_counts_as_missing(example):
     period = example["suppliers"]["voorbeeld"]["contracts"]["dynamic"]["periods"][0]
     assert missing_fields(period, ["markup_export"]) == ["markup_export"]
+
+
+def test_works_without_jsonschema(tmp_path):
+    """The core must import and run without jsonschema (Home Assistant)."""
+    import subprocess
+    import sys
+
+    code = """
+import sys
+sys.modules['jsonschema'] = None  # import jsonschema -> ImportError
+import json
+from datetime import date
+from energieprijzen_core import tariff_table, pricing, contract, vectors
+assert not tariff_table.schema_available()
+table = json.load(open(sys.argv[1]))
+choice = tariff_table.choose_table(table, None, table)
+assert choice.origin == 'downloaded'
+assert tariff_table.validation_errors({'format': 1}) != []
+rates = pricing.resolve_rates(choice.table, 'tibber', date(2026, 12, 1))
+assert vectors.check_vectors(vectors.build_vectors(choice.table), choice.table) == []
+print('ok')
+"""
+    out = subprocess.run(
+        [sys.executable, "-c", code, str(DATA)],
+        capture_output=True, text=True, cwd=str(ROOT),
+    )
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "ok"
+
+
+def test_basic_checks_without_schema():
+    table = load_table(DATA)
+    assert validation_errors(table, schema=False) == []
+    broken = json.loads(json.dumps(table))
+    broken["suppliers"]["tibber"]["contracts"]["dynamic"]["periods"] = []
+    assert any("tibber" in e for e in validation_errors(broken, schema=False))
+    del broken["countries"]["NL"]
+    assert any("countries/NL" in e for e in validation_errors(broken, schema=False))
