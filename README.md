@@ -38,6 +38,15 @@ Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de
 - Binnen het saldo (tot 1-1-2027): `sell_in_saldo = (markt + markup_export_in_saldo + energiebelasting) × (1 + btw) + bonus`. Zonder eigen waarde is `markup_export_in_saldo` de opslag afname, dus `buy` + bonus.
 - Uurprijzen worden vier gelijke kwartieren; aanbieders die per uur afrekenen krijgen het uurgemiddelde.
 
+### Vast of variabel contract (catch-all)
+
+Voor elk contract dat niet dynamisch is, vult de gebruiker zijn eigen bedragen in, allemaal per kWh excl. btw: leveringstarief (`supply`, excl. energiebelasting), eventueel daltarief (`supply_offpeak`), terugleververgoeding (`feed_in`, zoals ontvangen) en terugleverkosten (`feed_in_cost`). Energiebelasting, btw en saldering komen uit de tabel.
+
+- `buy = (tarief + energiebelasting) × (1 + btw)`, met het daltarief in de daluren (`nl_offpeak`: ma–vr 23:00–07:00 en het hele weekend; feestdagen niet).
+- `sell = feed_in − feed_in_cost × (1 + btw)` (buiten saldering).
+- `sell_in_saldo = buy − feed_in_cost × (1 + btw)` (tot 1-1-2027).
+- `market` is 0: het contract volgt de markt niet. Zonder `feed_in` is alleen `sell` leeg.
+
 ## Gebruiken in een afnemer
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
@@ -55,6 +64,13 @@ from energieprijzen_core.pricing import resolve_rates, price_points
 table = load_table("tariffs.json")
 rates = resolve_rates(table, "zonneplan", date.today(), user_values)
 points = price_points(market_prices, rates)
+
+# vast of variabel contract
+from energieprijzen_core.fixed import FixedContract, fixed_rates, fixed_price_points, nl_offpeak
+
+contract = FixedContract(supply=0.11, supply_offpeak=0.09, feed_in=0.05, feed_in_cost=0.02)
+frates = fixed_rates(table, date.today(), contract)
+fpoints = fixed_price_points(market_prices, frates, nl_offpeak)  # alleen de tijden tellen
 ```
 
 ## Ontwikkelen

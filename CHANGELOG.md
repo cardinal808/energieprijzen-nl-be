@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 (V18, vast of variabel contract)
+
+- Nieuw module `fixed`: een vast of variabel contract als catch-all. De gebruiker vult zelf in (alles per kWh excl. btw): `supply`, optioneel `supply_offpeak`, `feed_in` en `feed_in_cost`. Energiebelasting, btw en saldering komen uit de tabel.
+- `fixed_rates`, `fixed_price_points` (met `offpeak`-functie; `nl_offpeak` als standaardregel), `fixed_sell_in_saldo`. Uitvoer in dezelfde `PricePoint`-vorm, met `market` 0.
+- Ontbrekende `feed_in`: alleen `sell` is leeg (zoals V17), `missing = ("feed_in",)`.
+- Testvectoren: nieuw blok `fixed_vectors` (contract 0,10 / dal 0,08 / vergoeding 0,05 / kosten 0,02) plus de dalregel; `check_vectors` controleert ze mee. Het formaat van het bestand blijft 1 (alleen een toevoeging).
+- `pricing.country_rates` (btw, energiebelasting, saldering voor een dag) apart beschikbaar. De tabel zelf verandert niet.
+
 ## Tabel 2026-12-01 (P3c, kleinere aanbieders)
 
 Alleen data; de kern blijft 0.8.0.

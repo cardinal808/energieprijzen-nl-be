@@ -87,6 +87,22 @@ def _dated(entries: list[dict[str, Any]] | None, on: date, what: str) -> dict[st
     return entry["tariff"]
 
 
+def country_rates(
+    table: dict[str, Any], on: date, country: str = "NL"
+) -> tuple[float, float, bool, tuple[TariffValueMeta, ...]]:
+    """VAT rate, energy tax (excl. VAT), netting yes/no and their meta for a day."""
+    c = table["countries"].get(country)
+    if c is None:
+        raise ValueMissing(f"{country}.vat")
+    vat_tv = _dated(c.get("vat"), on, "vat")
+    vat = float(vat_tv["value"])
+    eb_tv = _dated(c.get("energy_tax"), on, "energy_tax")
+    energy_tax = to_excl_vat(float(eb_tv["value"]), source_incl_vat=eb_tv["source_incl_vat"], vat_rate=vat)
+    saldering_until = c.get("saldering_until")
+    saldering = saldering_until is not None and on < date.fromisoformat(saldering_until)
+    return vat, energy_tax, saldering, (_meta(vat_tv), _meta(eb_tv))
+
+
 def resolve_rates(
     table: dict[str, Any],
     supplier: str,
@@ -97,21 +113,8 @@ def resolve_rates(
 ) -> SupplierRates:
     """Rates for ``supplier`` on ``on``; raises ValueMissing if unknown."""
     user = user or {}
-    meta: list[TariffValueMeta] = []
-    c = table["countries"].get(country)
-    if c is None:
-        raise ValueMissing(f"{country}.vat")
-
-    vat_tv = _dated(c.get("vat"), on, "vat")
-    vat = float(vat_tv["value"])
-    meta.append(_meta(vat_tv))
-
-    eb_tv = _dated(c.get("energy_tax"), on, "energy_tax")
-    energy_tax = to_excl_vat(float(eb_tv["value"]), source_incl_vat=eb_tv["source_incl_vat"], vat_rate=vat)
-    meta.append(_meta(eb_tv))
-
-    saldering_until = c.get("saldering_until")
-    saldering = saldering_until is not None and on < date.fromisoformat(saldering_until)
+    vat, energy_tax, saldering, country_meta = country_rates(table, on, country)
+    meta: list[TariffValueMeta] = list(country_meta)
 
     s = table["suppliers"].get(supplier, {})
     period: dict[str, Any] = {}
