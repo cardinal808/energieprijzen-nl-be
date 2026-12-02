@@ -353,3 +353,13 @@ def test_smaller_suppliers(table):
     for supplier in ("innova_energie", "energie_vanons", "mega", "groenpand"):
         with pytest.raises(ValueMissing):
             resolve_rates(table, supplier, DAY)
+
+
+def test_frank_quarter_variant_keeps_quarter_prices(table):
+    # Same markup as frank_energie, but quarter prices instead of the hourly mean.
+    q = quarters(0.10, 0.20, 0.30, 0.40)
+    hour = price_points(q, resolve_rates(table, "frank_energie", DAY, {"markup_export": 0.0}))
+    quarter = price_points(q, resolve_rates(table, "frank_energie_kwartier", DAY, {"markup_export": 0.0}))
+    assert len({round(p.buy, 9) for p in hour[:4]}) == 1
+    assert quarter[0].buy < quarter[3].buy
+    assert sum(p.buy for p in quarter[:4]) / 4 == pytest.approx(hour[0].buy, abs=SUM_TOLERANCE)
