@@ -1,5 +1,15 @@
 # Changelog
 
+## Tabel 2026-12-02 (Frank Energie per uur of per kwartier)
+
+Alleen data; de kern blijft 0.10.0 en `min_core` 0.8.0.
+
+- Bij Frank Energie kiest de klant zelf tussen uur- en kwartierprijzen (per maand te wisselen); uur is de standaard. Frank staat daarom twee keer in de lijst:
+  - `frank_energie`: nu "Frank Energie (per uur)", `resolution_minutes` 60. Wie hem al gekozen had, houdt de standaard van Frank.
+  - `frank_energie_kwartier` (nieuw): "Frank Energie (per kwartier)", `resolution_minutes` 15, verder hetzelfde contract.
+- Nieuwe test: varianten van dezelfde aanbieder (`RESOLUTION_VARIANTS`) moeten gelijke bedragen hebben en mogen alleen in resolutie en notes verschillen. Een vergeten regel geeft een rode build.
+- Testvectoren krijgen vanzelf een vector voor `frank_energie_kwartier`.
+
 ## 0.10.0 (compatibiliteit met oudere kernen)
 
 - Nieuw veld `min_core` in de tabel: de laagste kernversie die de tabel goed rekent (nu 0.8.0, door `solar_bonus_max`). Velden in het schema die later zijn bijgekomen, dragen `x-since`; een test in CI dwingt af dat `min_core` minstens de hoogste `x-since` van de gebruikte velden is.

@@ -196,3 +196,32 @@ def test_table_too_new_is_rejected_clearly():
         assert choice.needs_core == "99.0.0"
         assert __version__ in choice.rejected[0]
     assert choose_table(table, None, table).needs_core is None
+
+
+# Suppliers that appear twice in the list because the customer chooses the
+# resolution (hour or quarter). Same contract, so the amounts must stay equal.
+RESOLUTION_VARIANTS = {
+    "frank_energie_kwartier": ("frank_energie", 15, 60),
+}
+
+
+def _without_notes(node):
+    if isinstance(node, dict):
+        return {k: _without_notes(v) for k, v in node.items() if k != "note"}
+    if isinstance(node, list):
+        return [_without_notes(v) for v in node]
+    return node
+
+
+@pytest.mark.parametrize("variant", sorted(RESOLUTION_VARIANTS))
+def test_resolution_variants_stay_equal(variant):
+    base, variant_res, base_res = RESOLUTION_VARIANTS[variant]
+    suppliers = load_table(DATA)["suppliers"]
+    a, b = suppliers[variant], suppliers[base]
+    assert a["resolution_minutes"] == variant_res
+    assert b["resolution_minutes"] == base_res
+    for key in ("country", "parent"):
+        assert a.get(key) == b.get(key), key
+    assert _without_notes(a["contracts"]) == _without_notes(b["contracts"]), (
+        f"{variant} and {base} are the same contract: change the amounts in both"
+    )
