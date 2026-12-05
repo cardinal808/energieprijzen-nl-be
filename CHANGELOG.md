@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0 en tabel 2026-12-06 (P5b-2, deel 1: certificaten en eerste leveranciers)
+
+- **Nieuw veld `certificates_kwh`** per periode: de bijdrage groene stroom en WKK die Vlaamse leveranciers per kWh afname rekenen. Die zit in `buy` (in `buy_parts.levies`). Kern 0.12 rekende die niet mee: de afnameprijs viel ongeveer 1,5 c€/kWh te laag uit. Onbekend = 0 en het veld staat in `missing`, zodat de afnemer om de waarde kan vragen. Eigen waarde excl. btw. `min_core` 0.13.0.
+- **Eneco BE:** certificaten 1,51 c€/kWh incl. btw (eigen kaart december 2026).
+- **Energie.be** (dynamisch online, december 2026, eigen kaart): 1,02 × Belpex + 0,34 c€, injectie 1,01 × Belpex − 0,98 c€, certificaten 1,17 + 0,39 c€ incl. btw, vaste vergoeding 15 €/jaar incl. btw; kwartier.
+- **TotalEnergies myDynamic** (december 2026, eigen kaart): 1,024 × Belpex + 3,5 c€ excl. btw, vaste vergoeding 90 €/jaar incl. btw; per uur. Injectie en certificaten niet op de kaart gevonden (`null`).
+- Controle: de kaart van TotalEnergies toont voor Fluvius West incl. btw 6,70 c€/kWh netwerk, 60,53 €/kW/jaar capaciteit en 4,47 c€/kWh federale bijdrage; de tabel geeft exact dezelfde bedragen (nieuwe test).
+
 ## 0.12.0 (P5b-1: België rekenen, Vlaanderen)
 
 - **Rekenregels BE** in de nieuwe module `be`: `resolve_rates(..., country="BE", grid_area=...)` geeft `BeRates`; `price_points` en `sell_in_saldo` werken ermee. `buy = (factor × belpex + markup_import + netwerk + heffingen) × 1,06`, `sell = factor_export × belpex + markup_export` (btw-vrij), geen saldering.

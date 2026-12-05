@@ -18,6 +18,7 @@ USER = {"factor": 1.0, "markup_import": 0.02, "markup_export": -0.02}
 # Fluvius West, tariff lists 2026 and 2027 (kWh + ODV + surcharges), excl. VAT
 WEST_2026 = 0.0280823 + 0.0332887 + 0.0018227
 WEST_2027 = 0.0310589 + 0.0353851 + 0.0016253
+ENECO_CERT = 0.0151 / 1.06  # bijdrage groene stroom en WKK, card incl. 6% VAT
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +41,7 @@ def test_eneco_be_formula(table):
     pts = price_points(hour(0.10), r)
     assert len(pts) == 4
     p = pts[0]
-    assert p.buy == pytest.approx((1.02 * 0.10 + 0.01027 + WEST_2026 + 0.0422) * 1.06, abs=SUM_TOLERANCE)
+    assert p.buy == pytest.approx((1.02 * 0.10 + 0.01027 + ENECO_CERT + WEST_2026 + 0.0422) * 1.06, abs=SUM_TOLERANCE)
     assert p.sell == pytest.approx(0.10 - 0.013, abs=SUM_TOLERANCE)
     assert sell_in_saldo(p, r) is None
     bp, sp = p.buy_parts, p.sell_parts
@@ -51,7 +52,7 @@ def test_eneco_be_formula(table):
 def test_negative_belpex(table):
     r = resolve_rates(table, "eneco_be", DEC, country="BE", grid_area="fluvius_west")
     p = price_points(hour(-0.05), r)[0]
-    assert p.buy == pytest.approx((1.02 * -0.05 + 0.01027 + WEST_2026 + 0.0422) * 1.06, abs=SUM_TOLERANCE)
+    assert p.buy == pytest.approx((1.02 * -0.05 + 0.01027 + ENECO_CERT + WEST_2026 + 0.0422) * 1.06, abs=SUM_TOLERANCE)
     assert p.sell == pytest.approx(-0.05 - 0.013, abs=SUM_TOLERANCE)  # injecting costs money
 
 
@@ -82,7 +83,8 @@ def test_missing_values(table):
         resolve_rates(table, "eneco_be", DEC, country="BE", grid_area="ores_namur")
     assert e.value.field == "grid_area"
     r = resolve_rates(table, "engie_be", DEC, {"factor": 1.0, "markup_import": 0.02}, country="BE", grid_area="fluvius_west")
-    assert set(r.missing) == {"markup_export", "fixed_per_day"}
+    assert set(r.missing) == {"markup_export", "fixed_per_day", "certificates_kwh"}
+    assert r.certificates == 0.0
     p = price_points(hour(0.1), r)[0]
     assert p.sell is None and p.buy > 0
     assert r.factor_export == 1.0  # defaults to factor
@@ -108,3 +110,28 @@ def test_average_month_peak():
 
 def test_market_zone():
     assert MARKET_ZONE["BE"] == "10YBE----------2"
+
+
+def test_energie_be_december_card(table):
+    r = resolve_rates(table, "energie_be", DEC, country="BE", grid_area="fluvius_imewo")
+    assert (r.factor, r.factor_export, r.resolution_minutes) == (1.02, 1.01, 15)
+    assert r.certificates == pytest.approx(0.0156 / 1.06)
+    assert r.fixed_per_day * 365 * 1.06 == pytest.approx(15, abs=1e-3)
+    p = price_points([MarketPrice(NOON, NOON + timedelta(minutes=15), 0.10)], r)[0]
+    assert p.sell == pytest.approx(1.01 * 0.10 - 0.0098, abs=SUM_TOLERANCE)
+
+
+def test_totalenergies_card_check(table):
+    # Card: 0,1024 x BELPEXH + 3,5 (excl. VAT) at 162,40 EUR/MWh = 21,34 c€ incl. 6% VAT
+    r = resolve_rates(table, "totalenergies", DEC, country="BE", grid_area="fluvius_west")
+    energy = (r.factor * 0.16240 + r.markup_import) * 1.06
+    assert round(energy * 100, 2) == 21.34
+    assert set(r.missing) == {"markup_export", "certificates_kwh"}
+
+
+def test_network_matches_totalenergies_card(table):
+    # TotalEnergies card Dec 2026 shows Fluvius West digital afnametarief 6,70 c€ and capacity 60,53 incl. 6% VAT
+    r = resolve_rates(table, "totalenergies", DEC, country="BE", grid_area="fluvius_west")
+    assert round(r.network * 1.06 * 100, 2) == 6.70
+    assert round(r.capacity_eur_per_kw_year * 1.06, 2) == 60.53
+    assert round(r.levies * 1.06 * 100, 2) == 4.47
