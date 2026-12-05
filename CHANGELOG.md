@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0 (P5b-1: België rekenen, Vlaanderen)
+
+- **Rekenregels BE** in de nieuwe module `be`: `resolve_rates(..., country="BE", grid_area=...)` geeft `BeRates`; `price_points` en `sell_in_saldo` werken ermee. `buy = (factor × belpex + markup_import + netwerk + heffingen) × 1,06`, `sell = factor_export × belpex + markup_export` (btw-vrij), geen saldering.
+- **Tabel:**
+  - `countries.BE.vat`: 6% (residentieel, sinds 1-4-2023).
+  - `countries.BE.levies`: federale heffingen per kWh, excl. btw. 0,04941 (2026, energiebijdrage + bijzondere accijns), 0,046 vanaf 1-8-2026 (energiebijdrage opgenomen in de accijns), 0,0422 vanaf 1-11-2026, 0,0392 vanaf 1-1-2027 en 0,0362 vanaf 1-1-2028 (wet energienorm, BS 30-10-2026).
+  - `network_tariffs` per Fluvius-gebied voor 2026 en 2027 (kWh-tarief, ODV, toeslagen, databeheer), uit dezelfde tarieflijsten als het capaciteitstarief.
+  - `factor_export` per periode; Eneco BE 1,00.
+- **Hulpfuncties:** `be.capacity_tariff`, `be.average_month_peak` (2,5 kW per maand, gemiddelde over de laatste 12 bekende maanden) en `be.MARKET_ZONE`.
+- **Testvectoren:** blok `be_vectors` (Eneco BE in Fluvius West en Antwerpen, ENGIE met eigen waarden), gecontroleerd door `check_vectors`.
+- **`min_core` 0.12.0:** een oudere kern weigert de tabel met de melding uit 0.10.0. Schema: nieuwe velden met `x-since: 0.12.0` en eenheid `EUR/year`.
+- Niet opgenomen: de Vlaamse bijdrage energiefonds (residentieel € 0 per maand sinds 2023) en het maximumtarief voor netkosten (geldt alleen bij zeer laag verbruik, niet per kwartier te rekenen).
+
 ## 0.11.0 en tabel 2026-12-05 (P5a: België in de tabel)
 
 Voor het paneel *Tarieven* in ZEPHYR (land, gewest, netgebied). Het formaat blijft 2, `min_core` blijft 0.8.0: er komen geen nieuwe velden bij.
