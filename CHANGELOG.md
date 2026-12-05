@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 en tabel 2026-12-05 (P5a: België in de tabel)
+
+Voor het paneel *Tarieven* in ZEPHYR (land, gewest, netgebied). Het formaat blijft 2, `min_core` blijft 0.8.0: er komen geen nieuwe velden bij.
+
+- **Netgebieden Vlaanderen** onder `countries.BE.regions.VL.grid_areas`: de acht Fluvius-gebieden (Antwerpen, Halle-Vilvoorde, Imewo, Kempen, Limburg, Midden-Vlaanderen, West, Zenne-Dijle), elk met `capacity_tariff` voor 2026 en 2027. Bron: de tarieflijsten periodieke distributienettarieven van de Vlaamse Nutsregulator, rubriek 1.2 *Gemiddelde maandpiek*, excl. btw. `min_kw` 2,5 (de minimale bijdrage in de lijst is precies 2,5 kW × het tarief; een test controleert dat per gebied en jaar). Wallonië en Brussel volgen later.
+- **23 Belgische leveranciers** met een dynamisch contract (`country: "BE"`), uit de inventarisatie van 5-12-2026. Sleutels botsen niet met NL (`eneco_be`, `engie_be`, `mega_be`, `frank_energie_be`). Merken van Energy Together (Power2You, Smappee Smiles, Servolt, Evident) hebben `parent: "energy_together"`.
+  - Alleen Eneco (Zon & Wind Dynamisch) heeft al waarden, uit de eigen tariefkaart van december 2026: `factor` 1,02, `markup_import` 0,01027 excl. btw, `markup_export` −0,013 (injectie, factor 1,00), `fixed_per_day` 100 €/jaar incl. btw.
+  - Bij de andere staan `factor`, `markup_import`, `markup_export` en `fixed_per_day` op `null`: de cijfers van vergelijkers tellen niet als bron.
+- **Kern 0.11.0:** `resolve_rates` geeft `WrongCountry` (nieuw, in `tariff_table`) als het land van de leverancier niet het gevraagde land is. Een BE-leverancier wordt zo nooit met de NL-regels doorgerekend. De BE-rekenregels (a × Belpex + b, heffingen per gewest) komen in P5b.
+
 ## Tabel 2026-12-02 (Frank Energie per uur of per kwartier)
 
 Alleen data; de kern blijft 0.10.0 en `min_core` 0.8.0.
