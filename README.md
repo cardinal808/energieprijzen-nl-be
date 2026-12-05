@@ -47,6 +47,23 @@ Voor elk contract dat niet dynamisch is, vult de gebruiker zijn eigen bedragen i
 - `sell_in_saldo = buy − feed_in_cost × (1 + btw)` (tot 1-1-2027).
 - `market` is 0: het contract volgt de markt niet. Zonder `feed_in` is alleen `sell` leeg.
 
+## Rekenregels (BE, Vlaanderen)
+
+Digitale meter, residentieel contract, per kwartier, met `belpex` de Belgische dagmarktprijs (zone `10YBE----------2`, zie `be.MARKET_ZONE`) excl. btw:
+
+- `buy = (factor × belpex + markup_import + netwerk + heffingen) × 1,06`. Netwerk = kWh-tarief + openbaredienstverplichtingen + toeslagen van het netgebied (tarieflijsten Vlaamse Nutsregulator); heffingen = bijzondere accijns (federaal, per kWh).
+- `sell = factor_export × belpex + markup_export`, btw-vrij. Zonder `factor_export` geldt `factor`.
+- Geen saldering: `rates.saldering` is `False`, `sell_in_saldo` is `None`.
+- Apart, niet per kWh: capaciteitstarief (€/kW/jaar), databeheer (€/jaar) en de vaste vergoeding van de leverancier. Ze staan op `BeRates`.
+- Capaciteitstarief: elke maandpiek telt voor minstens 2,5 kW, daarna het gemiddelde van de laatste 12 bekende maanden (`be.average_month_peak`).
+
+```python
+rates = resolve_rates(table, "eneco_be", date.today(), user, country="BE", grid_area="fluvius_west")
+points = price_points(belpex_prices, rates)
+```
+
+Wallonië en Brussel volgen later in dezelfde structuur (gewest → netgebied → perioden).
+
 ## Gebruiken in een afnemer
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
