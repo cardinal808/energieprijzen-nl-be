@@ -88,6 +88,6 @@ def test_eneco_be_from_own_tariff_card(table):
 
 def test_unknown_be_values_stay_null(table):
     # Values come only from the supplier's own tariff card; comparison sites are no source.
-    period = table["suppliers"]["engie_be"]["contracts"]["dynamic"]["periods"][0]
+    period = table["suppliers"]["trevion"]["contracts"]["dynamic"]["periods"][0]
     for field in ("factor", "markup_import", "markup_export", "fixed_per_day"):
         assert period[field]["value"] is None

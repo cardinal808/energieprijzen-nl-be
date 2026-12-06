@@ -1,5 +1,23 @@
 # Changelog
 
+## Tabel 2026-12-06 (P5b-2, deel 2: populaire leveranciers en leveranciers met bron)
+
+Alleen data; kern blijft 0.13.0, `min_core` 0.13.0. Eigen tariefkaarten december 2026 (Ecopower: kaart vanaf 1-8-2026), Vlaanderen, `verified: false`.
+
+| Leverancier | Afname (excl. btw) | Injectie | Certificaten | Vast | Resolutie |
+|---|---|---|---|---|---|
+| ENGIE | 1,039 × Belpex + 0,7134 c€ | 1,000 × Belpex − 1,3135 c€ | 1,582 c€ incl. | 100,70 €/jaar incl. | 15 |
+| Luminus | 1,019 × Belpex + 3,4208 c€ | 1,019 × Belpex − 1,2737 c€ | 0 (in de prijs) | 75 €/jaar incl. | 60 |
+| Mega | null (geen formule op de kaart) | 1,0 × Belpex − 1,2 c€ | 1,554 c€ incl. | 85 €/jaar incl. | 60 |
+| Frank Energie | 1,068 × Belpex + 1,5 c€ | 1,0 × Belpex − 1,15 c€ | 1,537 c€ incl. | 2,92 €/maand incl. | 60 |
+| Bolt | 1,168 × Belpex + 1,69 c€ | 0,94 × Belpex − 1,133 c€ | 1,56 c€ incl. | 8,99 €/maand incl. | 15 |
+| Ecopower | 1,02 × Belpex + 0,4 c€ | 0,98 × Belpex − 1,5 c€ | 1,492 c€ excl. | 5 €/maand excl. | 15 |
+| OCTA+ Dynamic | 1,094 × Epex + 0,552 c€ | 0,922 × Epex − 1,309 c€ | 1,596 c€ incl. | 65 €/jaar incl. | 15 |
+| OCTA+ ECODYNAMIC | 1,094 × Epex + 1,252 c€ | 0,922 × Epex − 1,309 c€ | 1,596 c€ incl. | 150 €/jaar incl. | 15 |
+
+- Controle: de geschatte energieprijs op de kaarten van ENGIE (18,642 c€), Luminus (21,16 c€) en Frank (20,6825 c€) volgt exact uit de tabelwaarden (nieuwe test).
+- Mega vermeldt dat de injectieprijzen "te verhogen zijn met btw"; de kern rekent injectie in België btw-vrij. Staat in de `note`.
+
 ## 0.13.0 en tabel 2026-12-06 (P5b-2, deel 1: certificaten en eerste leveranciers)
 
 - **Nieuw veld `certificates_kwh`** per periode: de bijdrage groene stroom en WKK die Vlaamse leveranciers per kWh afname rekenen. Die zit in `buy` (in `buy_parts.levies`). Kern 0.12 rekende die niet mee: de afnameprijs viel ongeveer 1,5 c€/kWh te laag uit. Onbekend = 0 en het veld staat in `missing`, zodat de afnemer om de waarde kan vragen. Eigen waarde excl. btw. `min_core` 0.13.0.
