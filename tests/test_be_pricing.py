@@ -74,15 +74,15 @@ def test_levies_periods(table):
 
 def test_missing_values(table):
     with pytest.raises(ValueMissing) as e:
-        resolve_rates(table, "trevion", DEC, country="BE", grid_area="fluvius_west")
-    assert e.value.field == "factor"
+        resolve_rates(table, "servolt_energie", DEC, country="BE", grid_area="fluvius_west")
+    assert e.value.field == "markup_import"
     with pytest.raises(ValueMissing) as e:
         resolve_rates(table, "eneco_be", DEC, country="BE")
     assert e.value.field == "grid_area"
     with pytest.raises(ValueMissing) as e:
         resolve_rates(table, "eneco_be", DEC, country="BE", grid_area="ores_namur")
     assert e.value.field == "grid_area"
-    r = resolve_rates(table, "trevion", DEC, {"factor": 1.0, "markup_import": 0.02}, country="BE", grid_area="fluvius_west")
+    r = resolve_rates(table, "servolt_energie", DEC, {"factor": 1.0, "markup_import": 0.02}, country="BE", grid_area="fluvius_west")
     assert set(r.missing) == {"markup_export", "fixed_per_day", "certificates_kwh"}
     assert r.certificates == 0.0
     p = price_points(hour(0.1), r)[0]
@@ -147,6 +147,23 @@ def test_network_matches_totalenergies_card(table):
 )
 def test_card_estimates(table, supplier, belpex, expected_incl):
     """The energy part of each card's own estimate, from the table values."""
+    r = resolve_rates(table, supplier, DEC, country="BE", grid_area="fluvius_west")
+    energy = (r.factor * belpex + r.markup_import) * 1.06 * 100
+    assert energy == pytest.approx(expected_incl, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "supplier,belpex,expected_incl",
+    [
+        ("ebem", 0.16240, 20.3143),  # Ebem: tariefformule incl. btw op de kaart
+        ("ecofix_motion", 0.16240, 18.38),
+        ("ecofix_motion_online", 0.16240, 18.17),
+        ("energy_knights", 0.16865, 19.15),
+        ("trevion", 0.16240, 19.80),
+        ("wase_wind", 0.16865, 19.4668),
+    ],
+)
+def test_card_estimates_smaller(table, supplier, belpex, expected_incl):
     r = resolve_rates(table, supplier, DEC, country="BE", grid_area="fluvius_west")
     energy = (r.factor * belpex + r.markup_import) * 1.06 * 100
     assert energy == pytest.approx(expected_incl, abs=0.01)
