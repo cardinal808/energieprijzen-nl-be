@@ -1,5 +1,14 @@
 # Changelog
 
+## Tabel 2026-12-06 (bronnencontrole: eerste ronde)
+
+Naar aanleiding van issue #28, de eerste run van de bronnencontrole.
+
+- Wase Wind: nieuwe periode vanaf 2027-01-01 uit de eigen tariefkaart Vol Dynamisch particulier 2027 (WW-DY-HH-2700): 0,106 × Belpex + 0,69 c€/kWh incl. btw (= 1,0 × Belpex + 0,651 c€ excl.), injectie 0,1 × Belpex − 1,5 c€, certificaten 1,13 + 0,33 c€ incl. btw, abonnement 65 €/jaar. De schatting op de kaart (19,7733 en 7,8778 c€) volgt exact uit de tabel (test).
+- Luminus: de pagina met prijzen en voorwaarden geeft 404. Bron is nu het vaste adres van de actuele kaart Dynamic Online Vlaanderen (december 2026, zelfde bedragen).
+- Zonneplan: bron van de terugleveropslag gaf 404; nu de Zonnebonus-pagina (0,0165 € excl. btw = 0,02 incl.). Opmerking toegevoegd dat de opslag vanaf 2027 onder de Zonnebonus-voorwaarden valt; dat is niet gemodelleerd.
+- `data/source_state.json`: de basis van de eerste run (tak `bronnen/2026-12-06`).
+
 ## Onderhoud 2026-12-06 (P6, reparatie)
 
 - Bronnencontrole: de eerste run zag het nieuwe statusbestand niet als wijziging (`git diff` negeert nieuwe bestanden), waardoor er geen tak en geen issue kwam. Nu met `git status`. Het rapport staat voortaan ook in het log van de run.

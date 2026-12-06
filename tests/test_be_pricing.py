@@ -167,3 +167,13 @@ def test_card_estimates_smaller(table, supplier, belpex, expected_incl):
     r = resolve_rates(table, supplier, DEC, country="BE", grid_area="fluvius_west")
     energy = (r.factor * belpex + r.markup_import) * 1.06 * 100
     assert energy == pytest.approx(expected_incl, abs=0.01)
+
+
+def test_wase_wind_2027(table):
+    """Wase Wind 2027: eigen schatting op de kaart (geschatte Belpex 180,03)."""
+    r = resolve_rates(table, "wase_wind", date(2027, 1, 15), country="BE", grid_area="fluvius_west")
+    energy = (r.factor * 0.18003 + r.markup_import) * 1.06 * 100
+    assert energy == pytest.approx(19.7733, abs=0.01)
+    inj = (r.factor_export * 0.0937776 + r.markup_export) * 100
+    assert inj == pytest.approx(7.8778, abs=0.01)
+    assert r.certificates == pytest.approx(0.0146 / 1.06)
