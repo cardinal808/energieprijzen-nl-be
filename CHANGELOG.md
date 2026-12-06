@@ -1,5 +1,13 @@
 # Changelog
 
+## Onderhoud 2026-12-06 (P6: bronnencontrole)
+
+Geen wijziging in kern of tabel.
+
+- Nieuw: `scripts/check_sources.py`. Haalt alle bron-URL's uit de tabel op, vergelijkt een vingerafdruk met `data/source_state.json`, probeert de URL van de volgende maandkaart en meldt verouderde leveranciers. Past nooit bedragen aan.
+- Nieuwe workflow *Bronnencontrole*: dag 1 t/m 3 van de maand en elke maandag, of met de hand. Bij een wijziging komt de status op tak `bronnen/<datum>` en volgt een issue (label `bronnen`). Er wordt niets gemerged.
+- De eerste run legt de basis vast: alle bronnen staan dan als "nieuw" in het issue.
+
 ## Tabel 2026-12-06 (P5b-2, deel 3: overige Belgische leveranciers)
 
 Alleen data; kern 0.13.0. Eigen tariefkaarten december 2026 (Wase Wind: tarief 2026), Vlaanderen, kwartier, `verified: false`.
