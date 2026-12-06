@@ -1260,10 +1260,11 @@
               "markup_export": {
                 "value": 0.02,
                 "unit": "EUR/kWh",
-                "source": "https://www.zonneplan.nl/energie/energiecontract-met-zonnepanelen/",
-                "checked": "2026-11-30",
+                "source": "https://www.zonneplan.nl/energie/zonnebonus/",
+                "checked": "2026-12-06",
                 "verified": false,
-                "source_incl_vat": true
+                "source_incl_vat": true,
+                "note": "Inkoopvergoeding 0,0165 €/kWh excl. btw = 0,02 incl. 21% btw. Vanaf 1-1-2027 valt de inkoopvergoeding onder de Zonnebonus (overdag, tot 7.500 kWh/jaar); die voorwaarden zijn niet gemodelleerd. Vorige bron (energiecontract-met-zonnepanelen) geeft 404."
               },
               "solar_bonus": {
                 "value": 0.1,
@@ -2126,12 +2127,12 @@
           "periods": [
             {
               "from": "2026-12-01",
-              "factor": { "value": 1.019, "unit": "ratio", "source": "https://www.luminus.be/nl/prijzen-en-voorwaarden/", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Dynamic Online Elektriciteit december 2026 Vlaanderen (EDY1C2.0): 0,1019 × Belpex H + 3,4208 c€/kWh excl. btw = 1,019 × Belpex; per uur. Kaart aangeleverd door de gebruiker (LUMINUS_PL_202612_ZER1A1Y)" },
-              "markup_import": { "value": 0.034208, "unit": "EUR/kWh", "source": "https://www.luminus.be/nl/prijzen-en-voorwaarden/", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "3,4208 c€/kWh excl. btw; omvat volgens de kaart ook groenestroom- en WKK-certificaten" },
-              "factor_export": { "value": 1.019, "unit": "ratio", "source": "https://www.luminus.be/nl/prijzen-en-voorwaarden/", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie 0,1019 × Belpex H − 1,2737 c€/kWh, btw 0%" },
-              "markup_export": { "value": -0.012737, "unit": "EUR/kWh", "source": "https://www.luminus.be/nl/prijzen-en-voorwaarden/", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "−1,2737 c€/kWh" },
-              "certificates_kwh": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.luminus.be/nl/prijzen-en-voorwaarden/", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Zit in de energieprijs (kaart: geleverde energie omvat GSC en WKK)" },
-              "fixed_per_day": { "value": 0.205479, "unit": "EUR/day", "source": "https://www.luminus.be/nl/prijzen-en-voorwaarden/", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Vaste vergoeding 75,00 €/jaar incl. 6% btw, per dag (/365)" },
+              "factor": { "value": 1.019, "unit": "ratio", "source": "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Dynamic Online Elektriciteit december 2026 Vlaanderen (EDY1C2.0): 0,1019 × Belpex H + 3,4208 c€/kWh excl. btw = 1,019 × Belpex; per uur. Kaart aangeleverd door de gebruiker (LUMINUS_PL_202612_ZER1A1Y)" },
+              "markup_import": { "value": 0.034208, "unit": "EUR/kWh", "source": "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "3,4208 c€/kWh excl. btw; omvat volgens de kaart ook groenestroom- en WKK-certificaten" },
+              "factor_export": { "value": 1.019, "unit": "ratio", "source": "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie 0,1019 × Belpex H − 1,2737 c€/kWh, btw 0%" },
+              "markup_export": { "value": -0.012737, "unit": "EUR/kWh", "source": "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "−1,2737 c€/kWh" },
+              "certificates_kwh": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Zit in de energieprijs (kaart: geleverde energie omvat GSC en WKK)" },
+              "fixed_per_day": { "value": 0.205479, "unit": "EUR/day", "source": "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Vaste vergoeding 75,00 €/jaar incl. 6% btw, per dag (/365)" },
               "export_rule": "BE: injectie factor_export × Belpex + markup_export, btw-vrij; geen saldering."
             }
           ]
@@ -2349,6 +2350,16 @@
               "markup_export": { "value": -0.015, "unit": "EUR/kWh", "source": "https://www.wasewind.be/klant-worden/gezin/tarieven/tarieven-2026-gezin/vol-dynamisch-tarief-2026-gezin", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie, btw-vrij" },
               "certificates_kwh": { "value": 0.014575, "unit": "EUR/kWh", "source": "https://www.wasewind.be/klant-worden/gezin/tarieven/tarieven-2026-gezin/vol-dynamisch-tarief-2026-gezin", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Certificaten 1,4575 c€/kWh (vast in 2026), incl. 6% btw" },
               "fixed_per_day": { "value": 0.178082, "unit": "EUR/day", "source": "https://www.wasewind.be/klant-worden/gezin/tarieven/tarieven-2026-gezin/vol-dynamisch-tarief-2026-gezin", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Vaste vergoeding 65.0 €/jaar, per dag (/365)" },
+              "export_rule": "BE: injectie factor_export × Belpex + markup_export, btw-vrij; geen saldering."
+            },
+            {
+              "from": "2027-01-01",
+              "factor": { "value": 1.0, "unit": "ratio", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Vol Dynamisch particulier 2027 (geldig 01/01/27 tot 01/01/28): 0,106 × Belpex kwartier + 0,69 c€/kWh incl. 6% btw = (1,0 × Belpex + 0,651 c€) × 1,06; injectie 0,1 × Belpex − 1,5; kwartier" },
+              "markup_import": { "value": 0.006509, "unit": "EUR/kWh", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "0,69 c€ incl. btw = 0,6509 c€ excl. btw (controle: geschatte Belpex 180,03 geeft 19,7733 c€ incl. btw, zoals op de kaart)" },
+              "factor_export": { "value": 1.0, "unit": "ratio", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie, zie factor" },
+              "markup_export": { "value": -0.015, "unit": "EUR/kWh", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie −1,5 c€/kWh, btw n.v.t." },
+              "certificates_kwh": { "value": 0.0146, "unit": "EUR/kWh", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Groenestroomcertificaten 1,13 + WKK-certificaten 0,33 c€/kWh incl. btw" },
+              "fixed_per_day": { "value": 0.178082, "unit": "EUR/day", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Abonnement 65 €/jaar incl. btw, per dag (/365)" },
               "export_rule": "BE: injectie factor_export × Belpex + markup_export, btw-vrij; geen saldering."
             }
           ]
