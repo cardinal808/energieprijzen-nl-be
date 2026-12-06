@@ -1,0 +1,64 @@
+name: Bronnencontrole
+
+# P6: kijkt of de bronnen van de tabel veranderd zijn of of er een nieuwe
+# maandkaart klaarstaat. Past nooit bedragen aan en merget niets: bij een
+# wijziging komt de bijgewerkte status op een eigen tak en volgt er een
+# issue (label "bronnen") met het rapport.
+
+on:
+  schedule:
+    - cron: "17 5 1-3 * *"   # begin van de maand: Belgische kaarten
+    - cron: "17 5 * * 1"     # elke maandag
+  workflow_dispatch:
+
+permissions:
+  contents: write   # alleen voor de tak bronnen/<datum>, nooit main
+  issues: write
+
+concurrency:
+  group: bronnen
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Bronnen controleren
+        run: python scripts/check_sources.py --update --report rapport.md --attention-file aandacht.txt
+      - name: Samenvatting
+        run: cat rapport.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Status op eigen tak en issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if git diff --quiet -- data/source_state.json; then
+            echo "Status ongewijzigd; niets te melden."
+            exit 0
+          fi
+          branch="bronnen/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add data/source_state.json
+          git commit -qm "Bronnencontrole $(date -u +%Y-%m-%d): status bijgewerkt"
+          git push -f -q origin "$branch"
+          {
+            cat rapport.md
+            echo
+            echo "---"
+            echo "De bijgewerkte status staat op tak \`$branch\`."
+            echo "Werk de tabel met de hand bij vanuit de eigen bronnen en neem de status mee in dezelfde PR:"
+            echo "https://github.com/$REPO/compare/main...$branch"
+          } > body.md
+          gh label create bronnen --repo "$REPO" --color FBCA04 --description "Bronnencontrole (P6)" --force >/dev/null
+          nr=$(gh issue list --repo "$REPO" --label bronnen --state open --json number --jq '.[0].number // empty')
+          if [ -n "$nr" ]; then
+            gh issue comment "$nr" --repo "$REPO" --body-file body.md
+          else
+            gh issue create --repo "$REPO" --title "Bronnencontrole: bronnen gewijzigd" --label bronnen --body-file body.md
+          fi

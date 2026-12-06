@@ -92,6 +92,19 @@ frates = fixed_rates(table, date.today(), contract)
 fpoints = fixed_price_points(market_prices, frates, nl_offpeak)  # alleen de tijden tellen
 ```
 
+## Bronnencontrole (onderhoud)
+
+`scripts/check_sources.py` controleert de bronnen van de tabel. De workflow *Bronnencontrole* draait op de eerste drie dagen van elke maand (dan verschijnen de Belgische kaarten) en elke maandag, en is ook met de hand te starten.
+
+- Elke bron-URL wordt opgehaald. Bij een PDF telt de uitgepakte inhoud (zonder metadata); bij een webpagina tellen de getallen met decimalen in de tekst. Het rapport noemt welke getallen erbij kwamen of verdwenen.
+- Staat er een maand of jaar in de URL (`202612`, `12-2026`, `1226`, `122026`, `tarieven-2026`), dan probeert het script ook de URL van de volgende maand of het volgende jaar.
+- Belgische leveranciers waarvan de nieuwste kaart van voor deze maand is, en Nederlandse die langer dan 90 dagen niet gecontroleerd zijn, staan onder "Mogelijk verouderd".
+- Bij een wijziging zet de workflow de bijgewerkte `data/source_state.json` op een tak `bronnen/<datum>` en opent of vult een issue met label `bronnen`.
+
+Het script past nooit bedragen aan en merget niets. Bedragen komen alleen uit de eigen bron van de leverancier en gaan met de hand in een PR, samen met de status van die tak.
+
+Lokaal: `python scripts/check_sources.py` (rapport op het scherm), met `--update` om de status bij te werken.
+
 ## Ontwikkelen
 
 ```bash
