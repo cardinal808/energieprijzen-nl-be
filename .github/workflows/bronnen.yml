@@ -30,13 +30,17 @@ jobs:
       - name: Bronnen controleren
         run: python scripts/check_sources.py --update --report rapport.md --attention-file aandacht.txt
       - name: Samenvatting
-        run: cat rapport.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          cat rapport.md >> "$GITHUB_STEP_SUMMARY"
+          cat rapport.md
       - name: Status op eigen tak en issue
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          if git diff --quiet -- data/source_state.json; then
+          # git status telt ook een nieuw (nog niet gevolgd) bestand mee,
+          # zoals bij de eerste run; git diff deed dat niet.
+          if [ -z "$(git status --porcelain -- data/source_state.json)" ]; then
             echo "Status ongewijzigd; niets te melden."
             exit 0
           fi
