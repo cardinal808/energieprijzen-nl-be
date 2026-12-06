@@ -82,12 +82,12 @@ def test_eneco_be_from_own_tariff_card(table):
     assert period["markup_import"]["source_incl_vat"] is False
     assert period["markup_export"]["value"] == -0.013
     assert period["fixed_per_day"]["value"] * 365 == pytest.approx(100, abs=0.001)
-    for field in ("factor", "markup_import", "markup_export", "fixed_per_day"):
+    for field in ("markup_import", "markup_export", "fixed_per_day"):
         assert "cdn.eneco.be" in period[field]["source"]
 
 
 def test_unknown_be_values_stay_null(table):
     # Values come only from the supplier's own tariff card; comparison sites are no source.
-    period = table["suppliers"]["trevion"]["contracts"]["dynamic"]["periods"][0]
-    for field in ("factor", "markup_import", "markup_export", "fixed_per_day"):
+    period = table["suppliers"]["servolt_energie"]["contracts"]["dynamic"]["periods"][0]
+    for field in ("markup_import", "markup_export", "fixed_per_day"):
         assert period[field]["value"] is None

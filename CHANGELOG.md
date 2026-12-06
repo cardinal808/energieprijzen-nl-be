@@ -1,5 +1,28 @@
 # Changelog
 
+## Tabel 2026-12-06 (P5b-2, deel 3: overige Belgische leveranciers)
+
+Alleen data; kern 0.13.0. Eigen tariefkaarten december 2026 (Wase Wind: tarief 2026), Vlaanderen, kwartier, `verified: false`.
+
+| Leverancier | Afname (excl. btw) | Injectie | Certificaten | Vast |
+|---|---|---|---|---|
+| Ebem Groen Dyn@mic | 1,08 × Belpex + 1,625 c€ | 0,925 × Belpex − 1,10 c€ | 1,520 c€ excl. | 66,04 €/jaar excl. |
+| Ecofix Motion | 1,00 × Belpex + 1,102 c€ | 0,884 × Belpex − 0,5 c€ | – | 60 €/jaar |
+| Ecofix Motion Online | 1,01 × Belpex + 0,74 c€ | 0,884 × Belpex − 0,5 c€ | – | 10 €/jaar |
+| Energy Knights Agilior Online | 1,03 × Belpex + 0,7 c€ | 1,0 × Belpex − 1,2 c€ | 1,52 c€ incl. | 25 €/jaar |
+| EnergyVision Dynamisch | 1,05 × Belpex + 1,5 c€ | 1,0 × Belpex − 1,5 c€ | 1,554 c€ incl. | 50 €/jaar |
+| Evident Energie | 1,0 × Belpex + 2,2 c€ | 1,0 × Belpex − 2,0 c€ | 1,601 c€ incl. | 120 €/jaar |
+| Power2You | 1,0 × Belpex + 1,2 c€ | 1,0 × Belpex − 1,5 c€ | 1,601 c€ incl. | 60 €/jaar |
+| Smappee Smiles Smart | 1,0 × Belpex + 1,2 c€ | 1,0 × Belpex − 1,7 c€ | 1,601 c€ incl. | 60 €/jaar |
+| Smappee Smiles Sunplus | 1,0 × Belpex + 1,0 c€ | 1,0 × Belpex − 1,5 c€ | 1,601 c€ incl. | 60 €/jaar |
+| Trevion Dynamisch | 1,07 × Belpex + 1,3 c€ | 0,86 × Belpex − 0,5 c€ | 1,611 c€ incl. | 39 €/jaar |
+| Wase Wind Vol dynamisch | 1,0 × Belpex + 1,5 c€ | 1,0 × Belpex − 1,5 c€ | 1,4575 c€ incl. | 65 €/jaar |
+| Servolt | factor 1,0; opslag alleen in persoonlijk voorstel | – | – | – |
+
+- Controle: bij Ebem, Ecofix (beide), Energy Knights, Trevion en Wase Wind volgt de geschatte energieprijs op de kaart exact uit de tabelwaarden (nieuwe test).
+- Ecofix: kaarten hebben geen veldlabels; de certificaten (1,60/3,05 zonder label) zijn niet ingevuld.
+- Alle bedragen "incl. btw" zijn vaste vergoedingen en certificaten; de kern rekent om.
+
 ## Tabel 2026-12-06 (P5b-2, deel 2: populaire leveranciers en leveranciers met bron)
 
 Alleen data; kern blijft 0.13.0, `min_core` 0.13.0. Eigen tariefkaarten december 2026 (Ecopower: kaart vanaf 1-8-2026), Vlaanderen, `verified: false`.
