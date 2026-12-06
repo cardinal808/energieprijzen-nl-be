@@ -1,5 +1,9 @@
 # Changelog
 
+## Onderhoud 2026-12-06 (P6, reparatie)
+
+- Bronnencontrole: de eerste run zag het nieuwe statusbestand niet als wijziging (`git diff` negeert nieuwe bestanden), waardoor er geen tak en geen issue kwam. Nu met `git status`. Het rapport staat voortaan ook in het log van de run.
+
 ## Onderhoud 2026-12-06 (P6: bronnencontrole)
 
 Geen wijziging in kern of tabel.
