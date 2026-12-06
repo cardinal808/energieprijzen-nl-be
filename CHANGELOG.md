@@ -7,6 +7,7 @@ Geen wijziging in kern of tabel.
 - Nieuw: `scripts/check_sources.py`. Haalt alle bron-URL's uit de tabel op, vergelijkt een vingerafdruk met `data/source_state.json`, probeert de URL van de volgende maandkaart en meldt verouderde leveranciers. Past nooit bedragen aan.
 - Nieuwe workflow *Bronnencontrole*: dag 1 t/m 3 van de maand en elke maandag, of met de hand. Bij een wijziging komt de status op tak `bronnen/<datum>` en volgt een issue (label `bronnen`). Er wordt niets gemerged.
 - De eerste run legt de basis vast: alle bronnen staan dan als "nieuw" in het issue.
+- Workflows: acties naar versies op Node 24 (checkout v6, setup-python v6, configure-pages v6, upload-pages-artifact v5, deploy-pages v5); weg met de waarschuwing over Node 20.
 
 ## Tabel 2026-12-06 (P5b-2, deel 3: overige Belgische leveranciers)
 
