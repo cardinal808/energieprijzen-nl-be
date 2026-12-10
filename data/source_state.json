@@ -246,18 +246,18 @@
    "seen": "2026-12-06"
   },
   "https://tibber.com/nl/stroomprijs": {
-   "hash": "f6d89333a429b1517268336dda75e4cdb8732221ef0596b0569baf62552d0f87",
+   "hash": "9a582e93db3ae502a2772ca3eb18b4503c5b8b3eb52a3d3d2991079b55bc007c",
    "kind": "html",
    "numbers": [
     "0.0180",
     "10.400",
-    "38.75",
-    "39.36",
-    "43.68",
-    "52.78",
-    "9.6"
+    "33.07",
+    "53.26",
+    "56.81",
+    "9.6",
+    "95.8"
    ],
-   "seen": "2026-12-06"
+   "seen": "2026-12-07"
   },
   "https://totalenergies.be/static/marketing-documents/b2c/tariff-card/latest/MYDYNAMIC_ELECTRICITY_VL_NL.pdf": {
    "hash": "f0d284138b078fc23fe74dac094f3bcbdbe1717d7b1df0131710d1e736d02bee",
@@ -610,14 +610,17 @@
    "seen": "2026-12-06"
   },
   "https://www.energiedirect.nl/energie/energiecontract/dynamisch": {
-   "hash": "e7eac06e36dea4a3e0c1ddce21dabaa3eff40f695baf0e0323e60c825244c1e7",
+   "hash": "5df6c083c38bc0f37149fab871da0b198c90a7fb2c66d8e7368cf7c9ba0915fa",
    "kind": "html",
    "numbers": [
+    "0.34055",
+    "0.59770",
+    "0.91813",
     "13.00",
     "18.00",
     "6.00"
    ],
-   "seen": "2026-12-06"
+   "seen": "2026-12-07"
   },
   "https://www.energiek.nl/energie/dynamisch": {
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -653,10 +656,14 @@
    "seen": "2026-12-06"
   },
   "https://www.essent.nl/energie/energiecontract/dynamisch": {
-   "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "hash": "cb60c4eb08b06433bbd881160c9ec4faf480628aa5f63d842a72b2a73e71b524",
    "kind": "html",
-   "numbers": [],
-   "seen": "2026-12-06"
+   "numbers": [
+    "0.34533",
+    "0.60248",
+    "0.92291"
+   ],
+   "seen": "2026-12-07"
   },
   "https://www.evidentenergie.be/web/content/xx.product.group.tariff.card/2016/file": {
    "hash": "cc4f5e3831476461628f157d6d020e13b09195afeadb9bb6be2123754ac90be2",
@@ -674,17 +681,17 @@
    "seen": "2026-12-06"
   },
   "https://www.frankenergie.nl/nl": {
-   "hash": "19fc8210079272a6a75125822df93c03cb8fdbda1a963e87af399330c295cd34",
+   "hash": "3d2f1bc1575068e1b65c3f8425bb0f8ae3d2d480cddf4c86edc6c19514529984",
    "kind": "html",
    "numbers": [
-    "3.304",
+    "3.309",
     "4.0",
     "4.1",
     "4.3",
     "4.4",
     "5.0"
    ],
-   "seen": "2026-12-06"
+   "seen": "2026-12-07"
   },
   "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/": {
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -710,6 +717,11 @@
     "4.5"
    ],
    "seen": "2026-12-06"
+  },
+  "https://www.luminus.be/api-next/get-pricelist?documentSlug=dynamic&energyType=electricity&language=nl&tabValue=Flanders": {
+   "hash": "f65d2a7e9636ab3d81c4653211bda6b03021b6ab0d66385d5148643ad77d9b4e",
+   "kind": "pdf",
+   "seen": "2026-12-07"
   },
   "https://www.mega.nl/dynamisch-energiecontract/": {
    "hash": "53531420cedd33a62f47e3cbd1688956c3ed61fa55467a61918d94046af1a495",
@@ -3110,6 +3122,11 @@
     "57.74"
    ],
    "seen": "2026-12-06"
+  },
+  "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf": {
+   "hash": "b96e2afda9e892c88a73360d6025d3fdca3d855fc50dcca1c9f689a380bf01ed",
+   "kind": "pdf",
+   "seen": "2026-12-07"
   },
   "https://www.wasewind.be/klant-worden/gezin/tarieven/tarieven-2026-gezin/vol-dynamisch-tarief-2026-gezin": {
    "hash": "a33dad6d82b9d1df46f1b2fe6d6d47ee170d0efbde176d80258e96406c85d13d",

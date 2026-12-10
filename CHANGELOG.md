@@ -1,5 +1,16 @@
 # Changelog
 
+## Onderhoud 2026-12-11 (bronnencontrole: minder ruis)
+
+Naar aanleiding van issue #30 (run van 7 december): vier "wijzigingen" waren ruis en de nieuwe kaart van Wase Wind stond al in de tabel.
+
+- Webpagina's vragen alleen nog aandacht als een tabelbedrag dat eerst op de pagina stond (ook als cent of zonder minteken) er niet meer staat. Andere verschillen (actuele prijzen bij Tibber, voorbeeldprijzen bij Essent en Energiedirect, het aantal reviews bij Frank) staan als "ter info" in het rapport.
+- Een kandidaat voor de volgende kaart die al als bron in de tabel staat, wordt niet meer gemeld.
+- De status staat op de eigen tak `bronnen-status` en schuift elke run mee, zodat dezelfde verschillen niet elke week terugkomen. Geen takken per datum meer; `data/source_state.json` in main is het startpunt (bijgewerkt naar 7 december).
+- Een issue alleen als iets aandacht vraagt.
+
+Controle van #30: Essent en Energiedirect tonen nieuwe voorbeeldprijzen die precies de opslagen uit de tabel bevatten (verschil 0,00478 = 0,02528 − 0,0205); de opslag van Tibber (0,0180) staat nog op de pagina. Geen tabelwijziging.
+
 ## Kern 0.14.0 en tabel 2026-12-11 (ZonneBonus Budget Thuis)
 
 Aanleiding: feedback van een gebruiker over de ZonneBonus van Budget Thuis (actievoorwaarden 20 oktober 2026). `min_core` is nu 0.14.0.

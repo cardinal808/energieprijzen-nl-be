@@ -101,9 +101,9 @@ fpoints = fixed_price_points(market_prices, frates, nl_offpeak)  # alleen de tij
 - Elke bron-URL wordt opgehaald. Bij een PDF telt de uitgepakte inhoud (zonder metadata); bij een webpagina tellen de getallen met decimalen in de tekst. Het rapport noemt welke getallen erbij kwamen of verdwenen.
 - Staat er een maand of jaar in de URL (`202612`, `12-2026`, `1226`, `122026`, `tarieven-2026`), dan probeert het script ook de URL van de volgende maand of het volgende jaar.
 - Belgische leveranciers waarvan de nieuwste kaart van voor deze maand is, en Nederlandse die langer dan 90 dagen niet gecontroleerd zijn, staan onder "Mogelijk verouderd".
-- Bij een wijziging zet de workflow de bijgewerkte `data/source_state.json` op een tak `bronnen/<datum>` en opent of vult een issue met label `bronnen`.
+- De status (het vergelijkingspunt) staat op de tak `bronnen-status` en schuift elke run mee; `data/source_state.json` in main is alleen het startpunt. Alleen als iets aandacht vraagt (een PDF is anders, er staat een nieuwe kaart klaar, of een tabelbedrag dat eerst op een webpagina stond is verdwenen) opent of vult de workflow een issue met label `bronnen`. Andere verschillen op webpagina's, zoals actuele prijzen, staan alleen als "ter info" in het rapport.
 
-Het script past nooit bedragen aan en merget niets. Bedragen komen alleen uit de eigen bron van de leverancier en gaan met de hand in een PR, samen met de status van die tak.
+Het script past nooit bedragen aan en raakt main niet aan. Bedragen komen alleen uit de eigen bron van de leverancier en gaan met de hand in een PR.
 
 Lokaal: `python scripts/check_sources.py` (rapport op het scherm), met `--update` om de status bij te werken.
 

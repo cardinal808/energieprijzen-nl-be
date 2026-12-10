@@ -18,7 +18,10 @@ Wat het doet:
 4. Meldt leveranciers waarvan de nieuwste periode of controle oud is
    (BE: ouder dan deze maand; NL: controle ouder dan 90 dagen).
 5. Vergelijkt met data/source_state.json en schrijft een rapport (Markdown).
-   Met --update wordt de status bijgewerkt.
+   Met --update wordt de status bijgewerkt. Aandacht vragen alleen: een
+   gewijzigde PDF, een nieuwe kaart, of een tabelbedrag dat eerst wel en nu
+   niet meer op een webpagina staat. Andere verschillen op webpagina's
+   (actuele prijzen, aantallen) staan als "ter info" in het rapport.
 
 Het script wijzigt NOOIT bedragen in de tabel. Bedragen komen alleen uit de
 eigen bron van de leverancier en worden met de hand (in een PR) aangepast.
@@ -93,6 +96,7 @@ class Source:
     url: str
     uses: set[str] = field(default_factory=set)  # "leverancier.veld" of "land.veld"
     suppliers: set[str] = field(default_factory=set)
+    values: set[float] = field(default_factory=set)  # bedragen in de tabel met deze bron
 
 
 def collect_sources(table: dict) -> dict[str, Source]:
@@ -106,6 +110,9 @@ def collect_sources(table: dict) -> dict[str, Source]:
                 s.uses.add(".".join(p for p in path if not p.isdigit()))
                 if supplier:
                     s.suppliers.add(supplier)
+                v = node.get("value")
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v != 0:
+                    s.values.add(float(v))
             for k, v in node.items():
                 walk(v, path + [k], supplier)
         elif isinstance(node, list):
@@ -153,6 +160,17 @@ def html_numbers(body: bytes) -> list[str]:
     text = body.decode("utf-8", "replace")
     text = html.unescape(_TAGS.sub(" ", text))
     return sorted({n.replace(",", ".") for n in _NUM.findall(text)})
+
+
+def found_values(numbers: list[str], values: set[float]) -> list[float]:
+    """Tabelbedragen die als getal op de pagina staan (ook als cent of zonder minteken)."""
+    nums = {round(float(n), 9) for n in numbers}
+    out = []
+    for v in values:
+        forms = {round(abs(v), 9), round(abs(v) * 100, 9)}
+        if forms & nums:
+            out.append(v)
+    return sorted(out)
 
 
 def fingerprint(resp: Response) -> dict:
@@ -284,7 +302,9 @@ def stale_suppliers(table: dict, today: date) -> list[tuple[str, str]]:
 
 @dataclass
 class Result:
-    changed: list[tuple[Source, dict, dict]] = field(default_factory=list)
+    changed: list[tuple[Source, dict, dict]] = field(default_factory=list)  # PDF's
+    changed_info: list[tuple[Source, dict, dict]] = field(default_factory=list)  # webpagina's
+    lost: list[tuple[Source, list[float]]] = field(default_factory=list)
     new: list[Source] = field(default_factory=list)
     unreachable: list[tuple[Source, str]] = field(default_factory=list)
     next_found: list[tuple[Source, str]] = field(default_factory=list)
@@ -314,15 +334,28 @@ def run(
         else:
             fp = fingerprint(r)
             fp["seen"] = today.isoformat()
+            if fp["kind"] == "html":
+                fp["found"] = found_values(fp["numbers"], src.values)
             new_state[url] = fp
             if prev is None:
                 res.new.append(src)
             elif prev.get("hash") != fp["hash"]:
-                res.changed.append((src, prev, fp))
+                if fp["kind"] == "pdf":
+                    res.changed.append((src, prev, fp))
+                else:
+                    res.changed_info.append((src, prev, fp))
+                    # Alleen een bedrag dat eerst wel en nu niet meer op de
+                    # pagina staat, vraagt aandacht; de rest is vaak ruis
+                    # (actuele prijzen, aantallen reviews).
+                    lost = sorted(set(prev.get("found", [])) & src.values - set(fp["found"]))
+                    if lost:
+                        res.lost.append((src, lost))
             else:
                 res.unchanged += 1
                 fp["seen"] = prev.get("seen", fp["seen"])
             for cand in next_urls(url, today):
+                if cand in sources:
+                    continue  # al als bron in de tabel
                 if probe(cand, fp["kind"] == "pdf", fetch):
                     res.next_found.append((src, cand))
                 if pause:
@@ -345,12 +378,12 @@ def _who(src: Source) -> str:
 
 def report(res: Result, today: date) -> str:
     L = [f"# Bronnencontrole {today.isoformat()}", ""]
-    attention = len(res.changed) + len(res.next_found)
+    attention = len(res.changed) + len(res.next_found) + len(res.lost)
     L.append(
-        f"{attention} bron(nen) vragen aandacht: {len(res.changed)} gewijzigd, "
-        f"{len(res.next_found)} nieuwe kaart gevonden. "
-        f"{res.unchanged} ongewijzigd, {len(res.new)} nieuw in de status, "
-        f"{len(res.unreachable)} niet bereikbaar."
+        f"{attention} bron(nen) vragen aandacht: {len(res.changed)} PDF gewijzigd, "
+        f"{len(res.lost)} bedrag niet meer op de pagina, {len(res.next_found)} nieuwe kaart gevonden. "
+        f"{len(res.changed_info)} webpagina's anders (ter info), {res.unchanged} ongewijzigd, "
+        f"{len(res.new)} nieuw in de status, {len(res.unreachable)} niet bereikbaar."
     )
     L.append("")
     L.append("Het script past geen bedragen aan. Werk de tabel met de hand bij vanuit de eigen bron.")
@@ -359,22 +392,29 @@ def report(res: Result, today: date) -> str:
         for src, cand in res.next_found:
             L.append(f"| {_who(src)} | {cand} |")
     if res.changed:
-        L += ["", "## Gewijzigd", ""]
-        for src, prev, fp in res.changed:
+        L += ["", "## PDF gewijzigd", ""]
+        for src, _prev, _fp in res.changed:
             L.append(f"- **{_who(src)}**: {src.url}")
-            if fp["kind"] == "html" and prev.get("numbers") is not None:
-                old, new = set(prev["numbers"]), set(fp["numbers"])
-                plus, minus = sorted(new - old), sorted(old - new)
-                if plus:
-                    L.append(f"  - erbij: {', '.join(plus[:20])}{' …' if len(plus) > 20 else ''}")
-                if minus:
-                    L.append(f"  - weg: {', '.join(minus[:20])}{' …' if len(minus) > 20 else ''}")
-            else:
-                L.append("  - inhoud van de PDF is anders")
+    if res.lost:
+        L += ["", "## Bedrag niet meer op de pagina", "", "Deze tabelbedragen stonden eerst op de pagina en nu niet meer.", ""]
+        for src, lost in res.lost:
+            L.append(f"- **{_who(src)}**: {src.url} ({', '.join(_fmt(v) for v in lost)})")
     if res.stale:
         L += ["", "## Mogelijk verouderd", ""]
         for sid, why in res.stale:
             L.append(f"- {sid}: {why}")
+    if res.changed_info:
+        L += ["", "## Webpagina's anders (ter info)", "",
+              "Getallen op de pagina veranderd, maar de tabelbedragen staan er nog (of stonden er nooit letterlijk). Vaak actuele prijzen of voorbeelden.", ""]
+        for src, prev, fp in res.changed_info:
+            old, new = set(prev.get("numbers") or []), set(fp["numbers"])
+            plus, minus = sorted(new - old), sorted(old - new)
+            bits = []
+            if plus:
+                bits.append("erbij: " + ", ".join(plus[:10]) + (" …" if len(plus) > 10 else ""))
+            if minus:
+                bits.append("weg: " + ", ".join(minus[:10]) + (" …" if len(minus) > 10 else ""))
+            L.append(f"- {_who(src)}: {src.url}" + (f" ({'; '.join(bits)})" if bits else ""))
     if res.unreachable:
         L += ["", "## Niet bereikbaar", "", "Kan tijdelijk zijn of een blokkade van de site voor GitHub; controleer met de hand.", ""]
         for src, err in res.unreachable:
@@ -389,8 +429,12 @@ def report(res: Result, today: date) -> str:
     return "\n".join(L) + "\n"
 
 
+def _fmt(v: float) -> str:
+    return f"{v:g}"
+
+
 def needs_attention(res: Result) -> bool:
-    return bool(res.changed or res.next_found)
+    return bool(res.changed or res.next_found or res.lost)
 
 
 # ---------------------------------------------------------------- main

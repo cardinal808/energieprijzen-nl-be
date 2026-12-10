@@ -1,9 +1,11 @@
 name: Bronnencontrole
 
 # P6: kijkt of de bronnen van de tabel veranderd zijn of of er een nieuwe
-# maandkaart klaarstaat. Past nooit bedragen aan en merget niets: bij een
-# wijziging komt de bijgewerkte status op een eigen tak en volgt er een
-# issue (label "bronnen") met het rapport.
+# maandkaart klaarstaat. Past nooit bedragen aan en raakt main niet aan.
+# De status (vergelijkingspunt) staat op de eigen tak "bronnen-status" en
+# schuift elke run mee. Alleen als iets aandacht vraagt (PDF gewijzigd,
+# nieuwe kaart, tabelbedrag niet meer op de pagina) komt er een issue
+# (label "bronnen") met het rapport.
 
 on:
   schedule:
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # alleen voor de tak bronnen/<datum>, nooit main
+  contents: write   # alleen voor de tak bronnen-status, nooit main
   issues: write
 
 concurrency:
@@ -27,42 +29,41 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - name: Vorige status ophalen
+        run: |
+          # De status op de tak bronnen-status is leidend; zonder die tak
+          # geldt het startpunt in main.
+          if git fetch -q origin bronnen-status 2>/dev/null; then
+            git show FETCH_HEAD:data/source_state.json > data/source_state.json
+          fi
       - name: Bronnen controleren
         run: python scripts/check_sources.py --update --report rapport.md --attention-file aandacht.txt
       - name: Samenvatting
         run: |
           cat rapport.md >> "$GITHUB_STEP_SUMMARY"
           cat rapport.md
-      - name: Status op eigen tak en issue
+      - name: Status bewaren
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B bronnen-status
+          git add data/source_state.json
+          git commit -qm "Bronnencontrole $(date -u +%Y-%m-%d): status" || echo "Status ongewijzigd."
+          git push -f -q origin bronnen-status
+      - name: Issue bij aandacht
+        if: ${{ hashFiles('aandacht.txt') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          # git status telt ook een nieuw (nog niet gevolgd) bestand mee,
-          # zoals bij de eerste run; git diff deed dat niet.
-          if [ -z "$(git status --porcelain -- data/source_state.json)" ]; then
-            echo "Status ongewijzigd; niets te melden."
+          if [ "$(cat aandacht.txt)" != "ja" ]; then
+            echo "Niets dat aandacht vraagt; geen issue."
             exit 0
           fi
-          branch="bronnen/$(date -u +%Y-%m-%d)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add data/source_state.json
-          git commit -qm "Bronnencontrole $(date -u +%Y-%m-%d): status bijgewerkt"
-          git push -f -q origin "$branch"
-          {
-            cat rapport.md
-            echo
-            echo "---"
-            echo "De bijgewerkte status staat op tak \`$branch\`."
-            echo "Werk de tabel met de hand bij vanuit de eigen bronnen en neem de status mee in dezelfde PR:"
-            echo "https://github.com/$REPO/compare/main...$branch"
-          } > body.md
           gh label create bronnen --repo "$REPO" --color FBCA04 --description "Bronnencontrole (P6)" --force >/dev/null
           nr=$(gh issue list --repo "$REPO" --label bronnen --state open --json number --jq '.[0].number // empty')
           if [ -n "$nr" ]; then
-            gh issue comment "$nr" --repo "$REPO" --body-file body.md
+            gh issue comment "$nr" --repo "$REPO" --body-file rapport.md
           else
-            gh issue create --repo "$REPO" --title "Bronnencontrole: bronnen gewijzigd" --label bronnen --body-file body.md
+            gh issue create --repo "$REPO" --title "Bronnencontrole: bronnen vragen aandacht" --label bronnen --body-file rapport.md
           fi
