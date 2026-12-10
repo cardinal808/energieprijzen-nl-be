@@ -1,5 +1,22 @@
 # Changelog
 
+## Kern 0.14.0 en tabel 2026-12-11 (ZonneBonus Budget Thuis)
+
+Aanleiding: feedback van een gebruiker over de ZonneBonus van Budget Thuis (actievoorwaarden 20 oktober 2026). `min_core` is nu 0.14.0.
+
+Kern:
+- Nieuw tijdvak `solar_bonus_window: "monthly_hours"` met `solar_bonus_hours` (12 × [van, tot), Nederlandse tijd). De kern bepaalt zelf of een kwartier in het tijdvak valt (`in_bonus_hours`); een daglicht-functie is dan niet nodig.
+- Jaargrens: `solar_bonus_kwh_year` (eenheid `kWh/year`) en `solar_bonus_year` (`delivery_year` of `calendar_year`). `price_points(..., bonus_used_kwh=...)`: vanaf de grens geen bonus. `bonus_count_from(rates, dag, contractstart)` geeft de dag vanaf waar de afnemer telt (leveringsjaar, niet vóór de start van de bonus).
+- Batterij: `solar_bonus_battery: false` en `sell_battery(punt, rates)`, de terugleverprijs zonder bonus.
+- `SupplierRates` heeft nieuwe velden met standaardwaarden (`bonus_hours`, `bonus_kwh_year`, `bonus_year`, `bonus_from`, `bonus_battery`); bestaande aanroepen blijven werken.
+- Testvectoren: `sell_battery` per kwartier en een vector met de jaargrens bereikt (`bonus_used_kwh`). `check_vectors` slaat `sell_battery` over in oudere vectordocumenten.
+
+Tabel (Budget Thuis, periode vanaf 2027-01-01):
+- Bron is nu de pdf met de actievoorwaarden.
+- Tijdvak per maand in plaats van zonsopkomst–zonsondergang: jan 09–17, feb 08–18, mrt 07–19, apr 07–21, mei 06–21, jun 05–22, jul 06–22, aug 06–21, sep 07–20, okt 08–19, nov 08–17, dec 09–17.
+- Jaargrens 5.000 kWh per leveringsjaar; geen bonus op teruglevering uit een thuisbatterij.
+- 30%, maximaal € 0,06 per kWh (beursprijs tot € 0,20) en geen bonus bij een prijs van nul of lager waren er al.
+
 ## Tabel 2026-12-06 (bronnencontrole: eerste ronde)
 
 Naar aanleiding van issue #28, de eerste run van de bronnencontrole.
