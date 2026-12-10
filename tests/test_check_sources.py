@@ -85,26 +85,51 @@ def test_run_first_then_changes():
     a = "https://x.example/kaart-202612.pdf"
     b = "https://y.example/tarieven"
     table = _table(a, b)
-    pages = {a: _pdf(b"1,07"), b: b"<p>opslag 1,50 en 2,00</p>", "https://gov.example/btw": b"<p>6,00</p>"}
+    table["suppliers"]["b"]["contracts"]["dynamic"]["periods"][0]["factor"]["value"] = 0.015
+    pages = {a: _pdf(b"1,07"), b: b"<p>opslag 1,50 ct en 2,00</p>", "https://gov.example/btw": b"<p>6,00</p>"}
 
     res, state = cs.run(table, {}, TODAY, _fetcher(pages), pause=0)
     assert len(res.new) == 3 and not cs.needs_attention(res)
+    assert state[b]["found"] == [0.015]  # als cent op de pagina
+
+    # Alleen ruis: ander getal, het bedrag staat er nog. Ter info, geen aandacht.
+    pages[b] = b"<p>opslag 1,50 ct, vandaag 33,07</p>"
+    res1, state1 = cs.run(table, state, TODAY, _fetcher(pages), pause=0)
+    assert not cs.needs_attention(res1)
+    assert [s.url for s, _, _ in res1.changed_info] == [b]
+    assert "ter info" in cs.report(res1, TODAY)
 
     pages[a] = _pdf(b"1,08")
-    pages[b] = b"<p>opslag 1,75 en 2,00</p>"
+    pages[b] = b"<p>opslag 1,75 ct</p>"
     pages["https://x.example/kaart-202701.pdf"] = _pdf(b"januari")
-    res2, state2 = cs.run(table, state, TODAY, _fetcher(pages), pause=0)
+    res2, state2 = cs.run(table, state1, TODAY, _fetcher(pages), pause=0)
     assert cs.needs_attention(res2)
-    assert {s.url for s, _, _ in res2.changed} == {a, b}
+    assert [s.url for s, _, _ in res2.changed] == [a]
+    assert [(s.url, lost) for s, lost in res2.lost] == [(b, [0.015])]
     assert [c for _, c in res2.next_found] == ["https://x.example/kaart-202701.pdf"]
     text = cs.report(res2, TODAY)
-    assert "erbij: 1.75" in text and "weg: 1.50" in text
+    assert "Bedrag niet meer op de pagina" in text and "0.015" in text
     assert "kaart-202701.pdf" in text
 
     # Ongewijzigd: geen aandacht nodig, oude 'seen' blijft staan.
     res3, state3 = cs.run(table, state2, date(2026, 12, 13), _fetcher(pages), pause=0)
-    assert res3.unchanged == 3 and not res3.changed
+    assert res3.unchanged == 3 and not res3.changed and not res3.lost
     assert state3[b]["seen"] == TODAY.isoformat()
+
+
+def test_next_card_already_in_table_is_not_reported():
+    a = "https://x.example/kaart-202612.pdf"
+    b = "https://x.example/kaart-202701.pdf"
+    table = _table(a, b)
+    pages = {a: _pdf(b"dec"), b: _pdf(b"jan"), "https://gov.example/btw": b"<p>6,0</p>"}
+    res, _ = cs.run(table, {}, TODAY, _fetcher(pages), pause=0)
+    assert res.next_found == []
+
+
+def test_found_values_forms():
+    assert cs.found_values(["0.0180", "33.07"], {0.018, -0.018}) == [-0.018, 0.018]
+    assert cs.found_values(["2.089"], {-0.02089}) == [-0.02089]  # als cent, zonder minteken
+    assert cs.found_values(["0.015"], {0.0151}) == []
 
 
 def test_unreachable_keeps_previous_fingerprint():
