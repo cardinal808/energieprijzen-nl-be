@@ -301,8 +301,9 @@ def test_budget_zonnebonus_2027_with_cap(table):
     assert low[0].sell == pytest.approx(0.10 * 1.3, abs=SUM_TOLERANCE)
     high = price_points(quarters(*[0.30] * 4), r, DAY_ALL)
     assert high[0].sell == pytest.approx(0.30 + 0.06, abs=SUM_TOLERANCE)  # capped
-    night = price_points(quarters(*[0.30] * 4), r, NIGHT_ALL)
-    assert night[0].sell == pytest.approx(0.30, abs=SUM_TOLERANCE)
+    # Fixed monthly hours (0.14.0): the daylight callback no longer decides.
+    inside = price_points(quarters(*[0.30] * 4), r, NIGHT_ALL)
+    assert inside[0].sell == pytest.approx(0.36, abs=SUM_TOLERANCE)
     neg = price_points(quarters(*[-0.01] * 4), r, DAY_ALL)
     assert neg[0].sell == pytest.approx(-0.01, abs=SUM_TOLERANCE)
     # 2026: no bonus yet

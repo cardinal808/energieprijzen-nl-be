@@ -1,7 +1,7 @@
 {
   "format": 2,
-  "updated": "2026-12-06",
-  "min_core": "0.13.0",
+  "updated": "2026-12-11",
+  "min_core": "0.14.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1572,10 +1572,14 @@
               "from": "2027-01-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/klantenservice/dynamische-tarieven", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Bedrag niet gepubliceerd" },
               "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Geen terugleverkosten; beursprijs voor teruglevering" },
-              "solar_bonus": { "value": 0.3, "unit": "ratio", "source": "https://www.budgetthuis.nl/energie/ZonneBonus", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "ZonneBonus vanaf 1-1-2027: 30% bovenop de beursprijs, zonsopkomst tot zonsondergang, niet bij prijs <= 0, eerste 5.000 kWh per leveringsjaar (jaargrens niet in de kern)" },
+              "solar_bonus": { "value": 0.3, "unit": "ratio", "source": "https://www.budgetthuis.nl/docs/Actievoorwaarden_ZonneBonus.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Actievoorwaarden ZonneBonus (20 oktober 2026), vanaf 1-1-2027: 30% bovenop de beursprijs per kWh teruglevering binnen het tijdvak van de maand; geen bonus bij beursprijs <= 0; alleen dynamisch contract; verrekend op jaar- of eindnota" },
               "solar_bonus_base": "market",
-              "solar_bonus_window": "daylight",
-              "solar_bonus_max": { "value": 0.06, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/ZonneBonus", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Berekend over de beursprijs tot € 0,20 per kWh (max. € 0,06 bonus)" }
+              "solar_bonus_window": "monthly_hours",
+              "solar_bonus_hours": [["09:00", "17:00"], ["08:00", "18:00"], ["07:00", "19:00"], ["07:00", "21:00"], ["06:00", "21:00"], ["05:00", "22:00"], ["06:00", "22:00"], ["06:00", "21:00"], ["07:00", "20:00"], ["08:00", "19:00"], ["08:00", "17:00"], ["09:00", "17:00"]],
+              "solar_bonus_max": { "value": 0.06, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/docs/Actievoorwaarden_ZonneBonus.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Berekend over een beursprijs van maximaal € 0,20 per kWh: bonus maximaal € 0,06 per kWh" },
+              "solar_bonus_kwh_year": { "value": 5000, "unit": "kWh/year", "source": "https://www.budgetthuis.nl/docs/Actievoorwaarden_ZonneBonus.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Eerste 5.000 kWh teruglevering per leveringsjaar (12 maanden vanaf start levering dynamisch contract op het adres); teruglevering voor 1-1-2027 telt niet mee" },
+              "solar_bonus_year": "delivery_year",
+              "solar_bonus_battery": false
             }
           ]
         }

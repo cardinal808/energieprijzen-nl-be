@@ -34,7 +34,9 @@ Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de
 
 - `buy = (markt + opslag + energiebelasting) × (1 + btw)`
 - `sell` = (markt + opslag teruglevering) × (1 + btw) + bonus als de aanbieder btw over teruglevering betaalt (`export_vat`), anders markt + opslag teruglevering + bonus; dit is de regel buiten saldering. `export_vat` geldt alleen hier. De opslag teruglevering is excl. btw.
-- Bonus: alleen bij een positieve marktprijs; met `solar_bonus_window: "daylight"` alleen in kwartieren die de afnemer als daglicht aanmerkt (`price_points(..., daylight=...)`). Geen bonus op afname.
+- Bonus: alleen bij een positieve marktprijs; met `solar_bonus_window: "daylight"` alleen in kwartieren die de afnemer als daglicht aanmerkt (`price_points(..., daylight=...)`). Met `"monthly_hours"` (kern 0.14.0) staan vaste uren per maand in de tabel (`solar_bonus_hours`, Nederlandse tijd, van–tot) en beslist de kern zelf. `solar_bonus_max` begrenst de bonus per kWh. Geen bonus op afname.
+- Jaargrens op de bonus (kern 0.14.0): `solar_bonus_kwh_year` kWh per `solar_bonus_year` (`delivery_year` vanaf de start van het contract, of `calendar_year`). De afnemer telt de teruglevering vanaf `bonus_count_from(rates, vandaag, contractstart)` en geeft die mee als `price_points(..., bonus_used_kwh=...)`; vanaf de grens is de bonus 0.
+- Batterij (kern 0.14.0): bij `solar_bonus_battery: false` geldt de bonus niet voor teruglevering uit een thuisbatterij. `sell_battery(punt, rates)` geeft de terugleverprijs zonder bonus, voor het plannen van ontladen.
 - Binnen het saldo (tot 1-1-2027): `sell_in_saldo = (markt + markup_export_in_saldo + energiebelasting) × (1 + btw) + bonus`. Zonder eigen waarde is `markup_export_in_saldo` de opslag afname, dus `buy` + bonus.
 - Uurprijzen worden vier gelijke kwartieren; aanbieders die per uur afrekenen krijgen het uurgemiddelde.
 

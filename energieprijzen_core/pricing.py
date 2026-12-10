@@ -17,9 +17,21 @@ Choices (documented for review):
   the market price, or market + the export markup as received (incl. VAT
   when ``export_vat``). With ``solar_bonus_window``
   "daylight" the bonus only counts in quarters the consumer marks as
-  daylight (the consumer decides, e.g. sun up). ``solar_bonus_max`` caps
-  the bonus per kWh (EUR, no VAT). Yearly caps (kWh per year) are not
-  modelled. There is no bonus on import.
+  daylight (the consumer decides, e.g. sun up). With "monthly_hours"
+  (since 0.14.0) the table gives fixed local hours per month
+  (``solar_bonus_hours``, Europe/Amsterdam) and the core decides itself.
+  ``solar_bonus_max`` caps the bonus per kWh (EUR, no VAT). There is no
+  bonus on import.
+- Yearly volume cap (since 0.14.0): ``solar_bonus_kwh_year`` kWh per
+  ``solar_bonus_year`` ("delivery_year" from the contract start, or
+  "calendar_year"). The consumer counts the export in the current year
+  (``bonus_count_from`` gives the start) and passes it as
+  ``bonus_used_kwh`` to ``price_points``; at or above the cap the bonus is
+  0. Without ``bonus_used_kwh`` the bonus counts (the consumer decides).
+- Battery (since 0.14.0): ``solar_bonus_battery`` false means the bonus
+  is only for solar export, not for export from a home battery (e.g. charge
+  outside the window, export inside). ``sell_battery`` gives the export
+  price without the bonus for planning battery discharge.
 - Within netting (NL until ``saldering_until``):
   sell_in_saldo = (market + markup_export_in_saldo + energy_tax) x (1 + vat)
   + bonus. ``markup_export_in_saldo`` defaults to the import markup (the
@@ -41,6 +53,7 @@ from dataclasses import dataclass
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from .contract import (
     QUARTER,
@@ -54,6 +67,7 @@ from .contract import (
 from .tariff_table import ValueMissing, WrongCountry, active_period, resolve
 
 HOUR = timedelta(hours=1)
+TZ = ZoneInfo("Europe/Amsterdam")
 
 
 @dataclass(frozen=True)
@@ -68,12 +82,18 @@ class SupplierRates:
     solar_bonus: float  # ratio, 0 = none
     solar_bonus_max: float | None  # EUR/kWh cap on the bonus, None = no cap
     bonus_base: str  # "market" | "market_plus_markup"
-    bonus_window: str | None  # None = always, "daylight"
+    bonus_window: str | None  # None = always, "daylight", "monthly_hours" (0.14.0)
     export_vat: bool
     saldering: bool
     resolution_minutes: int
     meta: tuple[TariffValueMeta, ...]
     missing: tuple[str, ...] = ()  # fields without a value; prices that need them are None
+    # Since 0.14.0:
+    bonus_hours: tuple[tuple[int, int], ...] | None = None  # 12 x (start, end) minutes, local
+    bonus_kwh_year: float | None = None  # kWh per counting year, None = no cap
+    bonus_year: str | None = None  # "delivery_year" | "calendar_year"
+    bonus_from: date | None = None  # first day of the period with the bonus
+    bonus_battery: bool = True  # False = no bonus on battery export
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -182,6 +202,18 @@ def resolve_rates(
         solar_bonus_max = float(max_tv["value"])
         meta.append(_meta(max_tv))
 
+    bonus_hours = None
+    if solar_bonus and period.get("solar_bonus_window") == "monthly_hours":
+        hours = period.get("solar_bonus_hours")
+        if not hours or len(hours) != 12:
+            raise ValueMissing("solar_bonus_hours")
+        bonus_hours = tuple((_minutes(a), _minutes(b)) for a, b in hours)
+    cap_tv = period.get("solar_bonus_kwh_year")
+    bonus_kwh_year: float | None = None
+    if solar_bonus and cap_tv is not None and cap_tv.get("value") is not None:
+        bonus_kwh_year = float(cap_tv["value"])
+        meta.append(_meta(cap_tv))
+
     return SupplierRates(
         vat_rate=vat,
         energy_tax=energy_tax,
@@ -197,7 +229,69 @@ def resolve_rates(
         resolution_minutes=int(s.get("resolution_minutes", 15)) if s else 15,
         meta=tuple(meta),
         missing=tuple(missing),
+        bonus_hours=bonus_hours,
+        bonus_kwh_year=bonus_kwh_year,
+        bonus_year=period.get("solar_bonus_year") if bonus_kwh_year is not None else None,
+        bonus_from=date.fromisoformat(period["from"]) if solar_bonus and period.get("from") else None,
+        bonus_battery=bool(period.get("solar_bonus_battery", True)),
     )
+
+
+def _minutes(hhmm: str) -> int:
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+def in_bonus_hours(rates: SupplierRates, start: datetime) -> bool:
+    """True if ``start`` lies in the fixed bonus hours of its month (local time)."""
+    if rates.bonus_hours is None:
+        return True
+    local = start.astimezone(TZ)
+    a, b = rates.bonus_hours[local.month - 1]
+    return a <= local.hour * 60 + local.minute < b
+
+
+def bonus_count_from(rates: SupplierRates, on: date, contract_start: date | None = None) -> date | None:
+    """First day from which export counts towards the yearly bonus cap.
+
+    "delivery_year": the last anniversary of ``contract_start`` on or before
+    ``on`` (needs ``contract_start``); "calendar_year": 1 January. Export
+    before the bonus period started does not count (``bonus_from``).
+    None if there is no yearly cap.
+    """
+    if rates.bonus_kwh_year is None:
+        return None
+    if rates.bonus_year == "delivery_year":
+        if contract_start is None:
+            raise ValueError("contract_start is needed for a cap per delivery year")
+        start = _anniversary(contract_start, on.year)
+        if start > on:
+            start = _anniversary(contract_start, on.year - 1)
+    else:
+        start = date(on.year, 1, 1)
+    if rates.bonus_from is not None and start < rates.bonus_from:
+        start = rates.bonus_from
+    return start
+
+
+def _anniversary(d: date, year: int) -> date:
+    try:
+        return d.replace(year=year)
+    except ValueError:  # 29 February
+        return date(year, 2, 28)
+
+
+def sell_battery(point: PricePoint, rates: Any) -> float | None:
+    """Export price for energy from a home battery.
+
+    Equals ``point.sell`` unless the supplier excludes battery export from
+    the bonus (``solar_bonus_battery`` false); then the bonus is left out.
+    """
+    if point.sell_parts is None:
+        return None
+    if getattr(rates, "bonus_battery", True):
+        return point.sell
+    return point.sell - point.sell_parts.bonus
 
 
 def to_hourly(prices: list[MarketPrice]) -> list[MarketPrice]:
@@ -220,11 +314,14 @@ def price_points(
     prices: list[MarketPrice],
     rates: Any,
     daylight: Callable[[datetime], bool] | None = None,
+    *,
+    bonus_used_kwh: float | None = None,
 ) -> list[PricePoint]:
     """All-in price per quarter.
 
     ``daylight(start)`` tells whether a quarter is daylight; it is needed
-    when the supplier's bonus only counts in daylight.
+    when the supplier's bonus only counts in daylight. ``bonus_used_kwh``
+    is the export already counted towards the yearly bonus cap.
     """
     from .be import BeRates, be_price_points
 
@@ -232,6 +329,11 @@ def price_points(
         return be_price_points(prices, rates)
     if rates.solar_bonus and rates.bonus_window == "daylight" and daylight is None:
         raise ValueError("daylight is needed for a bonus with window 'daylight'")
+    cap_reached = (
+        rates.bonus_kwh_year is not None
+        and bonus_used_kwh is not None
+        and bonus_used_kwh >= rates.bonus_kwh_year
+    )
     source = to_hourly(prices) if rates.resolution_minutes == 60 else prices
     points: list[PricePoint] = []
     for mp in source:
@@ -248,7 +350,7 @@ def price_points(
         else:
             export_vat = (market + me) * rates.vat_rate if rates.export_vat else 0.0
         bonus: float | None = 0.0
-        if rates.solar_bonus and market > 0:
+        if rates.solar_bonus and market > 0 and not cap_reached:
             if rates.bonus_base == "market_plus_markup":
                 received = None if me is None else me * (1 + rates.vat_rate) if rates.export_vat else me
                 base = None if received is None else market + received
@@ -262,6 +364,8 @@ def price_points(
         while cursor < mp.end:
             b = bonus
             if b and rates.bonus_window == "daylight" and not daylight(cursor):  # type: ignore[misc]
+                b = 0.0
+            if b and rates.bonus_window == "monthly_hours" and not in_bonus_hours(rates, cursor):
                 b = 0.0
             sell_parts = (
                 None

@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from . import __version__
 from .contract import MarketPrice, quarters_in_day
 from .fixed import FixedContract, fixed_price_points, fixed_rates, fixed_sell_in_saldo, nl_offpeak
-from .pricing import price_points, resolve_rates, sell_in_saldo
+from .pricing import price_points, resolve_rates, sell_battery, sell_in_saldo
 from .tariff_table import ValueMissing
 
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -42,6 +42,8 @@ BE_CASES = (
     ("eneco_be", {}, "fluvius_antwerpen"),
     ("engie_be", BE_USER_VALUES, "fluvius_west"),
 )
+# Yearly bonus cap reached (0.14.0): supplier, export already counted (kWh).
+BONUS_CAP_CASES = (("budget_thuis", 5000.0),)
 FIXED_CASE = {"supply": 0.10, "supply_offpeak": 0.08, "feed_in": 0.05, "feed_in_cost": 0.02}
 
 
@@ -67,12 +69,13 @@ def _r(x: float | None) -> float | None:
     return None if x is None else round(x, DECIMALS)
 
 
-def _compute(table, supplier, day, user, market, grid_area=None):
+def _compute(table, supplier, day, user, market, grid_area=None, bonus_used_kwh=None):
     if grid_area is not None:
         rates = resolve_rates(table, supplier, day, user, country="BE", grid_area=grid_area)
+        pts = price_points(market, rates, vector_daylight)
     else:
         rates = resolve_rates(table, supplier, day, user)
-    pts = price_points(market, rates, vector_daylight)
+        pts = price_points(market, rates, vector_daylight, bonus_used_kwh=bonus_used_kwh)
     return [
         {
             "start": p.start.isoformat(),
@@ -81,6 +84,7 @@ def _compute(table, supplier, day, user, market, grid_area=None):
             "buy": _r(p.buy),
             "sell": _r(p.sell),
             "sell_in_saldo": _r(sell_in_saldo(p, rates)),
+            "sell_battery": _r(sell_battery(p, rates)),
             "buy_parts": {k: _r(v) for k, v in p.buy_parts.as_dict().items()},
             "sell_parts": None
             if p.sell_parts is None
@@ -137,6 +141,22 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
                     "expected": expected,
                 }
             )
+    for supplier, used in BONUS_CAP_CASES:
+        day = VECTOR_DAYS[1]
+        market = market_day(day)
+        user = dict(USER_VALUES_FOR_NULL)
+        vectors.append(
+            {
+                "supplier": supplier,
+                "date": day.isoformat(),
+                "user_values": user,
+                "bonus_used_kwh": used,
+                "market": [
+                    {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price} for m in market
+                ],
+                "expected": _compute(table, supplier, day, user, market, bonus_used_kwh=used),
+            }
+        )
     fixed_vectors = [
         {
             "date": day.isoformat(),
@@ -165,7 +185,7 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
         "core_version": __version__,
         "tolerance": TOLERANCE,
         "daylight": {
-            "rule": "local time from start hour up to end hour; consumers use their own daylight",
+            "rule": "local time from start hour up to end hour; consumers use their own daylight. Suppliers with solar_bonus_window monthly_hours use the fixed hours from the table, not this rule",
             "timezone": "Europe/Amsterdam",
             "local_hours": list(DAYLIGHT_LOCAL_HOURS),
         },
@@ -190,13 +210,16 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
             for m in v["market"]
         ]
         day = date.fromisoformat(v["date"])
-        got = _compute(table, v["supplier"], day, v["user_values"], market)
-        label = f"{v['supplier']} {v['date']}"
+        used = v.get("bonus_used_kwh")
+        got = _compute(table, v["supplier"], day, v["user_values"], market, bonus_used_kwh=used)
+        label = f"{v['supplier']} {v['date']}" + ("" if used is None else f" (bonus_used_kwh={used})")
         if len(got) != len(v["expected"]):
             errors.append(f"{label}: {len(got)} quarters, expected {len(v['expected'])}")
             continue
         for g, e in zip(got, v["expected"]):
-            for key in ("buy", "sell", "sell_in_saldo"):
+            for key in ("buy", "sell", "sell_in_saldo", "sell_battery"):
+                if key not in e:
+                    continue  # older vector documents
                 a, b = g[key], e[key]
                 if (a is None) != (b is None) or (a is not None and abs(a - b) > tol):
                     errors.append(f"{label} {e['start']} {key}: {a} != {b}")
