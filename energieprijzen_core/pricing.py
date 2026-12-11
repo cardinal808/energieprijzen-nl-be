@@ -28,10 +28,25 @@ Choices (documented for review):
   (``bonus_count_from`` gives the start) and passes it as
   ``bonus_used_kwh`` to ``price_points``; at or above the cap the bonus is
   0. Without ``bonus_used_kwh`` the bonus counts (the consumer decides).
+- Money cap (since 0.15.0): ``solar_bonus_eur_year`` caps the bonus in
+  EUR per counting year (same ``solar_bonus_year``). The consumer adds up
+  the bonus received in the current year and passes it as
+  ``bonus_used_eur``; at or above the cap the bonus is 0. ``bonus_cap_eur``
+  gives the cap for a counting year that started before the cap applied
+  (pro rata).
+- ``solar_bonus_since`` (since 0.15.0): start of the bonus scheme when it
+  differs from the period start; null = before the table's history. Export
+  before this date does not count towards a yearly cap.
 - Battery (since 0.14.0): ``solar_bonus_battery`` false means the bonus
   is only for solar export, not for export from a home battery (e.g. charge
   outside the window, export inside). ``sell_battery`` gives the export
   price without the bonus for planning battery discharge.
+  ``solar_bonus_battery_household`` false (since 0.15.0) is stricter: a
+  household with a home battery gets no bonus at all; pass ``has_battery``
+  to ``price_points``.
+- The bonus only counts when its base is positive: the market price, or
+  market price plus export markup for "market_plus_markup" (since 0.15.0;
+  before, the market price had to be positive in both cases).
 - Within netting (NL until ``saldering_until``):
   sell_in_saldo = (market + markup_export_in_saldo + energy_tax) x (1 + vat)
   + bonus. ``markup_export_in_saldo`` defaults to the import markup (the
@@ -94,6 +109,9 @@ class SupplierRates:
     bonus_year: str | None = None  # "delivery_year" | "calendar_year"
     bonus_from: date | None = None  # first day of the period with the bonus
     bonus_battery: bool = True  # False = no bonus on battery export
+    # Since 0.15.0:
+    bonus_eur_year: float | None = None  # EUR bonus per counting year, None = no cap
+    bonus_battery_household: bool = True  # False = no bonus at all with a home battery
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -213,6 +231,11 @@ def resolve_rates(
     if solar_bonus and cap_tv is not None and cap_tv.get("value") is not None:
         bonus_kwh_year = float(cap_tv["value"])
         meta.append(_meta(cap_tv))
+    eur_tv = period.get("solar_bonus_eur_year")
+    bonus_eur_year: float | None = None
+    if solar_bonus and eur_tv is not None and eur_tv.get("value") is not None:
+        bonus_eur_year = float(eur_tv["value"])
+        meta.append(_meta(eur_tv))
 
     return SupplierRates(
         vat_rate=vat,
@@ -231,10 +254,51 @@ def resolve_rates(
         missing=tuple(missing),
         bonus_hours=bonus_hours,
         bonus_kwh_year=bonus_kwh_year,
-        bonus_year=period.get("solar_bonus_year") if bonus_kwh_year is not None else None,
-        bonus_from=date.fromisoformat(period["from"]) if solar_bonus and period.get("from") else None,
+        bonus_year=(
+            period.get("solar_bonus_year")
+            if bonus_kwh_year is not None or bonus_eur_year is not None
+            else None
+        ),
+        bonus_from=_bonus_from(period) if solar_bonus else None,
         bonus_battery=bool(period.get("solar_bonus_battery", True)),
+        bonus_eur_year=bonus_eur_year,
+        bonus_battery_household=bool(period.get("solar_bonus_battery_household", True)),
     )
+
+
+def _bonus_from(period: dict) -> date | None:
+    """Start of the bonus scheme: ``solar_bonus_since`` (0.15.0) or the period start.
+
+    ``solar_bonus_since: null`` means the scheme started before the table
+    knows; export then counts from the start of the counting year.
+    """
+    if "solar_bonus_since" in period:
+        v = period["solar_bonus_since"]
+        return date.fromisoformat(v) if v else None
+    return date.fromisoformat(period["from"]) if period.get("from") else None
+
+
+def bonus_cap_eur(rates: SupplierRates, on: date, contract_start: date | None = None) -> float | None:
+    """Money cap for the counting year that contains ``on`` (0.15.0).
+
+    If the counting year started before the cap applied (``bonus_from``),
+    the cap is pro rata: cap x days from ``bonus_from`` to the end of the
+    counting year / 365.
+    """
+    if rates.bonus_eur_year is None:
+        return None
+    start = bonus_count_from(rates, on, contract_start)
+    if rates.bonus_year == "delivery_year":
+        assert contract_start is not None
+        year_start = _anniversary(contract_start, on.year)
+        if year_start > on:
+            year_start = _anniversary(contract_start, on.year - 1)
+        year_end = _anniversary(contract_start, year_start.year + 1)
+    else:
+        year_start, year_end = date(on.year, 1, 1), date(on.year + 1, 1, 1)
+    if start is None or start <= year_start:
+        return rates.bonus_eur_year
+    return rates.bonus_eur_year * (year_end - start).days / 365
 
 
 def _minutes(hhmm: str) -> int:
@@ -259,7 +323,7 @@ def bonus_count_from(rates: SupplierRates, on: date, contract_start: date | None
     before the bonus period started does not count (``bonus_from``).
     None if there is no yearly cap.
     """
-    if rates.bonus_kwh_year is None:
+    if rates.bonus_kwh_year is None and getattr(rates, "bonus_eur_year", None) is None:
         return None
     if rates.bonus_year == "delivery_year":
         if contract_start is None:
@@ -316,12 +380,20 @@ def price_points(
     daylight: Callable[[datetime], bool] | None = None,
     *,
     bonus_used_kwh: float | None = None,
+    bonus_used_eur: float | None = None,
+    has_battery: bool | None = None,
+    contract_start: date | None = None,
 ) -> list[PricePoint]:
     """All-in price per quarter.
 
     ``daylight(start)`` tells whether a quarter is daylight; it is needed
     when the supplier's bonus only counts in daylight. ``bonus_used_kwh``
-    is the export already counted towards the yearly bonus cap.
+    is the export already counted towards the yearly bonus cap,
+    ``bonus_used_eur`` the bonus already received (money cap, 0.15.0).
+    ``has_battery`` matters for suppliers that give no bonus at all to a
+    household with a home battery (0.15.0); None counts as no battery.
+    ``contract_start`` lets the core apply a pro rata money cap
+    (``bonus_cap_eur``) for a counting year that started before the cap.
     """
     from .be import BeRates, be_price_points
 
@@ -329,11 +401,18 @@ def price_points(
         return be_price_points(prices, rates)
     if rates.solar_bonus and rates.bonus_window == "daylight" and daylight is None:
         raise ValueError("daylight is needed for a bonus with window 'daylight'")
+    eur_cap = rates.bonus_eur_year
+    if eur_cap is not None and prices and (rates.bonus_year != "delivery_year" or contract_start):
+        eur_cap = bonus_cap_eur(rates, prices[0].start.astimezone(TZ).date(), contract_start)
     cap_reached = (
         rates.bonus_kwh_year is not None
         and bonus_used_kwh is not None
         and bonus_used_kwh >= rates.bonus_kwh_year
-    )
+    ) or (
+        eur_cap is not None
+        and bonus_used_eur is not None
+        and bonus_used_eur >= eur_cap
+    ) or (not rates.bonus_battery_household and bool(has_battery))
     source = to_hourly(prices) if rates.resolution_minutes == 60 else prices
     points: list[PricePoint] = []
     for mp in source:
@@ -350,13 +429,13 @@ def price_points(
         else:
             export_vat = (market + me) * rates.vat_rate if rates.export_vat else 0.0
         bonus: float | None = 0.0
-        if rates.solar_bonus and market > 0 and not cap_reached:
+        if rates.solar_bonus and not cap_reached:
             if rates.bonus_base == "market_plus_markup":
                 received = None if me is None else me * (1 + rates.vat_rate) if rates.export_vat else me
                 base = None if received is None else market + received
             else:
                 base = market
-            bonus = None if base is None else max(base, 0.0) * rates.solar_bonus
+            bonus = None if base is None else (base * rates.solar_bonus if base > 0 else 0.0)
             if bonus is not None and rates.solar_bonus_max is not None:
                 bonus = min(bonus, rates.solar_bonus_max)
 

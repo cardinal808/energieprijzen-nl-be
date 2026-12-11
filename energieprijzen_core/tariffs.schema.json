@@ -174,6 +174,12 @@
           "description": "Counting year for solar_bonus_kwh_year: from the contract start, or 1 January" },
         "solar_bonus_battery": { "type": "boolean", "x-since": "0.14.0",
           "description": "false: no bonus on export from a home battery" },
+        "solar_bonus_eur_year": { "$ref": "#/$defs/tariffValue", "x-since": "0.15.0",
+          "description": "Bonus capped at N EUR per counting year (solar_bonus_year)" },
+        "solar_bonus_since": { "type": ["string", "null"], "format": "date", "x-since": "0.15.0",
+          "description": "Start of the bonus scheme if it differs from the period start; null = before the table's history" },
+        "solar_bonus_battery_household": { "type": "boolean", "x-since": "0.15.0",
+          "description": "false: no bonus at all for a household with a home battery" },
         "export_vat": { "type": "boolean" },
         "export_rule": { "type": "string" },
         "rounding": {
