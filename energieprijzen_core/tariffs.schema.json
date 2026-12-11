@@ -144,6 +144,21 @@
         }
       }
     },
+    "option": {
+      "type": "object",
+      "required": ["label", "fields", "source", "checked"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "source": { "type": "string", "format": "uri" },
+        "checked": { "type": "string", "format": "date" },
+        "fields": {
+          "type": "object",
+          "propertyNames": { "enum": ["markup_import", "markup_export", "markup_export_in_saldo", "factor", "factor_export", "certificates_kwh", "fixed_per_day", "solar_bonus", "solar_bonus_base", "solar_bonus_max", "solar_bonus_window", "solar_bonus_hours", "solar_bonus_kwh_year", "solar_bonus_year", "solar_bonus_battery", "solar_bonus_eur_year", "solar_bonus_since", "solar_bonus_battery_household", "export_vat", "export_rule", "rounding", "solar_bonus_vat"] }
+        }
+      }
+    },
     "period": {
       "type": "object",
       "required": ["from"],
@@ -180,6 +195,11 @@
           "description": "Start of the bonus scheme if it differs from the period start; null = before the table's history" },
         "solar_bonus_battery_household": { "type": "boolean", "x-since": "0.15.0",
           "description": "false: no bonus at all for a household with a home battery" },
+        "solar_bonus_vat": { "type": "boolean", "x-since": "0.16.0",
+          "description": "true: the supplier pays VAT on top of the bonus" },
+        "options": { "type": "object", "x-since": "0.16.0",
+          "description": "Supplier options the user can turn on (e.g. slim_terugleveren); their fields replace the period's fields",
+          "additionalProperties": { "$ref": "#/$defs/option" } },
         "export_vat": { "type": "boolean" },
         "export_rule": { "type": "string" },
         "rounding": {

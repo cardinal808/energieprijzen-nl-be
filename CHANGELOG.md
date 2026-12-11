@@ -1,5 +1,17 @@
 # Changelog
 
+## Kern 0.16.0 en tabel 2026-12-11 (V16: opties per aanbieder; Frank Slim Terugleveren)
+
+`min_core` is nu 0.16.0.
+
+Kern:
+- Opties per periode (`options`, V16): `available_options(tabel, aanbieder, dag)` en `resolve_rates(..., options=[...])`. De velden van een aangezette optie vervangen die van de periode. Onbekende opties staan in `rates.options_unavailable`; `rates.options` noemt de toegepaste.
+- `solar_bonus_vat`: btw bovenop de bonus (`sell_parts.bonus` is dan incl. btw).
+- Testvectoren: Frank Energie met `options: ["slim_terugleveren"]` op beide vectordagen.
+
+Tabel (Frank Energie, per uur en per kwartier):
+- Optie `slim_terugleveren`: terugleverbonus ongeveer 15% van de marktprijs (productpagina; uitgekeerd uit het handelsresultaat, geen vast percentage), alleen overdag en bij positieve marktprijs, binnen en buiten de saldering, niet over teruglevering uit een thuisbatterij of andere terugleverende apparaten, tot 7.500 kWh per kalenderjaar, met btw over de bonus (gebruiksvoorwaarden Slim Terugleveren).
+
 ## Kern 0.15.0 en tabel 2026-12-11 (bonusregels Zonneplan en NextEnergy)
 
 `min_core` is nu 0.15.0.

@@ -34,6 +34,11 @@ Choices (documented for review):
   ``bonus_used_eur``; at or above the cap the bonus is 0. ``bonus_cap_eur``
   gives the cap for a counting year that started before the cap applied
   (pro rata).
+- Bonus VAT (since 0.16.0): ``solar_bonus_vat`` true means the supplier
+  pays VAT on top of the bonus; ``sell_parts.bonus`` then includes it.
+- Options (since 0.16.0): a period can offer ``options`` (e.g. Frank's
+  "slim_terugleveren"); ``resolve_rates(..., options=[...])`` applies the
+  fields of the options the user turned on.
 - ``solar_bonus_since`` (since 0.15.0): start of the bonus scheme when it
   differs from the period start; null = before the table's history. Export
   before this date does not count towards a yearly cap.
@@ -67,7 +72,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
 from .contract import (
@@ -112,6 +117,10 @@ class SupplierRates:
     # Since 0.15.0:
     bonus_eur_year: float | None = None  # EUR bonus per counting year, None = no cap
     bonus_battery_household: bool = True  # False = no bonus at all with a home battery
+    # Since 0.16.0:
+    bonus_vat: bool = False  # True = VAT is paid on top of the bonus
+    options: tuple[str, ...] = ()  # supplier options applied
+    options_unavailable: tuple[str, ...] = ()  # asked for, not offered in this period
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -149,8 +158,14 @@ def resolve_rates(
     *,
     country: str = "NL",
     grid_area: str | None = None,
+    options: Iterable[str] = (),
 ) -> Any:
     """Rates for ``supplier`` on ``on``; raises ValueMissing if unknown.
+
+    ``options`` (since 0.16.0, NL) are ids of supplier options the user has
+    turned on (see ``available_options``), e.g. "slim_terugleveren". Their
+    fields replace the period's fields. An option the period does not offer
+    is skipped and listed in ``rates.options_unavailable``.
 
     Raises WrongCountry if the supplier belongs to another country than
     ``country`` (a BE supplier is never computed with the NL rules).
@@ -172,6 +187,7 @@ def resolve_rates(
     period: dict[str, Any] = {}
     if s:
         period = active_period(s["contracts"]["dynamic"]["periods"], on) or {}
+    period, applied, unavailable = _apply_options(period, options)
 
     def field(name: str) -> tuple[float, dict[str, Any] | None]:
         tv = period.get(name)
@@ -263,7 +279,37 @@ def resolve_rates(
         bonus_battery=bool(period.get("solar_bonus_battery", True)),
         bonus_eur_year=bonus_eur_year,
         bonus_battery_household=bool(period.get("solar_bonus_battery_household", True)),
+        bonus_vat=bool(period.get("solar_bonus_vat", False)),
+        options=applied,
+        options_unavailable=unavailable,
     )
+
+
+def _apply_options(period: dict[str, Any], options: Iterable[str]) -> tuple[dict[str, Any], tuple[str, ...], tuple[str, ...]]:
+    offered = period.get("options") or {}
+    merged = {k: v for k, v in period.items() if k != "options"}
+    applied: list[str] = []
+    unavailable: list[str] = []
+    for opt in options:
+        if opt in offered:
+            merged.update(offered[opt].get("fields", {}))
+            applied.append(opt)
+        else:
+            unavailable.append(opt)
+    return merged, tuple(applied), tuple(unavailable)
+
+
+def available_options(table: dict[str, Any], supplier: str, on: date) -> list[dict[str, Any]]:
+    """Options the supplier offers on ``on`` (since 0.16.0).
+
+    Each item: ``id``, ``label``, ``description``, ``source``, ``checked``
+    and ``fields`` (the period fields the option replaces).
+    """
+    s = table["suppliers"].get(supplier)
+    if not s:
+        return []
+    period = active_period(s["contracts"]["dynamic"]["periods"], on) or {}
+    return [{"id": k, **v} for k, v in (period.get("options") or {}).items()]
 
 
 def _bonus_from(period: dict) -> date | None:
@@ -438,6 +484,8 @@ def price_points(
             bonus = None if base is None else (base * rates.solar_bonus if base > 0 else 0.0)
             if bonus is not None and rates.solar_bonus_max is not None:
                 bonus = min(bonus, rates.solar_bonus_max)
+            if bonus and rates.bonus_vat:
+                bonus *= 1 + rates.vat_rate
 
         cursor = mp.start
         while cursor < mp.end:
