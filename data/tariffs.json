@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.15.0",
+  "min_core": "0.16.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1455,7 +1455,8 @@
             {
               "from": "2026-11-30",
               "markup_import": { "value": 0.015, "unit": "EUR/kWh", "source": "https://www.frankenergie.nl/nl", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Afgeleid uit de prijswidget (markt, markt plus, all-in) op 29-11 t/m 1-12-2026: markt plus = (markt + 0,015) x 1,21 voor elk uur, = 0,01815 incl. btw. Uurprijs is de standaard bij Frank; de klant kan per maand naar kwartierprijzen wisselen (zie frank_energie_kwartier, bedragen gelijk houden)" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Hangt af van Slim Terugleveren: gebruiker vult zelf in" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Verkoopvergoeding staat in de contractbevestiging of op de jaarafrekening; gebruiker vult zelf in. Slim Terugleveren is een optie (options.slim_terugleveren)" },
+              "options": { "slim_terugleveren": {"label": "Slim Terugleveren", "description": "Frank schakelt je omvormer uit bij een negatieve stroomprijs en geeft een terugleverbonus op wat je overdag wel teruglevert. Vereist een ondersteunde omvormer, gekoppeld in de Frank-app.", "source": "https://cdn.sanity.io/files/8navd656/production/5b225d016ecef83b057f6f8c24e48ca01d1057bb.pdf", "checked": "2026-12-11", "fields": {"solar_bonus": {"value": 0.15, "unit": "ratio", "source": "https://www.frankenergie.nl/nl/slimme-diensten/slim-terugleveren", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Terugleverbonus 'ongeveer 15%' / '~15% bovenop de marktprijs' voor elke kWh die je overdag teruglevert; uitgekeerd uit het handelsresultaat, dus geen vast percentage (gebruiksvoorwaarden: 'een % van de marktprijs')"}, "solar_bonus_base": "market", "solar_bonus_window": "daylight", "solar_bonus_kwh_year": {"value": 7500, "unit": "kWh/year", "source": "https://cdn.sanity.io/files/8navd656/production/5b225d016ecef83b057f6f8c24e48ca01d1057bb.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Gebruiksvoorwaarden Slim Terugleveren: alleen overdag (zonsopkomst tot zonsondergang) en bij positieve marktprijs; binnen en buiten het saldeerbereik; niet over teruglevering van een thuisbatterij of andere terugleverende apparaten; per kalenderjaar tot 7.500 kWh"}, "solar_bonus_year": "calendar_year", "solar_bonus_since": null, "solar_bonus_battery": false, "solar_bonus_vat": true}} }
             }
           ]
         }
@@ -1472,7 +1473,8 @@
             {
               "from": "2026-11-30",
               "markup_import": { "value": 0.015, "unit": "EUR/kWh", "source": "https://www.frankenergie.nl/nl", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Afgeleid uit de prijswidget (markt, markt plus, all-in) op 29-11 t/m 1-12-2026: markt plus = (markt + 0,015) x 1,21 voor elk uur, = 0,01815 incl. btw. Zelfde contract als frank_energie, maar de klant heeft gekozen voor kwartierprijzen (per maand te wisselen); bedragen gelijk houden" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Hangt af van Slim Terugleveren: gebruiker vult zelf in" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Verkoopvergoeding staat in de contractbevestiging of op de jaarafrekening; gebruiker vult zelf in. Slim Terugleveren is een optie (options.slim_terugleveren)" },
+              "options": { "slim_terugleveren": {"label": "Slim Terugleveren", "description": "Frank schakelt je omvormer uit bij een negatieve stroomprijs en geeft een terugleverbonus op wat je overdag wel teruglevert. Vereist een ondersteunde omvormer, gekoppeld in de Frank-app.", "source": "https://cdn.sanity.io/files/8navd656/production/5b225d016ecef83b057f6f8c24e48ca01d1057bb.pdf", "checked": "2026-12-11", "fields": {"solar_bonus": {"value": 0.15, "unit": "ratio", "source": "https://www.frankenergie.nl/nl/slimme-diensten/slim-terugleveren", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Terugleverbonus 'ongeveer 15%' / '~15% bovenop de marktprijs' voor elke kWh die je overdag teruglevert; uitgekeerd uit het handelsresultaat, dus geen vast percentage (gebruiksvoorwaarden: 'een % van de marktprijs')"}, "solar_bonus_base": "market", "solar_bonus_window": "daylight", "solar_bonus_kwh_year": {"value": 7500, "unit": "kWh/year", "source": "https://cdn.sanity.io/files/8navd656/production/5b225d016ecef83b057f6f8c24e48ca01d1057bb.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Gebruiksvoorwaarden Slim Terugleveren: alleen overdag (zonsopkomst tot zonsondergang) en bij positieve marktprijs; binnen en buiten het saldeerbereik; niet over teruglevering van een thuisbatterij of andere terugleverende apparaten; per kalenderjaar tot 7.500 kWh"}, "solar_bonus_year": "calendar_year", "solar_bonus_since": null, "solar_bonus_battery": false, "solar_bonus_vat": true}} }
             }
           ]
         }
