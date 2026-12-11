@@ -1,5 +1,20 @@
 # Changelog
 
+## Kern 0.15.0 en tabel 2026-12-11 (bonusregels Zonneplan en NextEnergy)
+
+`min_core` is nu 0.15.0.
+
+Kern:
+- `solar_bonus_eur_year` (grens in euro's per telperiode) met `price_points(..., bonus_used_eur=..., contract_start=...)` en `bonus_cap_eur` (naar rato als het contractjaar al liep voordat de grens gold).
+- `solar_bonus_battery_household: false`: geen bonus voor een huishouden met thuisbatterij; `price_points(..., has_battery=...)`.
+- `solar_bonus_since`: begin van de bonusregeling als dat niet de periodestart is (`null` = onbekend, vóór de tabel). `bonus_count_from` kapt daar af.
+- De bonus telt als de basis positief is. Bij `market_plus_markup` is dat marktprijs + opslag (Zonneplan: "marktprijs + € 0,02 positief"); voorheen moest de marktprijs zelf positief zijn.
+- Testvectoren: NextEnergy op 5-1-2027 met `has_battery` false/true en `bonus_used_eur` 75 (`bonus_args`).
+
+Tabel:
+- Zonneplan (beide perioden): jaargrens 7.500 kWh per kalenderjaar. De pagina sluit alleen de Zonneplan-thuisbatterij uit; over een batterij van een ander merk staat er niets, dus `solar_bonus_battery` blijft open (opmerking in de tabel).
+- NextEnergy: Zonnebonus 50% op de beursprijs, 06:00–22:00 (vaste uren, elke maand), alleen bij een positieve beursprijs, per contractjaar. Tot 1-1-2027 maximaal 6.000 kWh; vanaf 1-1-2027 maximaal € 75 per contractjaar (naar rato). Een huishouden met (plug-in)thuisbatterij krijgt geen Zonnebonus. Bronnen: productpagina Zonnebonus en de Aanvullende Voorwaarden per Energieproduct (30-11-2026), art. 10. Het percentage en het maximum kunnen per contractbevestiging verschillen.
+
 ## Onderhoud 2026-12-11 (bronnencontrole: minder ruis)
 
 Naar aanleiding van issue #30 (run van 7 december): vier "wijzigingen" waren ruis en de nieuwe kaart van Wase Wind stond al in de tabel.

@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.14.0",
+  "min_core": "0.15.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1244,6 +1244,16 @@
               },
               "solar_bonus_base": "market_plus_markup",
               "solar_bonus_window": "daylight",
+              "solar_bonus_kwh_year": {
+                "value": 7500,
+                "unit": "kWh/year",
+                "source": "https://www.zonneplan.nl/energie/zonnebonus/",
+                "checked": "2026-12-11",
+                "verified": false,
+                "source_incl_vat": false,
+                "note": "De 10% bonus geldt tot 7.500 kWh teruglevering per kalenderjaar; alleen overdag (zonsopkomst tot zonsondergang) en alleen als marktprijs + € 0,02 positief is. Geen bonus over teruglevering vanuit de Zonneplan-thuisbatterij; over een thuisbatterij van een ander merk zegt de pagina niets, daarom solar_bonus_battery niet op false."
+              },
+              "solar_bonus_year": "calendar_year",
               "export_vat": false,
               "export_rule": "Marktprijs + 0,02 + 10% bonus over (marktprijs + 0,02)."
             },
@@ -1277,6 +1287,16 @@
               },
               "solar_bonus_base": "market_plus_markup",
               "solar_bonus_window": "daylight",
+              "solar_bonus_kwh_year": {
+                "value": 7500,
+                "unit": "kWh/year",
+                "source": "https://www.zonneplan.nl/energie/zonnebonus/",
+                "checked": "2026-12-11",
+                "verified": false,
+                "source_incl_vat": false,
+                "note": "De 10% bonus geldt tot 7.500 kWh teruglevering per kalenderjaar; alleen overdag (zonsopkomst tot zonsondergang) en alleen als marktprijs + € 0,02 positief is. Geen bonus over teruglevering vanuit de Zonneplan-thuisbatterij; over een thuisbatterij van een ander merk zegt de pagina niets, daarom solar_bonus_battery niet op false."
+              },
+              "solar_bonus_year": "calendar_year",
               "export_vat": true,
               "export_rule": "Na 1-1-2027: marktprijs incl. btw + 0,02 + 10% bonus (eigen site)."
             }
@@ -1326,7 +1346,29 @@
             {
               "from": "2026-11-30",
               "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "FAQ: 2,1 cent per kWh en 7,9 cent per m3 (incl. btw); afgerond, controle met factuur gewenst" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" },
+              "solar_bonus": { "value": 0.5, "unit": "ratio", "source": "https://www.nextenergy.nl/zonnebonus", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Zonnebonus 50% bovenop de beursprijs (EPEX Spot Day Ahead NL), alleen als de beursprijs > 0 en alleen op teruglevering; alleen als de contractbevestiging de Zonnebonus noemt (aanvullende voorwaarden art. 10.1-10.3); het percentage staat in de contractbevestiging en kan wijzigen (art. 10.8)" },
+              "solar_bonus_base": "market",
+              "solar_bonus_window": "monthly_hours",
+              "solar_bonus_hours": [["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"]],
+              "solar_bonus_kwh_year": { "value": 6000, "unit": "kWh/year", "source": "https://cdn.prod.website-files.com/63ff1dfc0c5b730bcd39d3fd/6b0d514ef7120be244cc7633_NE-Aanvullende-Voorwaarden-per-Energieproduct-2026-11-30.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Tot 1-1-2027: maximaal 6.000 kWh per contractjaar (art. 10.7); periode 06:00-22:00 (art. 10.3a). Huishouden met thuisbatterij of plug-in batterij: geen Zonnebonus, vanaf de dag na melding (art. 10.5)" },
+              "solar_bonus_year": "delivery_year",
+              "solar_bonus_battery": false,
+              "solar_bonus_battery_household": false,
+              "solar_bonus_since": null
+            },
+            {
+              "from": "2027-01-01",
+              "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "FAQ: 2,1 cent per kWh en 7,9 cent per m3 (incl. btw); afgerond, controle met factuur gewenst" },
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" },
+              "solar_bonus": { "value": 0.5, "unit": "ratio", "source": "https://www.nextenergy.nl/zonnebonus", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Zonnebonus 50% bovenop de beursprijs (EPEX Spot Day Ahead NL), alleen als de beursprijs > 0 en alleen op teruglevering; alleen als de contractbevestiging de Zonnebonus noemt (aanvullende voorwaarden art. 10.1-10.3); het percentage staat in de contractbevestiging en kan wijzigen (art. 10.8)" },
+              "solar_bonus_base": "market",
+              "solar_bonus_window": "monthly_hours",
+              "solar_bonus_hours": [["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"], ["06:00", "22:00"]],
+              "solar_bonus_eur_year": { "value": 75.0, "unit": "EUR/year", "source": "https://cdn.prod.website-files.com/63ff1dfc0c5b730bcd39d3fd/6b0d514ef7120be244cc7633_NE-Aanvullende-Voorwaarden-per-Energieproduct-2026-11-30.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Vanaf 1-1-2027: bonus maximaal € 75,00 per contractjaar, tenzij de contractbevestiging een ander maximum noemt; gedeelde perioden naar rato (maximum × dagen ÷ 365), art. 10.6-10.7" },
+              "solar_bonus_year": "delivery_year",
+              "solar_bonus_battery": false,
+              "solar_bonus_battery_household": false
             }
           ]
         }

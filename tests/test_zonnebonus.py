@@ -11,6 +11,7 @@ import pytest
 from conftest import DATA
 from energieprijzen_core.contract import SUM_TOLERANCE, MarketPrice
 from energieprijzen_core.pricing import (
+    bonus_cap_eur,
     bonus_count_from,
     in_bonus_hours,
     price_points,
@@ -125,7 +126,7 @@ def test_bonus_count_from_needs_contract_start(rates):
 
 
 def test_no_cap_no_count(table):
-    r = resolve_rates(table, "zonneplan", date(2027, 1, 5))
+    r = resolve_rates(table, "tibber", date(2027, 1, 5))
     assert bonus_count_from(r, date(2027, 1, 5)) is None
 
 
@@ -135,3 +136,87 @@ def test_2026_has_no_bonus(table):
     p = price_points([hour(2026, 12, 15, 12, 0.10)], r)[0]
     assert p.sell == pytest.approx(0.10)
     assert sell_in_saldo(p, r) is not None
+
+
+# ---------------------------------------------------------------- kern 0.15.0
+
+
+def test_zonneplan_calendar_year_cap(table):
+    r = resolve_rates(table, "zonneplan", date(2027, 3, 1))
+    assert r.bonus_kwh_year == 7500 and r.bonus_year == "calendar_year"
+    assert r.bonus_battery is True  # alleen de eigen Zonneplan-batterij is uitgesloten
+    assert bonus_count_from(r, date(2027, 3, 1)) == date(2027, 1, 1)
+    m = [hour(2027, 3, 1, 12, 0.10)]
+    sun = lambda _s: True
+    assert price_points(m, r, sun, bonus_used_kwh=7499)[0].sell_parts.bonus > 0
+    assert price_points(m, r, sun, bonus_used_kwh=7500)[0].sell_parts.bonus == 0.0
+
+
+def test_zonneplan_bonus_when_market_plus_markup_positive(table):
+    """Bonus zolang marktprijs + € 0,02 positief is, ook bij een licht negatieve marktprijs."""
+    r = resolve_rates(table, "zonneplan", date(2027, 3, 1))
+    sun = lambda _s: True
+    p = price_points([hour(2027, 3, 1, 12, -0.01)], r, sun)[0]
+    assert p.sell_parts.bonus == pytest.approx(0.1 * (-0.01 + 0.02), abs=SUM_TOLERANCE)
+    q = price_points([hour(2027, 3, 1, 12, -0.03)], r, sun)[0]
+    assert q.sell_parts.bonus == 0.0
+
+
+@pytest.fixture(scope="module")
+def ne2027(table):
+    return resolve_rates(table, "nextenergy", date(2027, 1, 5), {"markup_export": 0.0})
+
+
+def test_nextenergy_2027(ne2027):
+    r = ne2027
+    assert r.solar_bonus == 0.5 and r.bonus_window == "monthly_hours"
+    assert all(h == (360, 1320) for h in r.bonus_hours)  # 06:00-22:00 elke maand
+    assert r.bonus_kwh_year is None and r.bonus_eur_year == 75.0
+    assert r.bonus_year == "delivery_year"
+    assert r.bonus_battery is False and r.bonus_battery_household is False
+    p = price_points([hour(2027, 1, 5, 12, 0.06)], r)[0]
+    assert p.sell_parts.bonus == pytest.approx(0.03)  # 6 ct wordt 9 ct
+    assert price_points([hour(2027, 1, 5, 5, 0.06)], r)[0].sell_parts.bonus == 0.0
+    assert price_points([hour(2027, 1, 5, 22, 0.06)], r)[0].sell_parts.bonus == 0.0
+
+
+def test_nextenergy_money_cap(ne2027):
+    m = [hour(2027, 1, 5, 12, 0.06)]
+    assert price_points(m, ne2027, bonus_used_eur=74.99)[0].sell_parts.bonus == pytest.approx(0.03)
+    assert price_points(m, ne2027, bonus_used_eur=75)[0].sell_parts.bonus == 0.0
+    assert price_points(m, ne2027, bonus_used_kwh=99999)[0].sell_parts.bonus == pytest.approx(0.03)
+
+
+def test_nextenergy_household_with_battery_gets_no_bonus(ne2027):
+    m = [hour(2027, 1, 5, 12, 0.06)]
+    assert price_points(m, ne2027, has_battery=True)[0].sell_parts.bonus == 0.0
+    assert price_points(m, ne2027, has_battery=False)[0].sell_parts.bonus == pytest.approx(0.03)
+    assert price_points(m, ne2027)[0].sell_parts.bonus == pytest.approx(0.03)
+
+
+def test_nextenergy_2026_kwh_cap(table):
+    r = resolve_rates(table, "nextenergy", date(2026, 12, 15), {"markup_export": 0.0})
+    assert r.bonus_kwh_year == 6000 and r.bonus_eur_year is None
+    m = [hour(2026, 12, 15, 12, 0.06)]
+    assert price_points(m, r, bonus_used_kwh=6000)[0].sell_parts.bonus == 0.0
+    # Regeling liep al voor de tabel: tellen vanaf het begin van het contractjaar.
+    assert bonus_count_from(r, date(2026, 12, 15), date(2026, 5, 1)) == date(2026, 5, 1)
+
+
+def test_nextenergy_money_cap_pro_rata(ne2027):
+    """Contractjaar 1-5-2026 t/m 30-4-2027: het eurodeel geldt vanaf 1-1-2027, naar rato."""
+    start = date(2026, 5, 1)
+    assert bonus_count_from(ne2027, date(2027, 1, 5), start) == date(2027, 1, 1)
+    cap = bonus_cap_eur(ne2027, date(2027, 1, 5), start)
+    assert cap == pytest.approx(75 * 120 / 365)  # 1-1 t/m 30-4-2027 = 120 dagen
+    assert bonus_cap_eur(ne2027, date(2027, 6, 1), start) == 75.0  # volgend contractjaar heel
+    m = [hour(2027, 1, 5, 12, 0.06)]
+    assert price_points(m, ne2027, bonus_used_eur=25, contract_start=start)[0].sell_parts.bonus == 0.0
+    assert price_points(m, ne2027, bonus_used_eur=24, contract_start=start)[0].sell_parts.bonus > 0
+    assert price_points(m, ne2027, bonus_used_eur=25)[0].sell_parts.bonus > 0  # zonder startdatum: volle grens
+
+
+def test_budget_unchanged_by_household_rule(rates):
+    """Budget Thuis sluit alleen batterij-teruglevering uit, niet het hele huishouden."""
+    p = price_points([hour(2027, 1, 5, 12, 0.10)], rates, has_battery=True)[0]
+    assert p.sell_parts.bonus == pytest.approx(0.03)
