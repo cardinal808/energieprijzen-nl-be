@@ -220,3 +220,66 @@ def test_budget_unchanged_by_household_rule(rates):
     """Budget Thuis sluit alleen batterij-teruglevering uit, niet het hele huishouden."""
     p = price_points([hour(2027, 1, 5, 12, 0.10)], rates, has_battery=True)[0]
     assert p.sell_parts.bonus == pytest.approx(0.03)
+
+
+# ---------------------------------------------------------------- kern 0.16.0: opties (V16)
+
+from energieprijzen_core.pricing import available_options  # noqa: E402
+
+FRANK_USER = {"markup_export": 0.0}
+
+
+def test_frank_offers_slim_terugleveren(table):
+    opts = available_options(table, "frank_energie", date(2027, 1, 5))
+    assert [o["id"] for o in opts] == ["slim_terugleveren"]
+    assert opts[0]["label"] == "Slim Terugleveren"
+    assert opts[0]["fields"]["solar_bonus"]["value"] == 0.15
+    assert available_options(table, "tibber", date(2027, 1, 5)) == []
+    assert available_options(table, "bestaat_niet", date(2027, 1, 5)) == []
+
+
+def test_frank_without_option_has_no_bonus(table):
+    r = resolve_rates(table, "frank_energie", date(2027, 1, 5), FRANK_USER)
+    assert r.solar_bonus == 0.0 and r.options == ()
+    p = price_points([hour(2027, 1, 5, 12, 0.10)], r)[0]
+    assert p.sell == pytest.approx(0.10)
+
+
+def test_frank_slim_terugleveren(table):
+    r = resolve_rates(table, "frank_energie", date(2027, 1, 5), FRANK_USER, options=["slim_terugleveren"])
+    assert r.options == ("slim_terugleveren",) and r.options_unavailable == ()
+    assert r.solar_bonus == 0.15 and r.bonus_window == "daylight"
+    assert r.bonus_kwh_year == 7500 and r.bonus_year == "calendar_year"
+    assert r.bonus_battery is False and r.bonus_vat is True
+    sun = lambda _s: True
+    p = price_points([hour(2027, 1, 5, 12, 0.10)], r, sun)[0]
+    # 15% van 0,10 plus 21% btw over de bonus
+    assert p.sell_parts.bonus == pytest.approx(0.015 * 1.21, abs=SUM_TOLERANCE)
+    assert sell_battery(p, r) == pytest.approx(0.10)
+    night = price_points([hour(2027, 1, 5, 12, 0.10)], r, lambda _s: False)[0]
+    assert night.sell_parts.bonus == 0.0
+    neg = price_points([hour(2027, 1, 5, 12, -0.01)], r, sun)[0]
+    assert neg.sell_parts.bonus == 0.0
+    assert price_points([hour(2027, 1, 5, 12, 0.10)], r, sun, bonus_used_kwh=7500)[0].sell_parts.bonus == 0.0
+    assert bonus_count_from(r, date(2027, 5, 1)) == date(2027, 1, 1)
+
+
+def test_frank_bonus_within_saldering(table):
+    """Binnen en buiten het saldeerbereik (gebruiksvoorwaarden)."""
+    r = resolve_rates(table, "frank_energie", date(2026, 12, 15), FRANK_USER, options=["slim_terugleveren"])
+    p = price_points([hour(2026, 12, 15, 12, 0.10)], r, lambda _s: True)[0]
+    plain = resolve_rates(table, "frank_energie", date(2026, 12, 15), FRANK_USER)
+    q = price_points([hour(2026, 12, 15, 12, 0.10)], plain, lambda _s: True)[0]
+    assert sell_in_saldo(p, r) - sell_in_saldo(q, plain) == pytest.approx(0.015 * 1.21, abs=SUM_TOLERANCE)
+
+
+def test_unknown_option_is_skipped(table):
+    r = resolve_rates(table, "tibber", date(2027, 1, 5), options=["slim_terugleveren"])
+    assert r.options == () and r.options_unavailable == ("slim_terugleveren",)
+    assert r.solar_bonus == 0.0
+
+
+def test_frank_kwartier_has_same_option(table):
+    a = available_options(table, "frank_energie", date(2027, 1, 5))
+    b = available_options(table, "frank_energie_kwartier", date(2027, 1, 5))
+    assert a == b

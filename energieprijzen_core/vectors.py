@@ -50,6 +50,8 @@ BONUS_ARG_CASES = (
     ("nextenergy", {"bonus_used_eur": 75.0}),
     ("nextenergy", {"has_battery": True}),
 )
+# Since 0.16.0: supplier options turned on (V16).
+OPTION_CASES = (("frank_energie", ("slim_terugleveren",)),)
 FIXED_CASE = {"supply": 0.10, "supply_offpeak": 0.08, "feed_in": 0.05, "feed_in_cost": 0.02}
 
 
@@ -75,12 +77,12 @@ def _r(x: float | None) -> float | None:
     return None if x is None else round(x, DECIMALS)
 
 
-def _compute(table, supplier, day, user, market, grid_area=None, bonus_used_kwh=None, bonus_args=None):
+def _compute(table, supplier, day, user, market, grid_area=None, bonus_used_kwh=None, bonus_args=None, options=()):
     if grid_area is not None:
         rates = resolve_rates(table, supplier, day, user, country="BE", grid_area=grid_area)
         pts = price_points(market, rates, vector_daylight)
     else:
-        rates = resolve_rates(table, supplier, day, user)
+        rates = resolve_rates(table, supplier, day, user, options=options)
         pts = price_points(market, rates, vector_daylight, bonus_used_kwh=bonus_used_kwh, **(bonus_args or {}))
     return [
         {
@@ -179,6 +181,22 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
                 "expected": _compute(table, supplier, day, user, market, bonus_args=args),
             }
         )
+    for supplier, opts in OPTION_CASES:
+        for day in VECTOR_DAYS:
+            market = market_day(day)
+            user = dict(USER_VALUES_FOR_NULL)
+            vectors.append(
+                {
+                    "supplier": supplier,
+                    "date": day.isoformat(),
+                    "user_values": user,
+                    "options": list(opts),
+                    "market": [
+                        {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price} for m in market
+                    ],
+                    "expected": _compute(table, supplier, day, user, market, options=opts),
+                }
+            )
     fixed_vectors = [
         {
             "date": day.isoformat(),
@@ -234,9 +252,13 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
         day = date.fromisoformat(v["date"])
         used = v.get("bonus_used_kwh")
         args = v.get("bonus_args")
-        got = _compute(table, v["supplier"], day, v["user_values"], market, bonus_used_kwh=used, bonus_args=args)
+        opts = tuple(v.get("options") or ())
+        got = _compute(
+            table, v["supplier"], day, v["user_values"], market, bonus_used_kwh=used, bonus_args=args, options=opts
+        )
         label = f"{v['supplier']} {v['date']}" + ("" if used is None else f" (bonus_used_kwh={used})")
         label += "" if not args else f" {args}"
+        label += "" if not opts else f" options={list(opts)}"
         if len(got) != len(v["expected"]):
             errors.append(f"{label}: {len(got)} quarters, expected {len(v['expected'])}")
             continue
