@@ -1,6 +1,7 @@
 {
  "sources": {
   "https://app.servolt.be/servolt-energie": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
@@ -96,10 +97,20 @@
    "kind": "pdf",
    "seen": "2026-12-06"
   },
+  "https://cdn.prod.website-files.com/63ff1dfc0c5b730bcd39d3fd/6b0d514ef7120be244cc7633_NE-Aanvullende-Voorwaarden-per-Energieproduct-2026-11-30.pdf": {
+   "hash": "c6366c2a9700900e0e82959b2e9151d7104047e39eb173da10f13483ec6794bb",
+   "kind": "pdf",
+   "seen": "2026-12-14"
+  },
   "https://cdn.sanity.io/files/8navd656/production-be/7048d0b17dd9666ede31190f88534dfd23c61674.pdf": {
    "hash": "0e4298c55127807503166aaad415d3d8d299e6aa1242f875c15e754366eb116a",
    "kind": "pdf",
    "seen": "2026-12-06"
+  },
+  "https://cdn.sanity.io/files/8navd656/production/5b225d016ecef83b057f6f8c24e48ca01d1057bb.pdf": {
+   "hash": "ee6544d0433bd155273e2e787e83184a3362c0b9b6861e139f77103cc5728928",
+   "kind": "pdf",
+   "seen": "2026-12-14"
   },
   "https://emis.vito.be/sites/emis/files/legislation/91/2026/sb301026-1.pdf": {
    "hash": "c1657a4fe318d5e9b325401cbab7a495b82ad31f1c3a07750e2af9b82aa9542c",
@@ -112,6 +123,7 @@
    "seen": "2026-12-06"
   },
   "https://energie.vanons.org/dynamisch-contract/": {
+   "found": [],
    "hash": "eb466bc8831b9742f592b34193ccb2a9db1fc6baebf9a7c0ecfe0f1836a93d2c",
    "kind": "html",
    "numbers": [
@@ -137,6 +149,9 @@
    "seen": "2026-12-06"
   },
   "https://hegg.energy/dynamisch-energiecontract": {
+   "found": [
+    0.022
+   ],
    "hash": "e4d604735670d5099b34a7f30c1d633cde138aa9ef5a25b72bdab3ffa1a34edf",
    "kind": "html",
    "numbers": [
@@ -158,6 +173,7 @@
    "seen": "2026-12-06"
   },
   "https://noordenergie.nl/energiezaken/tarieven": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
@@ -174,6 +190,9 @@
    "seen": "2026-12-06"
   },
   "https://powerpeers.nl/dynamische-energie/energieprijzen-dynamisch-energiecontract/": {
+   "found": [
+    0.01
+   ],
    "hash": "150e1f38d8495dcee0d68770bb0e20ed1ef5d1ea2282fa930eb23a9af5a7dbc3",
    "kind": "html",
    "numbers": [
@@ -185,6 +204,7 @@
    "seen": "2026-12-06"
   },
   "https://powerpeers.nl/dynamische-energie/terugleverkosten-en-dynamische-energie/": {
+   "found": [],
    "hash": "ebda82fe4e8dbddba1b603e9c4a972e31138f1be8e2b68bd9f79783c7a0828c3",
    "kind": "html",
    "numbers": [
@@ -193,6 +213,7 @@
    "seen": "2026-12-06"
   },
   "https://pure-energie.nl/kennisbank/inkoop-en-verkoopvergoeding-dynamisch-contract/": {
+   "found": [],
    "hash": "b5f464e1a0c94a7356b28a8c2038929c86cb0e4cef9231be441dcbfe159a53d8",
    "kind": "html",
    "numbers": [
@@ -203,12 +224,14 @@
    "seen": "2026-12-06"
   },
   "https://qurrent.nl/": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://qurrent.nl/zonnepanelen/": {
+   "found": [],
    "hash": "ab66d7db2e4e52e06f24f4a3a1d09ab236b0a309f8aa808636b95b31446bc01f",
    "kind": "html",
    "numbers": [
@@ -219,6 +242,9 @@
    "seen": "2026-12-06"
   },
   "https://samsam.nu/groene-energie": {
+   "found": [
+    0.021118
+   ],
    "hash": "eccaa96d5b84877645d4a835267d74360b48487e69632dc701c85386705b2139",
    "kind": "html",
    "numbers": [
@@ -231,6 +257,7 @@
    "seen": "2026-12-06"
   },
   "https://sunergy.nl/": {
+   "found": [],
    "hash": "4c0ca20883f22b42cdf42b17fef1d3bcc45cfe693723e0c6d7f28bde5ded81ab",
    "kind": "html",
    "numbers": [
@@ -240,24 +267,29 @@
    "seen": "2026-12-06"
   },
   "https://sunergy.nl/actuele-tarieven": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://tibber.com/nl/stroomprijs": {
-   "hash": "9a582e93db3ae502a2772ca3eb18b4503c5b8b3eb52a3d3d2991079b55bc007c",
+   "found": [
+    -0.018,
+    0.018
+   ],
+   "hash": "d19f0b1ce1bf286d2a2e7bd5ad68a0b371c1603f5606b4cfb3e0d17b2128c54b",
    "kind": "html",
    "numbers": [
     "0.0180",
     "10.400",
-    "33.07",
-    "53.26",
-    "56.81",
-    "9.6",
-    "95.8"
+    "28.99",
+    "32.09",
+    "36.16",
+    "43.09",
+    "9.6"
    ],
-   "seen": "2026-12-07"
+   "seen": "2026-12-14"
   },
   "https://totalenergies.be/static/marketing-documents/b2c/tariff-card/latest/MYDYNAMIC_ELECTRICITY_VL_NL.pdf": {
    "hash": "f0d284138b078fc23fe74dac094f3bcbdbe1717d7b1df0131710d1e736d02bee",
@@ -270,18 +302,23 @@
    "seen": "2026-12-06"
   },
   "https://vandebron.nl/energie/energiecontract/dynamisch": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://vandebron.nl/energie/energiecontract/dynamisch/zonnepanelen": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://www.anwb.nl/energie/anwb-energie/voordelen": {
+   "found": [
+    0.018
+   ],
    "hash": "dd60f0290918b8e7e65f9d502df6b63ab4dca4f6968a0eafc6c233e1dbbe29bf",
    "kind": "html",
    "numbers": [
@@ -295,6 +332,7 @@
    "seen": "2026-12-06"
   },
   "https://www.anwb.nl/energie/dynamische-energiecontracten-vergelijken": {
+   "found": [],
    "hash": "89e6e0f1db27fdc4c535086854811a8de5ef127ff990724bc9655f224ee41adb",
    "kind": "html",
    "numbers": [
@@ -305,6 +343,9 @@
    "seen": "2026-12-06"
   },
   "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/overige_belastingen/belastingen_op_milieugrondslag/energiebelasting": {
+   "found": [
+    0.09161
+   ],
    "hash": "439661f27fc2aafbb8de6e4883a19d85301f40891d4857131f9c559fd9d46761",
    "kind": "html",
    "numbers": [
@@ -488,33 +529,13 @@
    ],
    "seen": "2026-12-06"
   },
-  "https://www.budgetthuis.nl/energie/ZonneBonus": {
-   "hash": "8e911947b0682a7ebdf790d12332e66c6007a30c1575a25577e544e146dce7e6",
-   "kind": "html",
-   "numbers": [
-    "0.00",
-    "0.06",
-    "0.10",
-    "0.20",
-    "0.25",
-    "0.31",
-    "05.00",
-    "06.00",
-    "07.00",
-    "08.00",
-    "09.00",
-    "12.00",
-    "17.00",
-    "18.00",
-    "19.00",
-    "20.00",
-    "21.00",
-    "22.00",
-    "5.000"
-   ],
-   "seen": "2026-12-06"
+  "https://www.budgetthuis.nl/docs/Actievoorwaarden_ZonneBonus.pdf": {
+   "hash": "dd08f298fa00fac3fdaedf188940d511e27fe2fa279ebb346506ba15cda5740d",
+   "kind": "pdf",
+   "seen": "2026-12-14"
   },
   "https://www.budgetthuis.nl/energie/dynamisch-energiecontract": {
+   "found": [],
    "hash": "15f147f303cb4d2cc3fdb832c4f70b7f2a4ac4294fcabc214b7ff51ec301e0fd",
    "kind": "html",
    "numbers": [
@@ -523,12 +544,14 @@
    "seen": "2026-12-06"
   },
   "https://www.budgetthuis.nl/energie/klantenservice/dynamische-tarieven": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://www.coolblue.nl/energiecontracten/dynamische-energie": {
+   "found": [],
    "hash": "3c47c763a4538f8341ea1303af02eded54a3ab9d6dbfbe5d918d5be180bb4b6b",
    "kind": "html",
    "numbers": [
@@ -549,6 +572,9 @@
    "seen": "2026-12-06"
   },
   "https://www.easyenergy.com/klantenservice/onze-tarieven": {
+   "found": [
+    0.02178
+   ],
    "hash": "e38b5916f841ea6fd18a5d9caf04e5f5cdc7bfe48cd1c1810105c7139d123033",
    "kind": "html",
    "numbers": [
@@ -596,6 +622,7 @@
    "seen": "2026-12-06"
   },
   "https://www.eneco.nl/duurzame-energie/dynamisch-energiecontract/": {
+   "found": [],
    "hash": "0856fec27d2349c2b70d721c51306b36a429ee03a77f294fc96223226c0c9b5f",
    "kind": "html",
    "numbers": [
@@ -604,25 +631,27 @@
    "seen": "2026-12-06"
   },
   "https://www.eneco.nl/klantenservice/dynamisch-energiecontract/dynamisch-en-terugleveren/": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://www.energiedirect.nl/energie/energiecontract/dynamisch": {
-   "hash": "5df6c083c38bc0f37149fab871da0b198c90a7fb2c66d8e7368cf7c9ba0915fa",
+   "found": [],
+   "hash": "b9685bcbfb77873f9abe717bee371567db02a73115506b4bab27e80d090a17f2",
    "kind": "html",
    "numbers": [
-    "0.34055",
-    "0.59770",
-    "0.91813",
+    "0.31617",
+    "0.42896",
     "13.00",
     "18.00",
     "6.00"
    ],
-   "seen": "2026-12-07"
+   "seen": "2026-12-14"
   },
   "https://www.energiek.nl/energie/dynamisch": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
@@ -644,6 +673,7 @@
    "seen": "2026-12-06"
   },
   "https://www.engie.nl/energie/dynamische-stroom-gas": {
+   "found": [],
    "hash": "3386e43c7d478ed0965b9a68ac3e6ca489a13283de9d334bda7c11be2e90fa67",
    "kind": "html",
    "numbers": [
@@ -656,14 +686,14 @@
    "seen": "2026-12-06"
   },
   "https://www.essent.nl/energie/energiecontract/dynamisch": {
-   "hash": "cb60c4eb08b06433bbd881160c9ec4faf480628aa5f63d842a72b2a73e71b524",
+   "found": [],
+   "hash": "b17ce6afd1dfa0194289e695a495aceef1a3693278baede93d89c99cdf6d91ad",
    "kind": "html",
    "numbers": [
-    "0.34533",
-    "0.60248",
-    "0.92291"
+    "0.32095",
+    "0.43374"
    ],
-   "seen": "2026-12-07"
+   "seen": "2026-12-14"
   },
   "https://www.evidentenergie.be/web/content/xx.product.group.tariff.card/2016/file": {
    "hash": "cc4f5e3831476461628f157d6d020e13b09195afeadb9bb6be2123754ac90be2",
@@ -681,25 +711,40 @@
    "seen": "2026-12-06"
   },
   "https://www.frankenergie.nl/nl": {
-   "hash": "3d2f1bc1575068e1b65c3f8425bb0f8ae3d2d480cddf4c86edc6c19514529984",
+   "found": [],
+   "hash": "b17d4b4e36b7a4eda984b0d1704ac696991e0534e5eec29ef666011c024f97e0",
    "kind": "html",
    "numbers": [
-    "3.309",
+    "3.330",
     "4.0",
     "4.1",
     "4.3",
     "4.4",
     "5.0"
    ],
-   "seen": "2026-12-07"
+   "seen": "2026-12-14"
+  },
+  "https://www.frankenergie.nl/nl/slimme-diensten/slim-terugleveren": {
+   "found": [],
+   "hash": "7b790997e339b619186b38b0e4a67e2cb33832ce55ce573f562d93db7a86adc3",
+   "kind": "html",
+   "numbers": [
+    "3.330",
+    "4.1",
+    "4.3",
+    "4.4"
+   ],
+   "seen": "2026-12-14"
   },
   "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://www.groenpand.nl/groene-stroom-en-gas/dynamisch-contract": {
+   "found": [],
    "hash": "8dc3fa572322b18b96971428f377f8a873cf9824cc1bfc8cb055f14017a4bfbb",
    "kind": "html",
    "numbers": [
@@ -711,6 +756,7 @@
    "seen": "2026-12-06"
   },
   "https://www.innovaenergie.nl/dynamisch-energiecontract/": {
+   "found": [],
    "hash": "32209ccbf8a8e509b9027698cc173343a2695e8ecdbe899bf5335a3100c956fc",
    "kind": "html",
    "numbers": [
@@ -724,6 +770,7 @@
    "seen": "2026-12-07"
   },
   "https://www.mega.nl/dynamisch-energiecontract/": {
+   "found": [],
    "hash": "53531420cedd33a62f47e3cbd1688956c3ed61fa55467a61918d94046af1a495",
    "kind": "html",
    "numbers": [
@@ -735,6 +782,9 @@
    "seen": "2026-12-06"
   },
   "https://www.nextenergy.nl/dynamische-energie": {
+   "found": [
+    0.021
+   ],
    "hash": "c3265be62931cf1a3d9b258fc9122373775b7f148b5783fe36f13fd74678a87c",
    "kind": "html",
    "numbers": [
@@ -744,7 +794,17 @@
    ],
    "seen": "2026-12-06"
   },
+  "https://www.nextenergy.nl/zonnebonus": {
+   "found": [],
+   "hash": "2063c5c8a251b11c08817a65c08c182e5cf9151d2cf36319eed3cc37be6186d2",
+   "kind": "html",
+   "numbers": [
+    "6.000"
+   ],
+   "seen": "2026-12-14"
+  },
   "https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/": {
+   "found": [],
    "hash": "163c820d957641208e645d35d74837183b2638bba77e6e069f2fed1c41312dd7",
    "kind": "html",
    "numbers": [
@@ -763,6 +823,7 @@
    "seen": "2026-12-06"
   },
   "https://www.rijksoverheid.nl/onderwerpen/energie-thuis/vraag-en-antwoord/opbouw-energierekening": {
+   "found": [],
    "hash": "e400c56e1bb810142fabcde40906522dd632c6f8f8e34bf74cbea445ca31a086",
    "kind": "html",
    "numbers": [
@@ -781,7 +842,11 @@
    "seen": "2026-12-06"
   },
   "https://www.samenom.nl/tarieven/": {
-   "hash": "0292cf528084f037ace643612a25074bb89d7309436a187f60bf90fd97ade4df",
+   "found": [
+    -0.025,
+    0.025
+   ],
+   "hash": "6b00fa388815055f8c0c82f225d464bc3cdecb6e99695a8a89b5b3cbfec6a09e",
    "kind": "html",
    "numbers": [
     "0.00",
@@ -919,6 +984,7 @@
     "0.042034",
     "0.043300",
     "0.043415",
+    "0.044200",
     "0.044600",
     "0.044612",
     "0.044918",
@@ -993,6 +1059,7 @@
     "0.073189",
     "0.073800",
     "0.073801",
+    "0.074492",
     "0.074520",
     "0.076166",
     "0.076448",
@@ -1333,6 +1400,7 @@
     "0.148488",
     "0.148668",
     "0.148719",
+    "0.148983",
     "0.149041",
     "0.149122",
     "0.149286",
@@ -1413,6 +1481,7 @@
     "0.162715",
     "0.162850",
     "0.162919",
+    "0.163144",
     "0.163470",
     "0.163749",
     "0.163790",
@@ -1491,6 +1560,7 @@
     "0.182420",
     "0.182444",
     "0.183365",
+    "0.183876",
     "0.183920",
     "0.183933",
     "0.184079",
@@ -1730,6 +1800,7 @@
     "0.240497",
     "0.240500",
     "0.240530",
+    "0.240593",
     "0.240896",
     "0.241228",
     "0.241447",
@@ -1810,6 +1881,7 @@
     "0.254324",
     "0.254438",
     "0.254678",
+    "0.254754",
     "0.254906",
     "0.255300",
     "0.255380",
@@ -1918,6 +1990,7 @@
     "0.274899",
     "0.275032",
     "0.275217",
+    "0.275486",
     "0.275579",
     "0.275740",
     "0.276260",
@@ -2279,6 +2352,7 @@
     "0.786210",
     "0.788279",
     "0.795504",
+    "0.795747",
     "0.799988",
     "0.80680",
     "0.809171",
@@ -2448,6 +2522,7 @@
     "1.388939",
     "1.389510",
     "1.395041",
+    "1.396407",
     "1.398587",
     "1.398642",
     "1.400648",
@@ -3088,7 +3163,7 @@
     "98.82",
     "998.25"
    ],
-   "seen": "2026-12-06"
+   "seen": "2026-12-14"
   },
   "https://www.smappeesmiles.be/web/content/xx.product.group.tariff.card/2080/file": {
    "hash": "1eb3687df6328cde945d76637f598896d7a6431a0cdcee5d6f3b20a1a821f8ff",
@@ -3101,18 +3176,23 @@
    "seen": "2026-12-06"
   },
   "https://www.vattenfall.nl/energie/dynamisch-energiecontract/": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://www.vattenfall.nl/energie/dynamische-energieprijzen/": {
+   "found": [],
    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "kind": "html",
    "numbers": [],
    "seen": "2026-12-06"
   },
   "https://www.vlaamsenutsregulator.be/elektriciteit-en-aardgas/nettarieven/capaciteitstarief": {
+   "found": [
+    2.5
+   ],
    "hash": "77d3f581c6f02c8ba5075cca85f4f17b08cca916a4a76893f9434f6a641f89c7",
    "kind": "html",
    "numbers": [
@@ -3129,6 +3209,11 @@
    "seen": "2026-12-07"
   },
   "https://www.wasewind.be/klant-worden/gezin/tarieven/tarieven-2026-gezin/vol-dynamisch-tarief-2026-gezin": {
+   "found": [
+    -0.015,
+    0.014575,
+    0.015
+   ],
    "hash": "a33dad6d82b9d1df46f1b2fe6d6d47ee170d0efbde176d80258e96406c85d13d",
    "kind": "html",
    "numbers": [
@@ -3146,6 +3231,7 @@
    "seen": "2026-12-06"
   },
   "https://www.zonneplan.nl/energie/salderen": {
+   "found": [],
    "hash": "5824b10f8b4d59a57356a037400a23c3fc8965d8999a217044da6edccf9c2143",
    "kind": "html",
    "numbers": [
@@ -3156,6 +3242,7 @@
    "seen": "2026-12-06"
   },
   "https://www.zonneplan.nl/energie/zonnebonus/": {
+   "found": [],
    "hash": "d495d273471daeb3a2fc5b7395aad9294f947de5558cfe951d79452abc2326db",
    "kind": "html",
    "numbers": [
