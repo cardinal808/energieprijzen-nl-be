@@ -70,6 +70,16 @@ points = price_points(belpex_prices, rates)
 
 Wallonië en Brussel volgen later in dezelfde structuur (gewest → netgebied → perioden).
 
+
+### Variabele contracten (BE, kern 0.17.0)
+
+Naast dynamische contracten kent de tabel voor België ook variabele contracten (`contracts.variable`): één prijs per kWh voor de hele maand, uit een formule op een maandindex.
+
+- energie = `factor` × index + `markup_import`; injectie = max(`export_min`, `factor_export` × index + `markup_export`).
+- De indexen staan in `countries.BE.indices`: maandgemiddelden van de EPEX day-ahead, gewogen met het afnameprofiel (`epex_rlp_month`) of het zonneprofiel (`epex_spp_month`). De werkelijke waarde van een maand is pas achteraf bekend; tot dan geldt de laatste schatting (`estimate: true`, bijvoorbeeld die van de VNR) en is `rates.index_estimate` waar.
+- `resolve_rates(..., country="BE", grid_area=..., contract="variable")`. Certificaten, nettarieven, heffingen, capaciteitstarief en btw zoals bij dynamisch. De prijs is elk kwartier gelijk; `PricePoint.market` is 0.
+- Eerste contract: Ecopower Groene Burgerstroom.
+
 ## Gebruiken in een afnemer
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:

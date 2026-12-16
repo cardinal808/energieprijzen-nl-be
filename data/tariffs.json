@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.16.0",
+  "min_core": "0.17.0",
   "countries": {
     "NL": {
       "vat": [
@@ -123,6 +123,62 @@
           }
         }
       ],
+      "indices": {
+        "epex_rlp_month": [
+          {
+            "from": "2026-11-01",
+            "value": {
+              "value": 0.23779468,
+              "unit": "EUR/kWh",
+              "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf",
+              "checked": "2026-12-16",
+              "verified": false,
+              "source_incl_vat": false,
+              "note": "Werkelijk RLP-gewogen gemiddelde van de EPEX day-ahead (België) voor november 2026, volgens de tariefkaart Groene Burgerstroom november 2026"
+            }
+          },
+          {
+            "from": "2026-12-01",
+            "estimate": true,
+            "value": {
+              "value": 0.162402,
+              "unit": "EUR/kWh",
+              "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf",
+              "checked": "2026-12-16",
+              "verified": false,
+              "source_incl_vat": false,
+              "note": "Inschatting van de VNR (gepubliceerd 30-11-2026) voor de gemiddelde EPEX day-ahead voor een afnameprofiel, komende 12 maanden: 16,2402 c€/kWh (waarde A op de inschatting-tariefkaart van Ecopower). Geen maandwaarde: gemiddelde over 12 maanden"
+            }
+          }
+        ],
+        "epex_spp_month": [
+          {
+            "from": "2026-11-01",
+            "value": {
+              "value": 0.22970342,
+              "unit": "EUR/kWh",
+              "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf",
+              "checked": "2026-12-16",
+              "verified": false,
+              "source_incl_vat": false,
+              "note": "Werkelijk SPP-gewogen (zonneprofiel) gemiddelde van de EPEX day-ahead voor november 2026, volgens de tariefkaart Groene Burgerstroom november 2026"
+            }
+          },
+          {
+            "from": "2026-12-01",
+            "estimate": true,
+            "value": {
+              "value": 0.135134,
+              "unit": "EUR/kWh",
+              "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf",
+              "checked": "2026-12-16",
+              "verified": false,
+              "source_incl_vat": false,
+              "note": "Inschatting van de VNR (30-11-2026) voor de gemiddelde EPEX day-ahead voor een injectieprofiel, komende 12 maanden: 13,5134 c€/kWh (waarde B op de inschatting-tariefkaart van Ecopower)"
+            }
+          }
+        ]
+      },
       "regions": {
         "VL": {
           "grid_areas": {
@@ -1999,13 +2055,51 @@
           "periods": [
             {
               "from": "2026-08-01",
-              "factor": { "value": 1.02, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/1slcny6/files/1785767305340/20260801_dbs_tariefkaart.pdf?dl=1", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Dynamische Burgerstroom vanaf 1 augustus 2026: elk kwartier 0,00102 × EPEX DA + 0,004 €/kWh excl. btw (EPEX in €/MWh) = 1,02 × Belpex; geen nieuwere kaart gevonden" },
-              "markup_import": { "value": 0.004, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/1slcny6/files/1785767305340/20260801_dbs_tariefkaart.pdf?dl=1", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "0,004 €/kWh excl. btw" },
-              "factor_export": { "value": 0.98, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/1slcny6/files/1785767305340/20260801_dbs_tariefkaart.pdf?dl=1", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Terugleververgoeding elk kwartier 0,00098 × EPEX DA − 0,015 €/kWh" },
-              "markup_export": { "value": -0.015, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/1slcny6/files/1785767305340/20260801_dbs_tariefkaart.pdf?dl=1", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "−0,015 €/kWh" },
-              "certificates_kwh": { "value": 0.01492, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/1slcny6/files/1785767305340/20260801_dbs_tariefkaart.pdf?dl=1", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Kost GSC 0,011 + WKK 0,00392 €/kWh excl. btw" },
-              "fixed_per_day": { "value": 0.164384, "unit": "EUR/day", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/1slcny6/files/1785767305340/20260801_dbs_tariefkaart.pdf?dl=1", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Abonnementskost 5,00 €/maand excl. btw, per dag (×12/365)" },
+              "factor": { "value": 1.02, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3sc3hbx/files/1796053242756/20261101-1231_dbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Dynamische Burgerstroom 1-11-2026 t/m 31-12-2026: elk kwartier 0,00102 × EPEX DA + 0,004 €/kWh excl. btw (EPEX in €/MWh) = 1,02 × Belpex; zelfde formule als sinds 1-8-2026" },
+              "markup_import": { "value": 0.004, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3sc3hbx/files/1796053242756/20261101-1231_dbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "0,004 €/kWh excl. btw" },
+              "factor_export": { "value": 0.98, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3sc3hbx/files/1796053242756/20261101-1231_dbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Terugleververgoeding elk kwartier 0,00098 × EPEX DA − 0,015 €/kWh" },
+              "markup_export": { "value": -0.015, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3sc3hbx/files/1796053242756/20261101-1231_dbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "−0,015 €/kWh" },
+              "certificates_kwh": { "value": 0.01492, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3sc3hbx/files/1796053242756/20261101-1231_dbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Kost GSC 0,011 + WKK 0,00392 €/kWh excl. btw" },
+              "fixed_per_day": { "value": 0.164384, "unit": "EUR/day", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3sc3hbx/files/1796053242756/20261101-1231_dbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Abonnementskost 5,00 euro/maand excl. btw = 60 €/jaar, per dag (/365)" },
               "export_rule": "BE: injectie factor_export × Belpex + markup_export, btw-vrij; geen saldering."
+            }
+          ]
+        }
+      }
+    },
+    "ecopower_groene_burgerstroom": {
+      "name": "Ecopower (Groene Burgerstroom)",
+      "country": "BE",
+      "parent": null,
+      "resolution_minutes": 15,
+      "contracts": {
+        "variable": {
+          "periods": [
+            {
+              "from": "2026-11-01",
+              "index_import": "epex_rlp_month",
+              "index_export": "epex_spp_month",
+              "export_min": 0.0,
+              "factor": { "value": 0.5, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Groene Burgerstroom november 2026 (meetregime 1): afname = 50% × 0,17 euro (vast) + 50% × EPEX RLP van de maand (variabel), excl. btw; november: 0,2039 euro/kWh" },
+              "markup_import": { "value": 0.085, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Vast deel: 50% × 0,17 euro" },
+              "factor_export": { "value": 0.45, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Injectie = 50% × 0,02 euro + 50% × (0,9 × EPEX SPP − 0,01) = 0,45 × EPEX SPP + 0,005; november 0,1084 euro/kWh; kan nooit negatief zijn" },
+              "markup_export": { "value": 0.005, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "50% × 0,02 − 50% × 0,01 = +0,005 euro/kWh (ontvangen), btw-vrij voor particulieren" },
+              "certificates_kwh": { "value": 0.01492, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Kost GSC 0,011 + kost WKK 0,00392 euro/kWh excl. btw" },
+              "fixed_per_day": { "value": 0.0, "unit": "EUR/day", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796225062126/202611_gbs_tariefkaart.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Geen abonnementskost bij Ecopower op de kaart (wel netbeheer en Energiefonds)" },
+              "export_rule": "BE variabel: één prijs per kWh per maand; injectie btw-vrij, nooit negatief; geen saldering."
+            },
+            {
+              "from": "2027-01-01",
+              "index_import": "epex_rlp_month",
+              "index_export": "epex_spp_month",
+              "export_min": 0.0,
+              "factor": { "value": 0.5, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Inschatting-tariefkaart december 2026, formules geldig vanaf 1 januari 2027: afname = 0,5 × A + 10,2 c€/kWh excl. btw, incl. GSC en WKK (A = gemiddelde EPEX DA voor een afnameprofiel); schatting 18,32 c€/kWh, waarvan Groene Burgerstroom 16,8281" },
+              "markup_import": { "value": 0.08708, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "10,2 c€ min GSC 1,1 en WKK 0,392 (die apart in certificates_kwh staan) = 8,708 c€" },
+              "factor_export": { "value": 0.3, "unit": "ratio", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Injectie vanaf 1-1-2027 = 0,3 × B + 0,5 c€/kWh (B = gemiddelde EPEX DA voor een injectieprofiel); schatting 4,55 c€/kWh; nooit negatief" },
+              "markup_export": { "value": 0.005, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "+0,5 c€/kWh, btw-vrij voor particulieren" },
+              "certificates_kwh": { "value": 0.01492, "unit": "EUR/kWh", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Kost GSC 1,1 + kost WKK 0,392 c€/kWh, inbegrepen in de afnameformule" },
+              "fixed_per_day": { "value": 0.0, "unit": "EUR/day", "source": "https://cdn.nimbu.io/s/4tn7vz5/channelentries/3qv06m1/files/1796051124322/202612_gbs_inschatting_tariefkaart_ecopower.pdf", "checked": "2026-12-16", "verified": false, "source_incl_vat": false, "note": "Geen abonnementskost bij Ecopower op de kaart" },
+              "export_rule": "BE variabel: één prijs per kWh per maand; injectie btw-vrij, nooit negatief; geen saldering."
             }
           ]
         }
