@@ -159,6 +159,7 @@ def resolve_rates(
     country: str = "NL",
     grid_area: str | None = None,
     options: Iterable[str] = (),
+    contract: str = "dynamic",
 ) -> Any:
     """Rates for ``supplier`` on ``on``; raises ValueMissing if unknown.
 
@@ -166,6 +167,9 @@ def resolve_rates(
     turned on (see ``available_options``), e.g. "slim_terugleveren". Their
     fields replace the period's fields. An option the period does not offer
     is skipped and listed in ``rates.options_unavailable``.
+
+    ``contract`` (since 0.17.0): "dynamic" (default) or, for BE only,
+    "variable" (monthly price from an index formula, see ``be``).
 
     Raises WrongCountry if the supplier belongs to another country than
     ``country`` (a BE supplier is never computed with the NL rules).
@@ -179,14 +183,19 @@ def resolve_rates(
     if country == "BE":
         from .be import resolve_be_rates
 
-        return resolve_be_rates(table, supplier, on, user, grid_area=grid_area)
+        return resolve_be_rates(table, supplier, on, user, grid_area=grid_area, contract=contract)
+    if contract != "dynamic":
+        raise ValueError("contract 'variable' is only for BE")
     vat, energy_tax, saldering, country_meta = country_rates(table, on, country)
     meta: list[TariffValueMeta] = list(country_meta)
 
     s = table["suppliers"].get(supplier, {})
     period: dict[str, Any] = {}
     if s:
-        period = active_period(s["contracts"]["dynamic"]["periods"], on) or {}
+        c = s["contracts"].get("dynamic")
+        if c is None:
+            raise ValueMissing("contract:dynamic")
+        period = active_period(c["periods"], on) or {}
     period, applied, unavailable = _apply_options(period, options)
 
     def field(name: str) -> tuple[float, dict[str, Any] | None]:
@@ -308,7 +317,8 @@ def available_options(table: dict[str, Any], supplier: str, on: date) -> list[di
     s = table["suppliers"].get(supplier)
     if not s:
         return []
-    period = active_period(s["contracts"]["dynamic"]["periods"], on) or {}
+    c = s["contracts"].get("dynamic")
+    period = (active_period(c["periods"], on) or {}) if c else {}
     return [{"id": k, **v} for k, v in (period.get("options") or {}).items()]
 
 

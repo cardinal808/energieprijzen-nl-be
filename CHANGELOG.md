@@ -1,5 +1,21 @@
 # Changelog
 
+## Kern 0.17.0 en tabel 2026-12-16 (variabele contracten in België)
+
+`min_core` is nu 0.17.0.
+
+Kern:
+- Variabele Belgische contracten: `resolve_rates(..., country="BE", grid_area=..., contract="variable")`. Eén prijs per kWh per maand: `factor` × maandindex + `markup_import`; injectie `factor_export` × maandindex + `markup_export`, met ondergrens `export_min`. `PricePoint.market` is 0.
+- Maandindexen in `countries.BE.indices` (`epex_rlp_month`, `epex_spp_month`), werkelijk of geschat (`estimate`). `be.index_value`; `rates.index_values` en `rates.index_estimate`.
+- Nieuwe periodevelden `index_import`, `index_export`, `export_min`.
+- Een aanbieder mag nu alleen een variabel contract hebben; de basiscontrole kijkt naar elk contract. Een dynamisch contract vragen bij zo'n aanbieder geeft `ValueMissing("contract:dynamic")`; `contract="variable"` in NL geeft een `ValueError`.
+- Testvectoren: Ecopower Groene Burgerstroom (Fluvius West) op beide vectordagen, met `contract: "variable"`.
+
+Tabel:
+- Nieuw: Ecopower Groene Burgerstroom (meetregime 1). Tot en met december 2026: 50% × 0,17 euro + 50% × EPEX RLP; injectie 50% × 0,02 + 50% × (0,9 × EPEX SPP − 0,01), nooit negatief; GSC + WKK 1,492 c€. Vanaf 1-1-2027 (inschatting-tariefkaart december 2026): 0,5 × A + 10,2 c€ incl. GSC/WKK; injectie 0,3 × B + 0,5 c€. Controle: november (0,2039 en 0,1084 euro/kWh) en de schatting voor 2027 (18,32 en 4,55 c€) komen exact uit de tabel.
+- Indexen: RLP en SPP van november 2026 (werkelijk) en de VNR-inschatting voor de komende 12 maanden (16,2402 en 13,5134 c€/kWh).
+- Ecopower Dynamische Burgerstroom: bron is de nieuwere kaart 1-11 t/m 31-12-2026 (bedragen gelijk; abonnement 5 euro/maand).
+
 ## Kern 0.16.0 en tabel 2026-12-11 (V16: opties per aanbieder; Frank Slim Terugleveren)
 
 `min_core` is nu 0.16.0.

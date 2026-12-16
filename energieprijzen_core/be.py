@@ -27,6 +27,22 @@ Rules (low voltage, digital meter with peak metering, residential):
 - Capacity tariff: every month peak counts as at least ``min_kw`` (2.5),
   then the rolling average of the last 12 known month peaks
   (``average_month_peak``).
+
+Variable contracts (since 0.17.0, ``contract="variable"``): one price per
+kWh for the whole month, from a formula on a monthly index:
+
+- energy = factor x index_import + markup_import (excl. VAT);
+  injection = max(export_min, factor_export x index_export + markup_export).
+- Indices (``countries.BE.indices``) are monthly averages of the EPEX
+  day-ahead price, e.g. weighted by the residential load profile
+  (``epex_rlp_month``) or the solar profile (``epex_spp_month``). The actual
+  value of a month is only known afterwards; until then the latest estimate
+  (``estimate: true``, e.g. the VNR estimate) is used and
+  ``rates.index_estimate`` is True.
+- buy, sell and the parts follow the dynamic rules with factor 0, so the
+  price is the same in every quarter; ``PricePoint.market`` is 0 (the price
+  does not follow the quarter price). Certificates, network, levies,
+  capacity tariff and VAT as for dynamic contracts.
 """
 
 from __future__ import annotations
@@ -65,6 +81,10 @@ class BeRates:
     missing: tuple[str, ...] = ()
     saldering: bool = False
     country: str = "BE"
+    # Since 0.17.0:
+    contract: str = "dynamic"  # "dynamic" | "variable"
+    index_values: tuple[tuple[str, float, bool], ...] = ()  # (index, value, estimate)
+    index_estimate: bool = False  # True if an index value is an estimate
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -122,6 +142,7 @@ def resolve_be_rates(
     user: dict[str, float] | None = None,
     *,
     grid_area: str | None,
+    contract: str = "dynamic",
 ) -> BeRates:
     user = user or {}
     if not grid_area:
@@ -156,7 +177,12 @@ def resolve_be_rates(
     s = table["suppliers"].get(supplier, {})
     period: dict[str, Any] = {}
     if s:
-        period = active_period(s["contracts"]["dynamic"]["periods"], on) or {}
+        c = s["contracts"].get(contract)
+        if c is None:
+            raise ValueMissing(f"contract:{contract}")
+        period = active_period(c["periods"], on) or {}
+    elif contract != "dynamic":
+        raise ValueMissing(f"contract:{contract}")
 
     def field(name: str, *, convert: bool) -> float:
         if user.get(name) is not None:
@@ -193,6 +219,24 @@ def resolve_be_rates(
         fixed = None
         missing.append("fixed_per_day")
 
+    index_values: list[tuple[str, float, bool]] = []
+    if contract == "variable":
+        def index(name: str | None) -> float:
+            if not name:
+                raise ValueMissing("index")
+            value, estimate, tv = index_value(table, name, on)
+            meta.append(_meta(tv))
+            index_values.append((name, value, estimate))
+            return value
+
+        energy = factor * index(period.get("index_import")) + markup_import
+        factor, markup_import = 0.0, energy
+        if markup_export is not None:
+            inj = factor_export * index(period.get("index_export") or period.get("index_import")) + markup_export
+            floor = period.get("export_min")
+            markup_export = max(float(floor), inj) if floor is not None else inj
+        factor_export = 0.0
+
     return BeRates(
         vat_rate=vat,
         factor=factor,
@@ -210,7 +254,25 @@ def resolve_be_rates(
         resolution_minutes=int(s.get("resolution_minutes", 15)) if s else 15,
         meta=tuple(meta),
         missing=tuple(missing),
+        contract=contract,
+        index_values=tuple(index_values),
+        index_estimate=any(e for _, _, e in index_values),
     )
+
+
+def index_value(table: dict[str, Any], name: str, on: date) -> tuple[float, bool, dict[str, Any]]:
+    """(value EUR/kWh, is_estimate, tariff value) of a monthly index for ``on``.
+
+    The actual value of the month of ``on`` wins; otherwise the latest entry
+    on or before ``on`` (usually an estimate).
+    """
+    entries = (table["countries"].get("BE", {}).get("indices") or {}).get(name) or []
+    month = on.replace(day=1).isoformat()
+    actual = [e for e in entries if e["from"] == month and not e.get("estimate")]
+    entry = actual[0] if actual else active_period(entries, on)
+    if entry is None or entry["value"].get("value") is None:
+        raise ValueMissing(f"index:{name}")
+    return float(entry["value"]["value"]), bool(entry.get("estimate")), entry["value"]
 
 
 def be_price_points(prices: list[MarketPrice], rates: BeRates) -> list[PricePoint]:
@@ -219,8 +281,9 @@ def be_price_points(prices: list[MarketPrice], rates: BeRates) -> list[PricePoin
 
     source = to_hourly(prices) if rates.resolution_minutes == 60 else prices
     points: list[PricePoint] = []
+    variable = rates.contract == "variable"
     for mp in source:
-        m = mp.price
+        m = 0.0 if variable else mp.price
         markup = (rates.factor - 1.0) * m + rates.markup_import
         levies = rates.levies + rates.certificates
         excl = m + markup + rates.network + levies
