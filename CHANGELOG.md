@@ -1,5 +1,16 @@
 # Changelog
 
+## Kern 0.18.0 en tabel 2026-12-18 (btw over teruglevering)
+
+Kern:
+- `user_values["export_vat"]` (ja/nee): de gebruiker bepaalt of de aanbieder btw over teruglevering betaalt; gaat vóór de tabel.
+- `rates.export_vat_known`: onwaar als tabel en gebruiker niets zeggen (de kern rekent dan zonder btw). Geen nieuw tabelveld; `min_core` blijft 0.17.0.
+
+Tabel (alleen eigen bronnen; de bron staat in `export_rule`):
+- **Zonneplan 2027: geen btw over teruglevering.** Hun pagina over de terugleververgoeding (bewerkt 27-10-2026) zegt dat je vanaf 2027 de 'kale' prijs krijgt, exclusief btw en energiebelasting. Tot nu toe stond `export_vat` op waar. De opslag vanaf 2027 is daarom 0,0165 (excl. btw, zoals op de Zonnebonus-pagina) in plaats van 0,02.
+- Expliciet geen btw over teruglevering (2027): Eneco, Energiedirect, Greenchoice, Oxxio, Hegg Energy, Coolblue, easyEnergy (en DELTA, al zo).
+- Bij de overige aanbieders zegt de eigen site niets: `export_vat_known` is onwaar.
+
 ## Tabel 2026-12-18 (teruglevering 2027, NL-ronde)
 
 Alle Nederlandse aanbieders zonder bedrag voor teruglevering nagelopen op hun eigen site (23). Ingevuld waar de aanbieder zelf een bedrag of regel noemt:

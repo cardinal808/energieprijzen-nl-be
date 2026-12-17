@@ -1324,13 +1324,13 @@
                 "source_incl_vat": true
               },
               "markup_export": {
-                "value": 0.02,
+                "value": 0.0165,
                 "unit": "EUR/kWh",
                 "source": "https://www.zonneplan.nl/energie/zonnebonus/",
-                "checked": "2026-12-06",
+                "checked": "2026-12-18",
                 "verified": false,
-                "source_incl_vat": true,
-                "note": "Inkoopvergoeding 0,0165 €/kWh excl. btw = 0,02 incl. 21% btw. Vanaf 1-1-2027 valt de inkoopvergoeding onder de Zonnebonus (overdag, tot 7.500 kWh/jaar); die voorwaarden zijn niet gemodelleerd. Vorige bron (energiecontract-met-zonnepanelen) geeft 404."
+                "source_incl_vat": false,
+                "note": "Inkoopvergoeding 0,0165 €/kWh excl. btw (Zonnebonus-pagina); vanaf 2027 zonder btw uitbetaald, valt onder de Zonnebonus-voorwaarden (overdag, tot 7.500 kWh/jaar, alleen als marktprijs + vergoeding positief); die voorwaarden zijn voor dit deel niet gemodelleerd"
               },
               "solar_bonus": {
                 "value": 0.1,
@@ -1353,8 +1353,8 @@
                 "note": "De 10% bonus geldt tot 7.500 kWh teruglevering per kalenderjaar; alleen overdag (zonsopkomst tot zonsondergang) en alleen als marktprijs + € 0,02 positief is. Geen bonus over teruglevering vanuit de Zonneplan-thuisbatterij; over een thuisbatterij van een ander merk zegt de pagina niets, daarom solar_bonus_battery niet op false."
               },
               "solar_bonus_year": "calendar_year",
-              "export_vat": true,
-              "export_rule": "Na 1-1-2027: marktprijs incl. btw + 0,02 + 10% bonus (eigen site)."
+              "export_vat": false,
+              "export_rule": "Na 1-1-2027: marktprijs + 0,0165 + 10% bonus (eigen site). Btw over teruglevering: nee (vanaf 2027 de 'kale' prijs, exclusief btw en energiebelasting (pagina bewerkt 27-10-2026); https://www.zonneplan.nl/energie/terugleververgoeding-bij-dynamisch-energiecontract, 18-12-2026)."
             }
           ]
         }
@@ -1441,7 +1441,9 @@
             {
               "from": "2026-11-30",
               "markup_import": { "value": 0.02178, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/klantenservice/onze-tarieven", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Opslag 2,178 ct/kWh incl. btw (stroom)" },
-              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/klantenservice/onze-tarieven", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Geen extra kosten voor teruglevering; volgens het tarievenblad wordt een overschot per kwartier tegen de beursprijs verrekend. Of de opslag binnen saldering terugkomt, zegt de eigen site niet" }
+              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.easyenergy.com/klantenservice/onze-tarieven", "checked": "2026-11-30", "verified": false, "source_incl_vat": false, "note": "Geen extra kosten voor teruglevering; volgens het tarievenblad wordt een overschot per kwartier tegen de beursprijs verrekend. Of de opslag binnen saldering terugkomt, zegt de eigen site niet" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (vanaf 1-1-2027 geen energiebelasting en btw meer terug, alleen de beursprijs; https://www.easyenergy.com/terugleveren-dynamische-energie, 18-12-2026)."
             }
           ]
         }
@@ -1463,7 +1465,9 @@
             {
               "from": "2027-01-01",
               "markup_import": { "value": 0.0205, "unit": "EUR/kWh", "source": "https://www.energiedirect.nl/energie/energiecontract/dynamisch", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Tariefopbouw op de pagina: inkoopvergoeding 0,02050 incl. btw (beursprijs 0,25938 + 0,02050 + energiebelasting 0,11085 = 0,39073)" },
-              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.energiedirect.nl/zonnepanelen/salderen/salderingsregeling-2027", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Dynamisch contract: 'vanaf 1 januari is de verkoopvergoeding € 0 per kWh. Dus er zijn dan geen terugleverkosten'; kan wijzigen (vooraf aangekondigd). Teruglevering = beursprijs, geen btw" }
+              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.energiedirect.nl/zonnepanelen/salderen/salderingsregeling-2027", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Dynamisch contract: 'vanaf 1 januari is de verkoopvergoeding € 0 per kWh. Dus er zijn dan geen terugleverkosten'; kan wijzigen (vooraf aangekondigd). Teruglevering = beursprijs, geen btw" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (vanaf 1-1-2027 de beursprijs (geen btw); https://www.energiedirect.nl/energie/energiecontract/dynamisch, 18-12-2026)."
             }
           ]
         }
@@ -1586,7 +1590,9 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": 0.01898, "unit": "EUR/kWh", "source": "https://www.eneco.nl/duurzame-energie/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Afgeleid uit de getoonde all-in uurprijzen (0,44415 en 0,41504 op 1-12-2026) en de marktprijs van die uren; ca. 0,0230 incl. btw" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.eneco.nl/klantenservice/dynamisch-energiecontract/dynamisch-en-terugleveren/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Marktprijs min verkoopvergoeding (incl. btw), bedrag niet gepubliceerd. Eneco zet een negatief maandgemiddelde op 0; dat zit niet in de kern" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.eneco.nl/klantenservice/dynamisch-energiecontract/dynamisch-en-terugleveren/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Marktprijs min verkoopvergoeding (incl. btw), bedrag niet gepubliceerd. Eneco zet een negatief maandgemiddelde op 0; dat zit niet in de kern" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (ook in 2027 marktprijs zonder inkoopvergoeding en heffingen, 'én betaal je hierover geen btw'; https://www.eneco.nl/klantenservice/dynamisch-energiecontract/dynamisch-en-terugleveren/, 18-12-2026)."
             }
           ]
         }
@@ -1620,7 +1626,9 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Geleverd door EnergyZero; bedrag niet op de eigen pagina" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Vast bedrag per teruggeleverde kWh (verkoopvergoeding); bedrag niet gepubliceerd" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Vast bedrag per teruggeleverde kWh (verkoopvergoeding); bedrag niet gepubliceerd" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (terugleververgoeding = marktprijs, exclusief btw en andere kosten; https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/met-zonnepanelen/, 18-12-2026)."
             }
           ]
         }
@@ -1718,7 +1726,9 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.coolblue.nl/energiecontracten/dynamische-energie", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Bedrag alleen in een persoonlijk aanbod" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.coolblue.nl/zonnepanelen/advies/wat-is-salderen", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Dynamisch vanaf 1-1-2027: 'Je krijgt voor elke kilowattuur die je teruglevert de marktprijs van dat moment en de inkoopvergoeding' (excl. energiebelasting en btw). Vul hier de inkoopvergoeding excl. btw in, positief; bedrag alleen in persoonlijk aanbod" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.coolblue.nl/zonnepanelen/advies/wat-is-salderen", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Dynamisch vanaf 1-1-2027: 'Je krijgt voor elke kilowattuur die je teruglevert de marktprijs van dat moment en de inkoopvergoeding' (excl. energiebelasting en btw). Vul hier de inkoopvergoeding excl. btw in, positief; bedrag alleen in persoonlijk aanbod" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (vanaf 2027 marktprijs + inkoopvergoeding; energiebelasting en btw zitten hier niet in; https://www.coolblue.nl/zonnepanelen/advies/wat-is-salderen, 18-12-2026)."
             }
           ]
         }
@@ -1735,7 +1745,9 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": 0.01898, "unit": "EUR/kWh", "source": "https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Afgeleid uit de getoonde all-in uurprijzen op 1-12-2026 (gelijk aan Eneco: 0,44415 en 0,41504); ca. 0,0230 incl. btw" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Inkoop- of verkoopvergoeding afhankelijk van de situatie; bedrag niet gepubliceerd" }
+              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Inkoop- of verkoopvergoeding afhankelijk van de situatie; bedrag niet gepubliceerd" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (bij dynamisch het actuele uurtarief excl. btw; verkoopvergoeding incl. btw; https://www.oxxio.nl/klantenservice/terugleververgoeding/, 18-12-2026)."
             }
           ]
         }
@@ -1786,7 +1798,9 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": 0.022, "unit": "EUR/kWh", "source": "https://hegg.energy/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Inkoopvergoeding €0,022/kWh; staat naast energiebelasting €0,092 (= excl. btw). Met Hegg Intelligence-sturing €0,017 (optie, zie V16)" },
-              "markup_export": { "value": -0.02242, "unit": "EUR/kWh", "source": "https://support.hegg.energy/hc/nl/articles/30235431043612-Onze-tarieven-bij-dynamische-energie-wat-betaal-je-per-variant", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Verkoopvergoeding € 0,02242/kWh bij 'Alleen gas/stroom' en 'Slim Laden'; bij 'Batterij sturing' en 'V2G' € 0 (en inkoopvergoeding € 0,017). Gelijk aan EnergyZero (excl. btw, teruglevering btw-vrij)" }
+              "markup_export": { "value": -0.02242, "unit": "EUR/kWh", "source": "https://support.hegg.energy/hc/nl/articles/30235431043612-Onze-tarieven-bij-dynamische-energie-wat-betaal-je-per-variant", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Verkoopvergoeding € 0,02242/kWh bij 'Alleen gas/stroom' en 'Slim Laden'; bij 'Batterij sturing' en 'V2G' € 0 (en inkoopvergoeding € 0,017). Gelijk aan EnergyZero (excl. btw, teruglevering btw-vrij)" },
+              "export_vat": false,
+              "export_rule": "Btw over teruglevering: nee (vanaf 2027 de beursprijs, zonder energiebelasting en btw; https://hegg.energy/dynamisch-energiecontract, 18-12-2026)."
             }
           ]
         }

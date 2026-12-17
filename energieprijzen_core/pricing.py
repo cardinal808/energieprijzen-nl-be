@@ -11,6 +11,10 @@ Choices (documented for review):
   ``markup_export`` is excl. VAT, the amount on top of the market price
   (negative = costs). A table value stated incl. VAT is converted only when
   ``export_vat`` is true; without VAT on export, incl. and excl. are equal.
+- ``export_vat`` (VAT paid on top of the export price) comes from the
+  table per period; since 0.18.0 the user can set it (``user["export_vat"]``,
+  true/false), and ``rates.export_vat_known`` is False when neither the
+  table nor the user says it (then no VAT is assumed).
 - ``export_vat`` only applies to ``sell`` (outside netting). Within netting
   VAT is always included (see ``sell_in_saldo``).
 - Bonus: ratio x base, only when the market price is positive. The base is
@@ -121,6 +125,8 @@ class SupplierRates:
     bonus_vat: bool = False  # True = VAT is paid on top of the bonus
     options: tuple[str, ...] = ()  # supplier options applied
     options_unavailable: tuple[str, ...] = ()  # asked for, not offered in this period
+    # Since 0.18.0:
+    export_vat_known: bool = True  # False: the table does not say whether VAT is paid on export
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -209,7 +215,15 @@ def resolve_rates(
         meta.append(_meta(mi_tv))
     else:
         markup_import = mi  # user value, excl. VAT
-    export_vat = bool(period.get("export_vat", False))
+    # VAT on export (0.18.0): the user's choice wins; otherwise the table.
+    # A period without "export_vat" means the supplier does not say: no VAT,
+    # but export_vat_known is False so the consumer can show a notice.
+    if user.get("export_vat") is not None:
+        export_vat, export_vat_known = bool(user["export_vat"]), True
+    elif "export_vat" in period:
+        export_vat, export_vat_known = bool(period["export_vat"]), True
+    else:
+        export_vat, export_vat_known = False, False
 
     missing: list[str] = []
     me: float | None
@@ -289,6 +303,7 @@ def resolve_rates(
         bonus_eur_year=bonus_eur_year,
         bonus_battery_household=bool(period.get("solar_bonus_battery_household", True)),
         bonus_vat=bool(period.get("solar_bonus_vat", False)),
+        export_vat_known=export_vat_known,
         options=applied,
         options_unavailable=unavailable,
     )
