@@ -38,6 +38,7 @@ Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de
 - Jaargrens op de bonus (kern 0.14.0): `solar_bonus_kwh_year` kWh per `solar_bonus_year` (`delivery_year` vanaf de start van het contract, of `calendar_year`). De afnemer telt de teruglevering vanaf `bonus_count_from(rates, vandaag, contractstart)` en geeft die mee als `price_points(..., bonus_used_kwh=...)`; vanaf de grens is de bonus 0.
 - Batterij (kern 0.14.0): bij `solar_bonus_battery: false` geldt de bonus niet voor teruglevering uit een thuisbatterij. `sell_battery(punt, rates)` geeft de terugleverprijs zonder bonus, voor het plannen van ontladen. Strenger (kern 0.15.0): bij `solar_bonus_battery_household: false` krijgt een huishouden met thuisbatterij helemaal geen bonus (`price_points(..., has_battery=True)`).
 - Grens in euro's (kern 0.15.0): `solar_bonus_eur_year` begrenst de bonus per telperiode. De afnemer telt de ontvangen bonus en geeft die mee als `bonus_used_eur`; met `contract_start` rekent de kern een grens naar rato als het contractjaar al liep voordat de grens gold (`bonus_cap_eur`).
+- Btw over teruglevering (kern 0.18.0): `export_vat` per periode in de tabel, met de bron in `export_rule`. Ontbreekt het, dan rekent de kern zonder btw en is `rates.export_vat_known` onwaar. De gebruiker kan het zelf instellen (`user_values["export_vat"]`, ja/nee); dat gaat vóór de tabel.
 - Btw op de bonus (kern 0.16.0): bij `solar_bonus_vat: true` betaalt de aanbieder btw bovenop de bonus; `sell_parts.bonus` is dan incl. btw.
 - Opties per aanbieder (kern 0.16.0, V16): een periode kan `options` hebben, bijvoorbeeld `slim_terugleveren` bij Frank Energie. `available_options(tabel, aanbieder, dag)` geeft ze (id, label, beschrijving, bron); `resolve_rates(..., options=["slim_terugleveren"])` past de velden van de aangezette opties toe. Een optie die de periode niet kent, staat in `rates.options_unavailable`.
 - `solar_bonus_since` (kern 0.15.0): begin van de bonusregeling als dat niet het begin van de periode is; `null` = al voor de tabel bestond. Bonus is er alleen als de basis positief is (marktprijs, of marktprijs + opslag bij `market_plus_markup`).
@@ -69,6 +70,16 @@ points = price_points(belpex_prices, rates)
 ```
 
 Wallonië en Brussel volgen later in dezelfde structuur (gewest → netgebied → perioden).
+
+
+### Variabele contracten (BE, kern 0.17.0)
+
+Naast dynamische contracten kent de tabel voor België ook variabele contracten (`contracts.variable`): één prijs per kWh voor de hele maand, uit een formule op een maandindex.
+
+- energie = `factor` × index + `markup_import`; injectie = max(`export_min`, `factor_export` × index + `markup_export`).
+- De indexen staan in `countries.BE.indices`: maandgemiddelden van de EPEX day-ahead, gewogen met het afnameprofiel (`epex_rlp_month`) of het zonneprofiel (`epex_spp_month`). De werkelijke waarde van een maand is pas achteraf bekend; tot dan geldt de laatste schatting (`estimate: true`, bijvoorbeeld die van de VNR) en is `rates.index_estimate` waar.
+- `resolve_rates(..., country="BE", grid_area=..., contract="variable")`. Certificaten, nettarieven, heffingen, capaciteitstarief en btw zoals bij dynamisch. De prijs is elk kwartier gelijk; `PricePoint.market` is 0.
+- Eerste contract: Ecopower Groene Burgerstroom.
 
 ## Gebruiken in een afnemer
 

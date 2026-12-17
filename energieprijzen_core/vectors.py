@@ -42,6 +42,8 @@ BE_CASES = (
     ("eneco_be", {}, "fluvius_antwerpen"),
     ("engie_be", BE_USER_VALUES, "fluvius_west"),
 )
+# Since 0.17.0: Belgian variable contracts (monthly index): supplier, grid area.
+BE_VARIABLE_CASES = (("ecopower_groene_burgerstroom", "fluvius_west"),)
 # Yearly bonus cap reached (0.14.0): supplier, export already counted (kWh).
 BONUS_CAP_CASES = (("budget_thuis", 5000.0),)
 # Since 0.15.0: extra bonus arguments for price_points (money cap, battery).
@@ -77,9 +79,11 @@ def _r(x: float | None) -> float | None:
     return None if x is None else round(x, DECIMALS)
 
 
-def _compute(table, supplier, day, user, market, grid_area=None, bonus_used_kwh=None, bonus_args=None, options=()):
+def _compute(
+    table, supplier, day, user, market, grid_area=None, bonus_used_kwh=None, bonus_args=None, options=(), contract="dynamic"
+):
     if grid_area is not None:
-        rates = resolve_rates(table, supplier, day, user, country="BE", grid_area=grid_area)
+        rates = resolve_rates(table, supplier, day, user, country="BE", grid_area=grid_area, contract=contract)
         pts = price_points(market, rates, vector_daylight)
     else:
         rates = resolve_rates(table, supplier, day, user, options=options)
@@ -219,6 +223,20 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
         }
         for supplier, user, area in BE_CASES
         for day in VECTOR_DAYS
+    ] + [
+        {
+            "supplier": supplier,
+            "grid_area": area,
+            "contract": "variable",
+            "date": day.isoformat(),
+            "user_values": {},
+            "market": [
+                {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price} for m in market_day(day)
+            ],
+            "expected": _compute(table, supplier, day, {}, market_day(day), area, contract="variable"),
+        }
+        for supplier, area in BE_VARIABLE_CASES
+        for day in VECTOR_DAYS
     ]
     return {
         "format": 1,
@@ -274,8 +292,11 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
             MarketPrice(datetime.fromisoformat(m["start"]), datetime.fromisoformat(m["end"]), m["price"])
             for m in v["market"]
         ]
-        got = _compute(table, v["supplier"], date.fromisoformat(v["date"]), v["user_values"], market, v["grid_area"])
-        label = f"BE {v['supplier']} {v['grid_area']} {v['date']}"
+        contract = v.get("contract", "dynamic")
+        got = _compute(
+            table, v["supplier"], date.fromisoformat(v["date"]), v["user_values"], market, v["grid_area"], contract=contract
+        )
+        label = f"BE {v['supplier']} {v['grid_area']} {v['date']} {contract}"
         if len(got) != len(v["expected"]):
             errors.append(f"{label}: {len(got)} quarters, expected {len(v['expected'])}")
             continue

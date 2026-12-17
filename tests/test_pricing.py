@@ -58,7 +58,10 @@ def test_zonneplan_2027_export_vat(table):
     pts = price_points(quarters(0.10), rates, DAY_ALL)
     assert rates.saldering is False
     assert rates.energy_tax == pytest.approx(0.088)
-    assert pts[0].sell == pytest.approx(0.10 * 1.21 + 0.02 + 0.1 * 0.12, abs=SUM_TOLERANCE)
+    # Since 18-12-2026: Zonneplan pays no VAT on export from 2027 (own page,
+    # 27-10-2026); markup 0,0165 excl. btw, 10% bonus over (market + markup).
+    assert rates.export_vat is False and rates.export_vat_known is True
+    assert pts[0].sell == pytest.approx(0.10 + 0.0165 + 0.1 * 0.1165, abs=SUM_TOLERANCE)
     assert sell_in_saldo(pts[0], rates) is None
 
 
@@ -250,17 +253,32 @@ def test_missing_export_markup_with_bonus_on_markup(table):
 
 def test_user_values_are_excl_vat_also_with_export_vat(table):
     day_2027 = date(2027, 1, 5)
-    # Zonneplan 2027 pays VAT on export: table 0,02 incl. -> excl. 0,02/1,21
-    rates = resolve_rates(table, "zonneplan", day_2027)
-    assert rates.export_vat is True
-    assert rates.markup_export == pytest.approx(0.02 / 1.21)
+    # The user says the supplier pays VAT on export (0.18.0).
+    rates = resolve_rates(table, "energiedirect", day_2027, {"export_vat": True})
+    assert rates.export_vat is True and rates.export_vat_known is True
+    assert rates.markup_export == 0.0
     pts = price_points(quarters(0.10), rates, NIGHT_ALL)
-    assert pts[0].sell == pytest.approx(0.10 * 1.21 + 0.02, abs=SUM_TOLERANCE)
-    assert pts[0].sell_parts.markup == pytest.approx(0.02 / 1.21)
-    # a user value is excl. VAT: VAT is added on top
-    rates = resolve_rates(table, "zonneplan", day_2027, {"markup_export": 0.01})
+    assert pts[0].sell == pytest.approx(0.10 * 1.21, abs=SUM_TOLERANCE)
+    # a user markup is excl. VAT: VAT is added on top
+    rates = resolve_rates(table, "energiedirect", day_2027, {"markup_export": 0.01, "export_vat": True})
     pts = price_points(quarters(0.10), rates, NIGHT_ALL)
     assert pts[0].sell == pytest.approx((0.10 + 0.01) * 1.21, abs=SUM_TOLERANCE)
+
+
+def test_export_vat_known_and_user_override(table):
+    day_2027 = date(2027, 1, 5)
+    # Table says no VAT (Eneco); the user can override.
+    e = resolve_rates(table, "eneco", day_2027, {"markup_export": -0.02})
+    assert e.export_vat is False and e.export_vat_known is True
+    e2 = resolve_rates(table, "eneco", day_2027, {"markup_export": -0.02, "export_vat": True})
+    assert e2.export_vat is True
+    # Table is silent (Tibber): no VAT assumed, but not known.
+    tb = resolve_rates(table, "tibber", day_2027)
+    assert tb.export_vat is False and tb.export_vat_known is False
+    assert resolve_rates(table, "tibber", day_2027, {"export_vat": False}).export_vat_known is True
+    # A markup the table gives incl. VAT is converted only when VAT is paid on export.
+    z = resolve_rates(table, "delta_energie", day_2027, {"export_vat": True})
+    assert z.export_vat is True
 
 
 def test_vattenfall_and_powerpeers(table):
@@ -328,8 +346,10 @@ def test_energyzero_family(table):
     assert s.resolution_minutes == 60
     h = resolve_rates(table, "hegg_energy", DAY)
     assert h.markup_import == pytest.approx(0.022)
-    assert h.missing == ("markup_export",)
-    for supplier in ("sunergy", "solaredge_energie", "groenestroomlokaal"):
+    assert h.missing == () and h.markup_export == pytest.approx(-0.02242)
+    su = resolve_rates(table, "sunergy", DAY)
+    assert su.markup_import == pytest.approx(0.02242) and su.markup_export == pytest.approx(-0.02242)
+    for supplier in ("solaredge_energie", "groenestroomlokaal"):
         with pytest.raises(ValueMissing):
             resolve_rates(table, supplier, DAY)
 
@@ -364,3 +384,15 @@ def test_frank_quarter_variant_keeps_quarter_prices(table):
     assert len({round(p.buy, 9) for p in hour[:4]}) == 1
     assert quarter[0].buy < quarter[3].buy
     assert sum(p.buy for p in quarter[:4]) / 4 == pytest.approx(hour[0].buy, abs=SUM_TOLERANCE)
+
+
+def test_export_2027_round(table):
+    """Teruglevering vanaf 2027 uit eigen bronnen (ronde 18-12-2026)."""
+    jan = date(2027, 1, 15)
+    assert resolve_rates(table, "energiedirect", jan).markup_export == 0.0
+    assert "markup_export" in resolve_rates(table, "energiedirect", date(2026, 12, 15)).missing
+    assert resolve_rates(table, "nextenergy", jan).markup_export == 0.0
+    assert resolve_rates(table, "engie", jan, {"markup_import": 0.019}).markup_export == pytest.approx(-0.019)
+    assert resolve_rates(table, "frank_energie", jan).markup_export == pytest.approx(0.0182)
+    assert resolve_rates(table, "qurrent", jan, {"markup_import": 0.02}).markup_export == 0.0
+    assert resolve_rates(table, "innova_energie", jan, {"markup_import": 0.02}).markup_export == 0.0

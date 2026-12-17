@@ -59,7 +59,7 @@ def test_be_suppliers_are_be(table):
     assert len(be) >= 20
     assert "eneco_be" in be and "eneco" not in be
     for key, s in be.items():
-        assert s["contracts"]["dynamic"]["periods"], key
+        assert any(c["periods"] for c in s["contracts"].values()), key
 
 
 def test_be_supplier_never_with_nl_rules(table):

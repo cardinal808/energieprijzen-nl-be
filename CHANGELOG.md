@@ -1,5 +1,49 @@
 # Changelog
 
+## Kern 0.18.0 en tabel 2026-12-18 (btw over teruglevering)
+
+Kern:
+- `user_values["export_vat"]` (ja/nee): de gebruiker bepaalt of de aanbieder btw over teruglevering betaalt; gaat vóór de tabel.
+- `rates.export_vat_known`: onwaar als tabel en gebruiker niets zeggen (de kern rekent dan zonder btw). Geen nieuw tabelveld; `min_core` blijft 0.17.0.
+
+Tabel (alleen eigen bronnen; de bron staat in `export_rule`):
+- **Zonneplan 2027: geen btw over teruglevering.** Hun pagina over de terugleververgoeding (bewerkt 27-10-2026) zegt dat je vanaf 2027 de 'kale' prijs krijgt, exclusief btw en energiebelasting. Tot nu toe stond `export_vat` op waar. De opslag vanaf 2027 is daarom 0,0165 (excl. btw, zoals op de Zonnebonus-pagina) in plaats van 0,02.
+- Expliciet geen btw over teruglevering (2027): Eneco, Energiedirect, Greenchoice, Oxxio, Hegg Energy, Coolblue, easyEnergy (en DELTA, al zo).
+- Bij de overige aanbieders zegt de eigen site niets: `export_vat_known` is onwaar.
+
+## Tabel 2026-12-18 (teruglevering 2027, NL-ronde)
+
+Alle Nederlandse aanbieders zonder bedrag voor teruglevering nagelopen op hun eigen site (23). Ingevuld waar de aanbieder zelf een bedrag of regel noemt:
+
+| Aanbieder | Teruglevering (opslag op de marktprijs) | Bron |
+|---|---|---|
+| Energiedirect | 0 vanaf 1-1-2027 ("verkoopvergoeding € 0 per kWh") | pagina salderingsregeling 2027 |
+| NextEnergy | 0 vanaf 1-1-2027 ("geen terugleverkosten"), plus Zonnebonus | nextenergy.nl/2027 |
+| ENGIE | −1,9 ct (verkoopvergoeding) | pagina dynamisch met zonnepanelen |
+| Frank Energie (uur en kwartier) | +1,82 ct (positieve vergoeding, geen terugleverkosten) | kennisbank |
+| Hegg Energy | −2,242 ct (0 bij batterij- of V2G-sturing, nog geen optie in de tabel) | supportartikel tarieven |
+| Sunergy | −2,242 ct; inkoopvergoeding 2,242 ct (btw niet vermeld, als excl. aangenomen) | pagina dynamische energie |
+| Qurrent | 0 ("je krijgt de stroomprijs van dat moment") | pagina dynamisch |
+| Innova Energie | 0 vanaf 1-1-2027 ("geen terugleverkosten" bij dynamisch) | kennisbank energierekening 2027 |
+
+- Coolblue: geen bedrag, wel de regel vanaf 2027 (marktprijs + inkoopvergoeding); opmerking en bron bijgewerkt.
+- Nog leeg (geen bedrag op de eigen site): Eneco, Oxxio, Greenchoice, Vandebron, Pure Energie, Powerpeers, Samsam, Mega, SolarEdge Energie, Groenestroom Lokaal, Noord Energie, Energie VanOns, Groenpand. Vaak alleen in het persoonlijke aanbod of de contractbevestiging.
+## Kern 0.17.0 en tabel 2026-12-16 (variabele contracten in België)
+
+`min_core` is nu 0.17.0.
+
+Kern:
+- Variabele Belgische contracten: `resolve_rates(..., country="BE", grid_area=..., contract="variable")`. Eén prijs per kWh per maand: `factor` × maandindex + `markup_import`; injectie `factor_export` × maandindex + `markup_export`, met ondergrens `export_min`. `PricePoint.market` is 0.
+- Maandindexen in `countries.BE.indices` (`epex_rlp_month`, `epex_spp_month`), werkelijk of geschat (`estimate`). `be.index_value`; `rates.index_values` en `rates.index_estimate`.
+- Nieuwe periodevelden `index_import`, `index_export`, `export_min`.
+- Een aanbieder mag nu alleen een variabel contract hebben; de basiscontrole kijkt naar elk contract. Een dynamisch contract vragen bij zo'n aanbieder geeft `ValueMissing("contract:dynamic")`; `contract="variable"` in NL geeft een `ValueError`.
+- Testvectoren: Ecopower Groene Burgerstroom (Fluvius West) op beide vectordagen, met `contract: "variable"`.
+
+Tabel:
+- Nieuw: Ecopower Groene Burgerstroom (meetregime 1). Tot en met december 2026: 50% × 0,17 euro + 50% × EPEX RLP; injectie 50% × 0,02 + 50% × (0,9 × EPEX SPP − 0,01), nooit negatief; GSC + WKK 1,492 c€. Vanaf 1-1-2027 (inschatting-tariefkaart december 2026): 0,5 × A + 10,2 c€ incl. GSC/WKK; injectie 0,3 × B + 0,5 c€. Controle: november (0,2039 en 0,1084 euro/kWh) en de schatting voor 2027 (18,32 en 4,55 c€) komen exact uit de tabel.
+- Indexen: RLP en SPP van november 2026 (werkelijk) en de VNR-inschatting voor de komende 12 maanden (16,2402 en 13,5134 c€/kWh).
+- Ecopower Dynamische Burgerstroom: bron is de nieuwere kaart 1-11 t/m 31-12-2026 (bedragen gelijk; abonnement 5 euro/maand).
+
 ## Kern 0.16.0 en tabel 2026-12-11 (V16: opties per aanbieder; Frank Slim Terugleveren)
 
 `min_core` is nu 0.16.0.

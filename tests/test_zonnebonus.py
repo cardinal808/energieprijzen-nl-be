@@ -153,11 +153,11 @@ def test_zonneplan_calendar_year_cap(table):
 
 
 def test_zonneplan_bonus_when_market_plus_markup_positive(table):
-    """Bonus zolang marktprijs + € 0,02 positief is, ook bij een licht negatieve marktprijs."""
+    """Bonus zolang marktprijs + vergoeding (0,0165 vanaf 2027) positief is."""
     r = resolve_rates(table, "zonneplan", date(2027, 3, 1))
     sun = lambda _s: True
     p = price_points([hour(2027, 3, 1, 12, -0.01)], r, sun)[0]
-    assert p.sell_parts.bonus == pytest.approx(0.1 * (-0.01 + 0.02), abs=SUM_TOLERANCE)
+    assert p.sell_parts.bonus == pytest.approx(0.1 * (-0.01 + 0.0165), abs=SUM_TOLERANCE)
     q = price_points([hour(2027, 3, 1, 12, -0.03)], r, sun)[0]
     assert q.sell_parts.bonus == 0.0
 

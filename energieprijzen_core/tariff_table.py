@@ -113,9 +113,13 @@ def basic_errors(table: Any) -> list[str]:
         errors.append("suppliers: missing or empty")
     else:
         for sid, s in suppliers.items():
-            periods = ((s or {}).get("contracts") or {}).get("dynamic", {}).get("periods")
-            if not isinstance(periods, list) or not periods:
-                errors.append(f"suppliers/{sid}/contracts/dynamic/periods: missing or empty")
+            contracts = (s or {}).get("contracts") or {}
+            if not contracts:
+                errors.append(f"suppliers/{sid}/contracts: missing or empty")
+            for name, c in contracts.items():
+                periods = (c or {}).get("periods")
+                if not isinstance(periods, list) or not periods:
+                    errors.append(f"suppliers/{sid}/contracts/{name}/periods: missing or empty")
     return errors
 
 
