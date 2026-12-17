@@ -328,8 +328,10 @@ def test_energyzero_family(table):
     assert s.resolution_minutes == 60
     h = resolve_rates(table, "hegg_energy", DAY)
     assert h.markup_import == pytest.approx(0.022)
-    assert h.missing == ("markup_export",)
-    for supplier in ("sunergy", "solaredge_energie", "groenestroomlokaal"):
+    assert h.missing == () and h.markup_export == pytest.approx(-0.02242)
+    su = resolve_rates(table, "sunergy", DAY)
+    assert su.markup_import == pytest.approx(0.02242) and su.markup_export == pytest.approx(-0.02242)
+    for supplier in ("solaredge_energie", "groenestroomlokaal"):
         with pytest.raises(ValueMissing):
             resolve_rates(table, supplier, DAY)
 
@@ -364,3 +366,15 @@ def test_frank_quarter_variant_keeps_quarter_prices(table):
     assert len({round(p.buy, 9) for p in hour[:4]}) == 1
     assert quarter[0].buy < quarter[3].buy
     assert sum(p.buy for p in quarter[:4]) / 4 == pytest.approx(hour[0].buy, abs=SUM_TOLERANCE)
+
+
+def test_export_2027_round(table):
+    """Teruglevering vanaf 2027 uit eigen bronnen (ronde 18-12-2026)."""
+    jan = date(2027, 1, 15)
+    assert resolve_rates(table, "energiedirect", jan).markup_export == 0.0
+    assert "markup_export" in resolve_rates(table, "energiedirect", date(2026, 12, 15)).missing
+    assert resolve_rates(table, "nextenergy", jan).markup_export == 0.0
+    assert resolve_rates(table, "engie", jan, {"markup_import": 0.019}).markup_export == pytest.approx(-0.019)
+    assert resolve_rates(table, "frank_energie", jan).markup_export == pytest.approx(0.0182)
+    assert resolve_rates(table, "qurrent", jan, {"markup_import": 0.02}).markup_export == 0.0
+    assert resolve_rates(table, "innova_energie", jan, {"markup_import": 0.02}).markup_export == 0.0
