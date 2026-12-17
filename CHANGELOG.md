@@ -1,5 +1,23 @@
 # Changelog
 
+## Tabel 2026-12-18 (teruglevering 2027, NL-ronde)
+
+Alle Nederlandse aanbieders zonder bedrag voor teruglevering nagelopen op hun eigen site (23). Ingevuld waar de aanbieder zelf een bedrag of regel noemt:
+
+| Aanbieder | Teruglevering (opslag op de marktprijs) | Bron |
+|---|---|---|
+| Energiedirect | 0 vanaf 1-1-2027 ("verkoopvergoeding € 0 per kWh") | pagina salderingsregeling 2027 |
+| NextEnergy | 0 vanaf 1-1-2027 ("geen terugleverkosten"), plus Zonnebonus | nextenergy.nl/2027 |
+| ENGIE | −1,9 ct (verkoopvergoeding) | pagina dynamisch met zonnepanelen |
+| Frank Energie (uur en kwartier) | +1,82 ct (positieve vergoeding, geen terugleverkosten) | kennisbank |
+| Hegg Energy | −2,242 ct (0 bij batterij- of V2G-sturing, nog geen optie in de tabel) | supportartikel tarieven |
+| Sunergy | −2,242 ct; inkoopvergoeding 2,242 ct (btw niet vermeld, als excl. aangenomen) | pagina dynamische energie |
+| Qurrent | 0 ("je krijgt de stroomprijs van dat moment") | pagina dynamisch |
+| Innova Energie | 0 vanaf 1-1-2027 ("geen terugleverkosten" bij dynamisch) | kennisbank energierekening 2027 |
+
+- Coolblue: geen bedrag, wel de regel vanaf 2027 (marktprijs + inkoopvergoeding); opmerking en bron bijgewerkt.
+- Nog leeg (geen bedrag op de eigen site): Eneco, Oxxio, Greenchoice, Vandebron, Pure Energie, Powerpeers, Samsam, Mega, SolarEdge Energie, Groenestroom Lokaal, Noord Energie, Energie VanOns, Groenpand. Vaak alleen in het persoonlijke aanbod of de contractbevestiging.
+
 ## Kern 0.16.0 en tabel 2026-12-11 (V16: opties per aanbieder; Frank Slim Terugleveren)
 
 `min_core` is nu 0.16.0.
