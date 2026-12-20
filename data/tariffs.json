@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.17.0",
+  "min_core": "0.19.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1573,7 +1573,7 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": 0.01, "unit": "EUR/kWh", "source": "https://powerpeers.nl/dynamische-energie/energieprijzen-dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Pagina noemt inkoopvergoeding €0,01; prijswidget (incl. btw): all-in min marktprijs = 0,12085 = energiebelasting 0,11085 + 0,01" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://powerpeers.nl/dynamische-energie/terugleverkosten-en-dynamische-energie/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Marktprijs min 'een kleine verkoopvergoeding'; bedrag niet gepubliceerd" }
+              "markup_export": { "value": -0.01, "unit": "EUR/kWh", "source": "https://www.keuze.nl/energie/energieleveranciers/powerpeers", "checked": "2026-12-20", "verified": false, "source_incl_vat": false, "note": "INDICATIE (vergelijkingssites, niet door Powerpeers gepubliceerd): verkoopvergoeding 1,00 ct/kWh, ook over gesaldeerde kWh. Keuze.nl (€ 0,01000), Stroomstoringkaart ('nu 1 cent') en Zonnesom (stand 1-12-2026, € 0,01). Energievergelijk noemt 1,21 ct; dat is 1,00 ct met 21% btw, dus mogelijk wordt btw over de inhouding gerekend. Eigen pagina noemt 'een (kleine) verkoopvergoeding' zonder bedrag: https://powerpeers.nl/dynamische-energie/terugleverkosten-en-dynamische-energie/", "indicative": true, "indicative_sources": ["https://www.keuze.nl/energie/energieleveranciers/powerpeers", "https://www.stroomstoringkaart.nl/energie/terugleverkosten/powerpeers", "https://zonnesom.nl/terugleverkosten/powerpeers"] }
             }
           ]
         }
@@ -1626,7 +1626,7 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Geleverd door EnergyZero; bedrag niet op de eigen pagina" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Vast bedrag per teruggeleverde kWh (verkoopvergoeding); bedrag niet gepubliceerd" },
+              "markup_export": { "value": -0.0224, "unit": "EUR/kWh", "source": "https://www.energievergelijk.nl/dynamisch-energiecontract/zonnepanelen", "checked": "2026-12-20", "verified": false, "source_incl_vat": false, "note": "INDICATIE (vergelijkingssites, niet door Greenchoice gepubliceerd): verkoopvergoeding 2,24 ct/kWh. Energievergelijk (17-12-2026: 2,242 ct, levering via EnergyZero), Keuze.nl (19-06-2026: 2,24 ct) en Zonneplan-overzicht (13-11-2026: € 0,0224). Eigen pagina noemt een vast bedrag per teruggeleverde kWh zonder bedrag: https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/", "indicative": true, "indicative_sources": ["https://www.energievergelijk.nl/dynamisch-energiecontract/zonnepanelen", "https://www.keuze.nl/nieuws/zo-anders-gaan-dynamische-leveranciers-om-met-terugleveren-bij-zonnepanelen", "https://www.zonneplan.nl/energie/zonnepanelen/hoe-hoog-zijn-terugleverkosten"] },
               "export_vat": false,
               "export_rule": "Btw over teruglevering: nee (terugleververgoeding = marktprijs, exclusief btw en andere kosten; https://www.greenchoice.nl/stroom-en-gas/dynamisch-energiecontract/met-zonnepanelen/, 18-12-2026)."
             }
@@ -1662,7 +1662,7 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://vandebron.nl/energie/energiecontract/dynamisch", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "'Een kleine inkoopvergoeding'; bedrag niet gepubliceerd" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://vandebron.nl/energie/energiecontract/dynamisch/zonnepanelen", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Binnen saldeerplafond marktprijs incl. inkoopvergoeding; daarbuiten niet gepubliceerd" }
+              "markup_export": { "value": -0.0136, "unit": "EUR/kWh", "source": "https://www.energievergelijk.nl/dynamisch-energiecontract/zonnepanelen", "checked": "2026-12-20", "verified": false, "source_incl_vat": false, "note": "INDICATIE (vergelijkingssites, niet door Vandebron gepubliceerd): verkoopvergoeding 1,36 ct/kWh, ingehouden op de marktprijs. Energievergelijk (bijgewerkt 17-12-2026, 'marktprijs in 2027'), Keuze.nl (buiten saldering, 19-06-2026) en Zonneplan-overzicht (13-11-2026) noemen hetzelfde bedrag. Vanaf 2027 over alle teruglevering (Vandebron-blog salderen-dynamisch-contract). Eigen pagina: https://vandebron.nl/energie/energiecontract/dynamisch/zonnepanelen", "indicative": true, "indicative_sources": ["https://www.energievergelijk.nl/dynamisch-energiecontract/zonnepanelen", "https://www.keuze.nl/nieuws/zo-anders-gaan-dynamische-leveranciers-om-met-terugleveren-bij-zonnepanelen", "https://www.zonneplan.nl/energie/zonnepanelen/hoe-hoog-zijn-terugleverkosten"] }
             }
           ]
         }
@@ -1679,12 +1679,16 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/klantenservice/dynamische-tarieven", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Bedrag niet gepubliceerd" },
-              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Geen terugleverkosten; beursprijs voor teruglevering" }
+              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Geen terugleverkosten; beursprijs voor teruglevering" },
+              "export_min": 0.0,
+              "export_rule": "Terugleververgoeding = beursprijs per uur, nooit negatief: 'De terugleververgoeding mag vanaf 1 januari 2026 niet negatief zijn (in geval van een negatieve beursprijs).' (Productvoorwaarden Dynamisch Budget Thuis, 19 januari 2026, art. 12.1; kopie van het eigen document op https://www.gaslicht.com/userfiles/pdf/energie/budgetenergie/pakketten/pakket-voorwaarden/PV260505-BudgetEnergie-Productvoorwaarden-Dynamisch.pdf, gelezen 2026-12-20)"
             },
             {
               "from": "2027-01-01",
               "markup_import": { "value": null, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/klantenservice/dynamische-tarieven", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Bedrag niet gepubliceerd" },
               "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.budgetthuis.nl/energie/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Geen terugleverkosten; beursprijs voor teruglevering" },
+              "export_min": 0.0,
+              "export_rule": "Terugleververgoeding = beursprijs per uur, nooit negatief: 'De terugleververgoeding mag vanaf 1 januari 2026 niet negatief zijn (in geval van een negatieve beursprijs).' (Productvoorwaarden Dynamisch Budget Thuis, 19 januari 2026, art. 12.1; kopie van het eigen document op https://www.gaslicht.com/userfiles/pdf/energie/budgetenergie/pakketten/pakket-voorwaarden/PV260505-BudgetEnergie-Productvoorwaarden-Dynamisch.pdf, gelezen 2026-12-20)",
               "solar_bonus": { "value": 0.3, "unit": "ratio", "source": "https://www.budgetthuis.nl/docs/Actievoorwaarden_ZonneBonus.pdf", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Actievoorwaarden ZonneBonus (20 oktober 2026), vanaf 1-1-2027: 30% bovenop de beursprijs per kWh teruglevering binnen het tijdvak van de maand; geen bonus bij beursprijs <= 0; alleen dynamisch contract; verrekend op jaar- of eindnota" },
               "solar_bonus_base": "market",
               "solar_bonus_window": "monthly_hours",
@@ -1745,7 +1749,7 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": 0.01898, "unit": "EUR/kWh", "source": "https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Afgeleid uit de getoonde all-in uurprijzen op 1-12-2026 (gelijk aan Eneco: 0,44415 en 0,41504); ca. 0,0230 incl. btw" },
-              "markup_export": { "value": null, "unit": "EUR/kWh", "source": "https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/", "checked": "2026-12-01", "verified": false, "source_incl_vat": true, "note": "Inkoop- of verkoopvergoeding afhankelijk van de situatie; bedrag niet gepubliceerd" },
+              "markup_export": { "value": -0.0224, "unit": "EUR/kWh", "source": "https://www.keuze.nl/energie/energieleveranciers/oxxio", "checked": "2026-12-20", "verified": false, "source_incl_vat": false, "note": "INDICATIE (vergelijkingssites, niet door Oxxio gepubliceerd): verkoopvergoeding 2,24 ct/kWh. Keuze.nl leverancierspagina (€ 0,02237), Keuze.nl-overzicht (2,24 ct binnen en buiten saldering) en Energievergelijk (17-12-2026, 2,24 ct). Eigen pagina: inkoop- of verkoopvergoeding afhankelijk van de situatie, zonder bedrag: https://www.oxxio.nl/energiecontract-afsluiten/dynamisch-energiecontract/", "indicative": true, "indicative_sources": ["https://www.keuze.nl/energie/energieleveranciers/oxxio", "https://www.energievergelijk.nl/dynamisch-energiecontract/zonnepanelen", "https://www.keuze.nl/nieuws/welke-energieleverancier-rekent-geen-terugleverkosten"] },
               "export_vat": false,
               "export_rule": "Btw over teruglevering: nee (bij dynamisch het actuele uurtarief excl. btw; verkoopvergoeding incl. btw; https://www.oxxio.nl/klantenservice/terugleververgoeding/, 18-12-2026)."
             }

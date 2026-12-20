@@ -289,7 +289,10 @@ def test_vattenfall_and_powerpeers(table):
     assert pts[0].sell == pytest.approx(0.10, abs=SUM_TOLERANCE)
     p = resolve_rates(table, "powerpeers", DAY)
     assert p.resolution_minutes == 15
-    assert p.missing == ("markup_export",)
+    assert p.missing == ()
+    # 0.19.0: the export markup is an indication from comparison sites
+    assert p.estimated == ("markup_export",)
+    assert p.markup_export == pytest.approx(-0.01)
     # widget 1-12-2026: all-in minus market (both incl. VAT) = 0,12085
     pts = price_points(quarters(0.20419 / 1.21), p)
     assert pts[0].buy - 0.20419 == pytest.approx(0.12085, abs=2e-5)
@@ -323,7 +326,9 @@ def test_budget_zonnebonus_2027_with_cap(table):
     inside = price_points(quarters(*[0.30] * 4), r, NIGHT_ALL)
     assert inside[0].sell == pytest.approx(0.36, abs=SUM_TOLERANCE)
     neg = price_points(quarters(*[-0.01] * 4), r, DAY_ALL)
-    assert neg[0].sell == pytest.approx(-0.01, abs=SUM_TOLERANCE)
+    # 0.19.0: Budget Thuis never pays a negative export compensation (art. 12.1)
+    assert neg[0].sell == pytest.approx(0.0, abs=SUM_TOLERANCE)
+    assert r.export_min == 0.0
     # 2026: no bonus yet
     r26 = resolve_rates(table, "budget_thuis", DAY, {"markup_import": 0.02})
     assert r26.solar_bonus == 0.0

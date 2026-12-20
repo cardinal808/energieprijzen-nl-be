@@ -69,6 +69,15 @@ Choices (documented for review):
   e.g. ZEPHYR) always win and are all EUR/kWh **excl. VAT** (since 0.7.0):
   ``markup_import``, ``markup_export`` and ``markup_export_in_saldo``. The
   consumer may convert an amount incl. VAT with ``SupplierRates.vat_rate``.
+- Indications (since 0.19.0): a table value with ``indicative: true`` is an
+  amount named on comparison sites, not confirmed by the supplier. It is
+  used like any value, but its field is listed in ``rates.estimated`` so the
+  consumer can show a notice. A user value replaces it (and is not listed).
+- Export floor (since 0.19.0 for dynamic contracts): ``export_min`` is the
+  lowest export compensation per kWh excl. VAT (market + markup_export),
+  e.g. 0 when the supplier never charges for export at negative prices.
+  The markup in ``sell_parts`` is raised per quarter to reach the floor;
+  VAT on export and the bonus follow from the floored amount.
 """
 
 from __future__ import annotations
@@ -127,6 +136,9 @@ class SupplierRates:
     options_unavailable: tuple[str, ...] = ()  # asked for, not offered in this period
     # Since 0.18.0:
     export_vat_known: bool = True  # False: the table does not say whether VAT is paid on export
+    # Since 0.19.0:
+    estimated: tuple[str, ...] = ()  # fields whose table value is an indication (comparison sites)
+    export_min: float | None = None  # lowest export compensation per kWh excl. VAT, None = no floor
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -204,10 +216,18 @@ def resolve_rates(
         period = active_period(c["periods"], on) or {}
     period, applied, unavailable = _apply_options(period, options)
 
+    estimated: list[str] = []
+
+    def note_estimate(name: str, tv: dict[str, Any] | None) -> None:
+        if tv is not None and tv.get("indicative") and tv.get("value") is not None:
+            estimated.append(name)
+
     def field(name: str) -> tuple[float, dict[str, Any] | None]:
         tv = period.get(name)
         value = resolve(name, tv, user.get(name))
-        return value, (tv if user.get(name) is None else None)
+        used = tv if user.get(name) is None else None
+        note_estimate(name, used)
+        return value, used
 
     mi, mi_tv = field("markup_import")
     if mi_tv is not None:
@@ -245,6 +265,7 @@ def resolve_rates(
             float(ms_tv["value"]), source_incl_vat=ms_tv["source_incl_vat"], vat_rate=vat
         )
         meta.append(_meta(ms_tv))
+        note_estimate("markup_export_in_saldo", ms_tv)
     else:
         markup_export_in_saldo = markup_import
 
@@ -253,6 +274,7 @@ def resolve_rates(
     if bonus_tv is not None and bonus_tv.get("value") is not None:
         solar_bonus = float(bonus_tv["value"])
         meta.append(_meta(bonus_tv))
+        note_estimate("solar_bonus", bonus_tv)
     max_tv = period.get("solar_bonus_max")
     solar_bonus_max: float | None = None
     if solar_bonus and max_tv is not None and max_tv.get("value") is not None:
@@ -306,6 +328,8 @@ def resolve_rates(
         export_vat_known=export_vat_known,
         options=applied,
         options_unavailable=unavailable,
+        estimated=tuple(estimated),
+        export_min=float(period["export_min"]) if period.get("export_min") is not None else None,
     )
 
 
@@ -495,6 +519,9 @@ def price_points(
             vat_rate=rates.vat_rate,
         )
         me = rates.markup_export
+        floor = getattr(rates, "export_min", None)
+        if me is not None and floor is not None:
+            me = max(me, floor - market)  # 0.19.0: export compensation never below the floor
         if me is None:
             export_vat = 0.0
         else:
@@ -522,7 +549,7 @@ def price_points(
             sell_parts = (
                 None
                 if rates.markup_export is None or b is None
-                else SellParts(markup=rates.markup_export, vat=export_vat, bonus=b)
+                else SellParts(markup=me, vat=export_vat, bonus=b)
             )
             points.append(PricePoint(cursor, cursor + QUARTER, market, buy_parts, sell_parts))
             cursor += QUARTER

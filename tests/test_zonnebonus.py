@@ -75,7 +75,8 @@ def test_examples_from_conditions(rates):
     for price, bonus in ((0.10, 0.03), (0.25, 0.06), (0.20, 0.06), (0.0, 0.0), (-0.05, 0.0)):
         pts = price_points([hour(2027, 1, 5, 12, price)], rates)
         assert pts[0].sell_parts.bonus == pytest.approx(bonus, abs=SUM_TOLERANCE)
-        assert pts[0].sell == pytest.approx(price + bonus, abs=SUM_TOLERANCE)
+        # export compensation never below 0 at Budget Thuis (export_min, 0.19.0)
+        assert pts[0].sell == pytest.approx(max(price, 0.0) + bonus, abs=SUM_TOLERANCE)
 
 
 def test_no_daylight_callback_needed_and_outside_window(rates):
