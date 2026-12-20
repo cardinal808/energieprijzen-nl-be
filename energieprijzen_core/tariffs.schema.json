@@ -51,6 +51,23 @@
         "energy_tax": { "type": "array", "items": { "$ref": "#/$defs/datedValue" } },
         "levies": { "type": "array", "items": { "$ref": "#/$defs/datedValue" }, "x-since": "0.12.0", "description": "Federal levies per kWh (BE: bijzondere accijns incl. the former energiebijdrage), EUR/kWh, schijf 1" },
         "energy_tax_reduction_per_day": { "type": "array", "items": { "$ref": "#/$defs/datedValue" } },
+        "indices": {
+          "type": "object", "x-since": "0.17.0",
+          "description": "Monthly price indices for variable contracts (BE), e.g. epex_rlp_month, epex_spp_month: EUR/kWh, per month, actual or estimate",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["from", "value"],
+              "additionalProperties": false,
+              "properties": {
+                "from": { "$ref": "#/$defs/date" },
+                "value": { "$ref": "#/$defs/tariffValue" },
+                "estimate": { "type": "boolean" }
+              }
+            }
+          }
+        },
         "saldering_until": { "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
         "regions": {
           "type": "object",
@@ -155,7 +172,7 @@
         "checked": { "type": "string", "format": "date" },
         "fields": {
           "type": "object",
-          "propertyNames": { "enum": ["markup_import", "markup_export", "markup_export_in_saldo", "factor", "factor_export", "certificates_kwh", "fixed_per_day", "solar_bonus", "solar_bonus_base", "solar_bonus_max", "solar_bonus_window", "solar_bonus_hours", "solar_bonus_kwh_year", "solar_bonus_year", "solar_bonus_battery", "solar_bonus_eur_year", "solar_bonus_since", "solar_bonus_battery_household", "export_vat", "export_rule", "rounding", "solar_bonus_vat"] }
+          "propertyNames": { "enum": ["markup_import", "markup_export", "markup_export_in_saldo", "factor", "factor_export", "certificates_kwh", "fixed_per_day", "solar_bonus", "solar_bonus_base", "solar_bonus_max", "solar_bonus_window", "solar_bonus_hours", "solar_bonus_kwh_year", "solar_bonus_year", "solar_bonus_battery", "solar_bonus_eur_year", "solar_bonus_since", "solar_bonus_battery_household", "export_vat", "export_rule", "rounding", "solar_bonus_vat", "index_import", "index_export", "export_min"] }
         }
       }
     },
@@ -170,6 +187,12 @@
         "markup_export_in_saldo": { "$ref": "#/$defs/tariffValue", "x-since": "0.5.0" },
         "factor": { "$ref": "#/$defs/tariffValue" },
         "factor_export": { "$ref": "#/$defs/tariffValue", "x-since": "0.12.0" },
+        "index_import": { "type": "string", "x-since": "0.17.0",
+          "description": "Variable contract (BE): monthly index the import formula uses (countries.BE.indices)" },
+        "index_export": { "type": "string", "x-since": "0.17.0",
+          "description": "Variable contract (BE): monthly index of the injection formula; default index_import" },
+        "export_min": { "type": "number", "x-since": "0.17.0",
+          "description": "Lowest injection price per kWh (EUR, e.g. 0: never negative)" },
         "certificates_kwh": { "$ref": "#/$defs/tariffValue", "x-since": "0.13.0", "description": "BE: bijdrage groene stroom en WKK per kWh afname, charged by the supplier" },
         "fixed_per_day": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus": { "$ref": "#/$defs/tariffValue" },
