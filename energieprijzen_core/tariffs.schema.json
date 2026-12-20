@@ -40,8 +40,15 @@
         "checked": { "$ref": "#/$defs/date" },
         "verified": { "type": "boolean" },
         "source_incl_vat": { "type": "boolean" },
-        "note": { "type": "string" }
-      }
+        "note": { "type": "string" },
+        "indicative": { "type": "boolean", "x-since": "0.19.0",
+          "description": "true = indicatie: bedrag genoemd door minstens twee vergelijkingssites, niet door de aanbieder zelf bevestigd. verified is dan false." },
+        "indicative_sources": { "type": "array", "x-since": "0.19.0", "minItems": 2,
+          "items": { "type": "string" },
+          "description": "De vergelijkingssites (URL) die dit bedrag noemen; bij estimate true verplicht." }
+      },
+      "if": { "properties": { "indicative": { "const": true } }, "required": ["indicative"] },
+      "then": { "required": ["indicative_sources"], "properties": { "verified": { "const": false } } }
     },
     "country": {
       "type": "object",
@@ -192,7 +199,7 @@
         "index_export": { "type": "string", "x-since": "0.17.0",
           "description": "Variable contract (BE): monthly index of the injection formula; default index_import" },
         "export_min": { "type": "number", "x-since": "0.17.0",
-          "description": "Lowest injection price per kWh (EUR, e.g. 0: never negative)" },
+          "description": "Lowest export compensation per kWh excl. VAT (EUR, e.g. 0: never negative). BE variable since 0.17.0; dynamic contracts (NL and BE, per quarter) since 0.19.0." },
         "certificates_kwh": { "$ref": "#/$defs/tariffValue", "x-since": "0.13.0", "description": "BE: bijdrage groene stroom en WKK per kWh afname, charged by the supplier" },
         "fixed_per_day": { "$ref": "#/$defs/tariffValue" },
         "solar_bonus": { "$ref": "#/$defs/tariffValue" },

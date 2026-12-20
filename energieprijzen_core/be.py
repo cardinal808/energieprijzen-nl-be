@@ -85,6 +85,9 @@ class BeRates:
     contract: str = "dynamic"  # "dynamic" | "variable"
     index_values: tuple[tuple[str, float, bool], ...] = ()  # (index, value, estimate)
     index_estimate: bool = False  # True if an index value is an estimate
+    # Since 0.19.0:
+    estimated: tuple[str, ...] = ()  # fields whose table value is an indication (comparison sites)
+    export_min: float | None = None  # dynamic: lowest injection price per kWh, None = no floor
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -184,12 +187,16 @@ def resolve_be_rates(
     elif contract != "dynamic":
         raise ValueMissing(f"contract:{contract}")
 
+    estimated: list[str] = []
+
     def field(name: str, *, convert: bool) -> float:
         if user.get(name) is not None:
             return float(user[name])  # excl. VAT
         tv = period.get(name)
         value = _value(tv, name)
         meta.append(_meta(tv))  # type: ignore[arg-type]
+        if tv.get("indicative"):  # type: ignore[union-attr]
+            estimated.append(name)
         if convert:
             value = to_excl_vat(value, source_incl_vat=tv["source_incl_vat"], vat_rate=vat)  # type: ignore[index]
         return value
@@ -257,6 +264,12 @@ def resolve_be_rates(
         contract=contract,
         index_values=tuple(index_values),
         index_estimate=any(e for _, _, e in index_values),
+        estimated=tuple(estimated),
+        export_min=(
+            float(period["export_min"])
+            if contract == "dynamic" and period.get("export_min") is not None
+            else None
+        ),
     )
 
 
@@ -288,11 +301,10 @@ def be_price_points(prices: list[MarketPrice], rates: BeRates) -> list[PricePoin
         levies = rates.levies + rates.certificates
         excl = m + markup + rates.network + levies
         buy_parts = BuyParts(markup=markup, network=rates.network, levies=levies, vat=excl * rates.vat_rate)
-        sell_parts = (
-            None
-            if rates.markup_export is None
-            else SellParts(markup=(rates.factor_export - 1.0) * m + rates.markup_export)
-        )
+        sell_markup = None if rates.markup_export is None else (rates.factor_export - 1.0) * m + rates.markup_export
+        if sell_markup is not None and rates.export_min is not None:
+            sell_markup = max(sell_markup, rates.export_min - m)  # 0.19.0: floor per quarter
+        sell_parts = None if sell_markup is None else SellParts(markup=sell_markup)
         cursor = mp.start
         while cursor < mp.end:
             points.append(PricePoint(cursor, cursor + QUARTER, m, buy_parts, sell_parts))

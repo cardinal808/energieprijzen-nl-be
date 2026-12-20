@@ -122,6 +122,11 @@ def _compute_fixed(
     ]
 
 
+def _estimated(table, supplier, day, user, options=()) -> list[str]:
+    """Fields resting on an indication from comparison sites (0.19.0)."""
+    return list(resolve_rates(table, supplier, day, user, options=options).estimated)
+
+
 def _grid(market: list[MarketPrice]) -> list[dict[str, str]]:
     return [{"start": m.start.isoformat(), "end": m.end.isoformat()} for m in market]
 
@@ -146,6 +151,7 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
                     "supplier": supplier,
                     "date": day.isoformat(),
                     "user_values": user,
+                    "estimated": _estimated(table, supplier, day, user),
                     "market": [
                         {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price}
                         for m in market
@@ -277,6 +283,10 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
         label = f"{v['supplier']} {v['date']}" + ("" if used is None else f" (bonus_used_kwh={used})")
         label += "" if not args else f" {args}"
         label += "" if not opts else f" options={list(opts)}"
+        if "estimated" in v:  # since 0.19.0
+            est = _estimated(table, v["supplier"], day, v["user_values"], opts)
+            if est != v["estimated"]:
+                errors.append(f"{label} estimated: {est} != {v['estimated']}")
         if len(got) != len(v["expected"]):
             errors.append(f"{label}: {len(got)} quarters, expected {len(v['expected'])}")
             continue

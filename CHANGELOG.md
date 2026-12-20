@@ -1,5 +1,55 @@
 # Changelog
 
+## Kern 0.19.0 en tabel 2026-12-20 (indicaties en ondergrens teruglevering)
+
+Kern:
+- **Indicaties:** een tabelwaarde met `indicative: true` (en minstens twee `indicative_sources`) is een bedrag van vergelijkingssites, niet van de aanbieder. De kern rekent ermee en zet het veld in `rates.estimated` (NL en BE). Een eigen bedrag van de gebruiker vervangt het. Het schema eist `verified: false` en de bronnen. De testvectoren hebben per geval `estimated`; `check_vectors` controleert het.
+- **Ondergrens teruglevering voor dynamische contracten:** `export_min` (bestond sinds 0.17.0 alleen voor BE variabel) werkt nu per kwartier in NL en BE dynamisch: markt + opslag teruglevering komt niet onder de grens. Staat in `rates.export_min`.
+- `min_core` wordt 0.19.0: een oudere kern zou indicaties als gewone bedragen gebruiken en de ondergrens negeren.
+- Bronnencontrole: indicaties worden niet gevolgd (vergelijkingssites zijn geen bron).
+
+Tabel:
+- Budget Thuis: `export_min` 0 (2026 en 2027). Productvoorwaarden Dynamisch (19 januari 2026), art. 12.1: "De terugleververgoeding mag vanaf 1 januari 2026 niet negatief zijn (in geval van een negatieve beursprijs)." Bron in `export_rule`.
+- Indicaties voor de verkoopvergoeding (opslag teruglevering), alleen waar minstens twee vergelijkingssites hetzelfde bedrag noemen en geen gevonden site iets anders zegt:
+
+| Aanbieder | Indicatie | Sites |
+|---|---|---|
+| Vandebron | −1,36 ct | Energievergelijk, Keuze.nl, Zonneplan-overzicht |
+| Greenchoice | −2,24 ct | Energievergelijk, Keuze.nl, Zonneplan-overzicht |
+| Oxxio | −2,24 ct | Keuze.nl (2×), Energievergelijk |
+| Powerpeers | −1,00 ct | Keuze.nl, Stroomstoringkaart, Zonnesom (Energievergelijk: 1,21 ct = 1,00 met btw) |
+
+- Niet ingevuld omdat de sites elkaar tegenspreken: Eneco (2,24 tegenover 2,92 ct), Pure Energie (1,45 / 1,99 / 3,07 ct), Mega (2,50 tegenover 3,03 ct), Noord Energie (1,94 tegenover 1,815 ct), Coolblue (0 tegenover 2,00 ct); inkoopvergoeding Budget Thuis (1,68 tegenover 1,79 ct), Vandebron (2,0 / 2,21 / 2,571 ct) en Pure Energie (1,80 tegenover 1,99 ct). Slechts één site: ENGIE en Innova (inkoop), Samsam (teruglevering).
+- België: geen indicaties (de tariefkaarten zijn van de aanbieders zelf; ontbrekende velden blijven open).
+
+## Kern 0.18.0 en tabel 2026-12-18 (btw over teruglevering)
+
+Kern:
+- `user_values["export_vat"]` (ja/nee): de gebruiker bepaalt of de aanbieder btw over teruglevering betaalt; gaat vóór de tabel.
+- `rates.export_vat_known`: onwaar als tabel en gebruiker niets zeggen (de kern rekent dan zonder btw). Geen nieuw tabelveld; `min_core` blijft 0.17.0.
+
+Tabel (alleen eigen bronnen; de bron staat in `export_rule`):
+- **Zonneplan 2027: geen btw over teruglevering.** Hun pagina over de terugleververgoeding (bewerkt 27-10-2026) zegt dat je vanaf 2027 de 'kale' prijs krijgt, exclusief btw en energiebelasting. Tot nu toe stond `export_vat` op waar. De opslag vanaf 2027 is daarom 0,0165 (excl. btw, zoals op de Zonnebonus-pagina) in plaats van 0,02.
+- Expliciet geen btw over teruglevering (2027): Eneco, Energiedirect, Greenchoice, Oxxio, Hegg Energy, Coolblue, easyEnergy (en DELTA, al zo).
+- Bij de overige aanbieders zegt de eigen site niets: `export_vat_known` is onwaar.
+
+## Tabel 2026-12-18 (teruglevering 2027, NL-ronde)
+
+Alle Nederlandse aanbieders zonder bedrag voor teruglevering nagelopen op hun eigen site (23). Ingevuld waar de aanbieder zelf een bedrag of regel noemt:
+
+| Aanbieder | Teruglevering (opslag op de marktprijs) | Bron |
+|---|---|---|
+| Energiedirect | 0 vanaf 1-1-2027 ("verkoopvergoeding € 0 per kWh") | pagina salderingsregeling 2027 |
+| NextEnergy | 0 vanaf 1-1-2027 ("geen terugleverkosten"), plus Zonnebonus | nextenergy.nl/2027 |
+| ENGIE | −1,9 ct (verkoopvergoeding) | pagina dynamisch met zonnepanelen |
+| Frank Energie (uur en kwartier) | +1,82 ct (positieve vergoeding, geen terugleverkosten) | kennisbank |
+| Hegg Energy | −2,242 ct (0 bij batterij- of V2G-sturing, nog geen optie in de tabel) | supportartikel tarieven |
+| Sunergy | −2,242 ct; inkoopvergoeding 2,242 ct (btw niet vermeld, als excl. aangenomen) | pagina dynamische energie |
+| Qurrent | 0 ("je krijgt de stroomprijs van dat moment") | pagina dynamisch |
+| Innova Energie | 0 vanaf 1-1-2027 ("geen terugleverkosten" bij dynamisch) | kennisbank energierekening 2027 |
+
+- Coolblue: geen bedrag, wel de regel vanaf 2027 (marktprijs + inkoopvergoeding); opmerking en bron bijgewerkt.
+- Nog leeg (geen bedrag op de eigen site): Eneco, Oxxio, Greenchoice, Vandebron, Pure Energie, Powerpeers, Samsam, Mega, SolarEdge Energie, Groenestroom Lokaal, Noord Energie, Energie VanOns, Groenpand. Vaak alleen in het persoonlijke aanbod of de contractbevestiging.
 ## Kern 0.17.0 en tabel 2026-12-16 (variabele contracten in België)
 
 `min_core` is nu 0.17.0.
