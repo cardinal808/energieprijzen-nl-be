@@ -1,5 +1,10 @@
 # Changelog
 
+## Tabel 2026-12-24 (controle lege velden)
+
+- TotalEnergies myDynamic: `certificates_kwh` 0. Voetnoot 0 op de eigen tariefkaart (december 2026) zegt dat de tariefformule de Bijdrage Groene Energie (1,57 c€/kWh) al bevat; apart optellen zou dubbel tellen.
+- Verder niets nieuws: geen eigen bedragen gevonden bij de overige lege velden; nog geen tariefkaarten voor januari 2027 bij TotalEnergies, Ecofix en Mega (BE); Servolt nog steeds alleen in het voorstel. De vergelijkingssites spreken elkaar nog steeds tegen over de inkoopvergoeding van Budget Thuis (1,68 tegenover 1,79 ct).
+
 ## Kern 0.19.0 en tabel 2026-12-20 (indicaties en ondergrens teruglevering)
 
 Kern:
