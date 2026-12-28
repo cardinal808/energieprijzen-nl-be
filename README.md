@@ -84,6 +84,21 @@ Naast dynamische contracten kent de tabel voor België ook variabele contracten 
 - `resolve_rates(..., country="BE", grid_area=..., contract="variable")`. Certificaten, nettarieven, heffingen, capaciteitstarief en btw zoals bij dynamisch. De prijs is elk kwartier gelijk; `PricePoint.market` is 0.
 - Eerste contract: Ecopower Groene Burgerstroom.
 
+### Eigen contract (BE): vaste afnameprijs, injectie op Belpex
+
+Staat het contract van de gebruiker niet in de tabel, bijvoorbeeld een vaste energieprijs voor afname met een variabele injectieprijs, dan vult de gebruiker alle bedragen van de leverancier zelf in (excl. 6% btw). Elke Vlaamse leverancier uit de tabel dient dan alleen als drager; netkosten, heffingen en capaciteitstarief komen gewoon per netgebied uit de tabel.
+
+| Veld | Vaste afnameprijs | Voorbeeld |
+|---|---|---|
+| `factor` | 0 | 0 |
+| `markup_import` | vaste energieprijs per kWh | 0,12 |
+| `certificates_kwh` | bijdrage groene stroom en WKK (0 als die al in de energieprijs zit) | 0,015 |
+| `fixed_per_day` | vaste vergoeding per jaar / 365 | 60 / 365 |
+| `factor_export` | factor op Belpex uit de injectieformule | 0,98 |
+| `markup_export` | vast deel van de injectieformule (negatief = inhouding) | −0,015 |
+
+Dan is `buy` elk kwartier gelijk, en volgt `sell` de Belpex-prijs. De drager mag zelf geen `export_min` hebben, want die is geen gebruikerswaarde (Eneco, ENGIE, TotalEnergies en Bolt hebben er geen). Werkt vanaf kern 0.13.0. Een injectie per maand op een index (zoals SPP) kan zo nog niet; daarvoor is een variabel contract in de tabel nodig (zie hierboven). Zie `tests/test_be_fixed_import.py`.
+
 ## Gebruiken in een afnemer
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
