@@ -57,7 +57,7 @@ def test_zonneplan_2027_export_vat(table):
     rates = resolve_rates(table, "zonneplan", date(2027, 1, 5))
     pts = price_points(quarters(0.10), rates, DAY_ALL)
     assert rates.saldering is False
-    assert rates.energy_tax == pytest.approx(0.088)
+    assert rates.energy_tax == pytest.approx(0.08802)
     # Since 18-12-2026: Zonneplan pays no VAT on export from 2027 (own page,
     # 27-10-2026); markup 0,0165 excl. btw, 10% bonus over (market + markup).
     assert rates.export_vat is False and rates.export_vat_known is True
@@ -195,7 +195,7 @@ def test_saldo_own_markup_within_netting(table):
 
 def test_saldo_markup_from_table(table):
     t = json.loads(json.dumps(table))
-    period = t["suppliers"]["anwb_energie"]["contracts"]["dynamic"]["periods"][-1]
+    period = t["suppliers"]["anwb_energie"]["contracts"]["dynamic"]["periods"][0]  # the 2026 period (DAY is in 2026)
     period["markup_export_in_saldo"] = {
         "value": -0.01, "unit": "EUR/kWh", "source": "test", "checked": "2026-11-30",
         "verified": False, "source_incl_vat": False,

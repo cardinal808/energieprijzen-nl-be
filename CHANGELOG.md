@@ -1,5 +1,13 @@
 # Changelog
 
+## Tabel 2026-12-28 (jaarwisseling 2027)
+
+- **Energiebelasting 2027 definitief:** € 0,08802 per kWh excl. btw (was 0,0880 afgerond uit de fiscale sleuteltabel). De Eerste Kamer nam het pakket Belastingplan 2027 aan op 15 december 2026; bedrag uit 'Belangrijkste wijzigingen belastingen 2027' van het ministerie van Financiën (tabel 8). De tabel van de Belastingdienst noemt 2027 nog niet.
+- **ANWB Energie per 1 januari 2027:** inkoopkosten € 0,017 per kWh voor aansluitingen met teruglevering (standaard) en € 0,015 zonder teruglevering (optie `zonder_teruglevering`). Teruglevering: marktprijs van dat moment, geen terugleverkosten. Nieuwe pagina-URL.
+- **Hegg Energy:** het helpcenter met de tarieven per variant is gesloten. De verkoopvergoeding (€ 0,02242) blijft voorlopig staan; eigen pagina's noemen vanaf 2027 alleen "een terugleververgoeding ter hoogte van de beursprijs". Zie de notitie bij het bedrag.
+- **Wase Wind 2027:** de tarievenpagina 2027 (vol dynamisch) als bron bij de injectie; de controle-uitkomst (7,8778 c€ bij 93,78 €/MWh) klopt met de tabel.
+- Bronnencontrole 28-12: verder alleen actuele prijzen op de pagina's (ter info). Nog geen januarikaarten bij de Belgische leveranciers.
+
 ## Documentatie 2026-12-28 (eigen contract BE)
 
 - README: hoe een gebruiker met een eigen Belgisch contract (vaste afnameprijs, injectie op Belpex) rekent met eigen bedragen: `factor` 0, `markup_import` = vaste prijs, plus `factor_export`/`markup_export` uit de injectieformule. Geen kernwijziging (werkt vanaf kern 0.13.0); tests in `tests/test_be_fixed_import.py`.
