@@ -284,3 +284,16 @@ def test_frank_kwartier_has_same_option(table):
     a = available_options(table, "frank_energie", date(2027, 1, 5))
     b = available_options(table, "frank_energie_kwartier", date(2027, 1, 5))
     assert a == b
+
+
+def test_anwb_2027_markup_with_and_without_export(table):
+    """ANWB lowers the purchase costs per 1-1-2027: 0,017 with export, 0,015 without (option)."""
+    day = date(2027, 1, 10)
+    r = resolve_rates(table, "anwb_energie", day)
+    assert r.markup_import == pytest.approx(0.017 / 1.21)
+    assert r.markup_export == 0.0
+    assert [o["id"] for o in available_options(table, "anwb_energie", day)] == ["zonder_teruglevering"]
+    r = resolve_rates(table, "anwb_energie", day, options=["zonder_teruglevering"])
+    assert r.markup_import == pytest.approx(0.015 / 1.21)
+    old = resolve_rates(table, "anwb_energie", date(2026, 12, 20))
+    assert old.markup_import == pytest.approx(0.018 / 1.21)

@@ -17,7 +17,7 @@ from energieprijzen_core.tariff_table import load_table
 from energieprijzen_core.vectors import build_vectors, check_vectors
 
 UTC = timezone.utc
-EB26, EB27, VAT = 0.09161, 0.088, 0.21
+EB26, EB27, VAT = 0.09161, 0.08802, 0.21
 DAY = date(2026, 12, 1)  # Tuesday
 NOON = datetime(2026, 12, 1, 11, 0, tzinfo=UTC)  # 12:00 local
 NIGHT = datetime(2026, 12, 1, 23, 0, tzinfo=UTC)  # 00:00 local Wednesday

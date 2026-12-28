@@ -34,13 +34,13 @@
         {
           "from": "2027-01-01",
           "tariff": {
-            "value": 0.088,
+            "value": 0.08802,
             "unit": "EUR/kWh",
-            "source": "https://www.rijksfinancien.nl/sites/default/files/bestanden/belastingplan-2027/pakket-belastingplan-2027/Fiscale-sleuteltabel-2027-incl-correctie-tarieven-energiebelasting-zelfstandigenaftrek.pdf",
-            "checked": "2026-11-30",
+            "source": "https://open.overheid.nl/overheid/openbaarmakingen/api/v0/attachment/069a9693-c0ec-4c94-ac6e-249532632171",
+            "checked": "2026-12-28",
             "verified": false,
             "source_incl_vat": false,
-            "note": "Belastingplan 2027, nog niet definitief; afgerond op 8,80 cent. Vervangen door het tarief van de Belastingdienst zodra dat er staat."
+            "note": "Definitief: Eerste Kamer nam het pakket Belastingplan 2027 aan op 15-12-2026. Ministerie van Financiën, 'Belangrijkste wijzigingen belastingen 2027', tabel 8: 0-2.900 en 2.900-10.000 kWh € 0,08802 excl. btw (was 8,80 ct afgerond uit de fiscale sleuteltabel). Belastingdienst-tabel noemt 2027 nog niet."
           }
         }
       ],
@@ -1257,6 +1257,47 @@
                 "note": "Geen terugleverkosten: kale marktprijs buiten saldering"
               },
               "export_rule": "Binnen saldo zelfde tarief; daarbuiten kale marktprijs."
+            },
+            {
+              "from": "2027-01-01",
+              "markup_import": {
+                "value": 0.017,
+                "unit": "EUR/kWh",
+                "source": "https://www.anwb.nl/energie/voordelen-anwb-energie",
+                "checked": "2026-12-28",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "Met teruglevering (standaard; zonder teruglevering: optie zonder_teruglevering). Pagina: 'Per 1 januari 2027 verlagen wij onze inkoopkosten per kWh naar € 0,015 voor aansluitingen zonder teruglevering en € 0,017 voor aansluitingen mét teruglevering.' Zelfde grondslag als de € 0,018 van 2026 (als incl. btw gelezen)."
+              },
+              "markup_export": {
+                "value": 0.0,
+                "unit": "EUR/kWh",
+                "source": "https://www.anwb.nl/energie/voordelen-anwb-energie",
+                "checked": "2026-12-28",
+                "verified": false,
+                "source_incl_vat": true,
+                "note": "'Bij ANWB Energie betaal je bovendien geen aparte terugleverkosten. Voor stroom die je teruglevert, krijg je de marktprijs van dat moment. Die kan positief, nul of negatief zijn.'"
+              },
+              "export_rule": "Vanaf 2027 de marktprijs van dat moment, ook negatief; geen terugleverkosten.",
+              "options": {
+                "zonder_teruglevering": {
+                  "label": "Geen teruglevering",
+                  "description": "Aansluiting zonder teruglevering (geen zonnepanelen of andere opwek): lagere inkoopkosten.",
+                  "source": "https://www.anwb.nl/energie/voordelen-anwb-energie",
+                  "checked": "2026-12-28",
+                  "fields": {
+                    "markup_import": {
+                      "value": 0.015,
+                      "unit": "EUR/kWh",
+                      "source": "https://www.anwb.nl/energie/voordelen-anwb-energie",
+                      "checked": "2026-12-28",
+                      "verified": false,
+                      "source_incl_vat": true,
+                      "note": "Pagina: 'Per 1 januari 2027 verlagen wij onze inkoopkosten per kWh naar € 0,015 voor aansluitingen zonder teruglevering en € 0,017 voor aansluitingen mét teruglevering.' Zelfde grondslag als de € 0,018 van 2026 (als incl. btw gelezen)."
+                    }
+                  }
+                }
+              }
             }
           ]
         }
@@ -1802,7 +1843,7 @@
             {
               "from": "2026-12-01",
               "markup_import": { "value": 0.022, "unit": "EUR/kWh", "source": "https://hegg.energy/dynamisch-energiecontract", "checked": "2026-12-01", "verified": false, "source_incl_vat": false, "note": "Inkoopvergoeding €0,022/kWh; staat naast energiebelasting €0,092 (= excl. btw). Met Hegg Intelligence-sturing €0,017 (optie, zie V16)" },
-              "markup_export": { "value": -0.02242, "unit": "EUR/kWh", "source": "https://support.hegg.energy/hc/nl/articles/30235431043612-Onze-tarieven-bij-dynamische-energie-wat-betaal-je-per-variant", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Verkoopvergoeding € 0,02242/kWh bij 'Alleen gas/stroom' en 'Slim Laden'; bij 'Batterij sturing' en 'V2G' € 0 (en inkoopvergoeding € 0,017). Gelijk aan EnergyZero (excl. btw, teruglevering btw-vrij)" },
+              "markup_export": { "value": -0.02242, "unit": "EUR/kWh", "source": "https://support.hegg.energy/hc/nl/articles/30235431043612-Onze-tarieven-bij-dynamische-energie-wat-betaal-je-per-variant", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Verkoopvergoeding € 0,02242/kWh bij 'Alleen gas/stroom' en 'Slim Laden'; bij 'Batterij sturing' en 'V2G' € 0 (en inkoopvergoeding € 0,017). Gelijk aan EnergyZero (excl. btw, teruglevering btw-vrij). LET OP (28-12-2026): het Hegg-helpcenter is gesloten (link leidt naar zendesk.nl 'Helpcenter gesloten'); deze bron is niet meer te openen. Eigen pagina's noemen vanaf 2027 'een aparte terugleververgoeding ter hoogte van de beursprijs' (https://hegg.energy/nieuws/salderen-stopt-dit-verandert-er-voor-jou/) zonder verkoopvergoeding te noemen. Bedrag voorlopig gelaten; EnergyZero noemt de € 0,02242 nog wel." },
               "export_vat": false,
               "export_rule": "Btw over teruglevering: nee (vanaf 2027 de beursprijs, zonder energiebelasting en btw; https://hegg.energy/dynamisch-energiecontract, 18-12-2026)."
             }
@@ -2527,7 +2568,7 @@
               "factor": { "value": 1.0, "unit": "ratio", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Tariefkaart Vol Dynamisch particulier 2027 (geldig 01/01/27 tot 01/01/28): 0,106 × Belpex kwartier + 0,69 c€/kWh incl. 6% btw = (1,0 × Belpex + 0,651 c€) × 1,06; injectie 0,1 × Belpex − 1,5; kwartier" },
               "markup_import": { "value": 0.006509, "unit": "EUR/kWh", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "0,69 c€ incl. btw = 0,6509 c€ excl. btw (controle: geschatte Belpex 180,03 geeft 19,7733 c€ incl. btw, zoals op de kaart)" },
               "factor_export": { "value": 1.0, "unit": "ratio", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie, zie factor" },
-              "markup_export": { "value": -0.015, "unit": "EUR/kWh", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": false, "note": "Injectie −1,5 c€/kWh, btw n.v.t." },
+              "markup_export": { "value": -0.015, "unit": "EUR/kWh", "source": "https://www.wasewind.be/klant-worden/gezin/tarieven/tarieven-2027-gezin/vol-dynamisch-tarief-2027-gezin", "checked": "2026-12-28", "verified": false, "source_incl_vat": false, "note": "Injectie −1,5 c€/kWh, btw n.v.t. Controle op de tarievenpagina 2027: geschatte Belpex injectie 93,78 €/MWh geeft 7,8778 c€ (= 9,378 − 1,5)." },
               "certificates_kwh": { "value": 0.0146, "unit": "EUR/kWh", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Groenestroomcertificaten 1,13 + WKK-certificaten 0,33 c€/kWh incl. btw" },
               "fixed_per_day": { "value": 0.178082, "unit": "EUR/day", "source": "https://www.wasewind.be/frontend/files/userfiles/files/Tariefkaarten/Tarieven%202027/Tariefkaart%20WW-DY-HH-2700.pdf", "checked": "2026-12-06", "verified": false, "source_incl_vat": true, "note": "Abonnement 65 €/jaar incl. btw, per dag (/365)" },
               "export_rule": "BE: injectie factor_export × Belpex + markup_export, btw-vrij; geen saldering."
