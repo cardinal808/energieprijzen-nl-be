@@ -1,5 +1,10 @@
 # Changelog
 
+## Documentatie 2026-12-28 (eigen contract BE)
+
+- README: hoe een gebruiker met een eigen Belgisch contract (vaste afnameprijs, injectie op Belpex) rekent met eigen bedragen: `factor` 0, `markup_import` = vaste prijs, plus `factor_export`/`markup_export` uit de injectieformule. Geen kernwijziging (werkt vanaf kern 0.13.0); tests in `tests/test_be_fixed_import.py`.
+- Let op: de drager-leverancier mag zelf geen `export_min` hebben (die is geen gebruikerswaarde); de test controleert dat voor de vier dragers.
+
 ## Tabel 2026-12-24 (controle lege velden)
 
 - TotalEnergies myDynamic: `certificates_kwh` 0. Voetnoot 0 op de eigen tariefkaart (december 2026) zegt dat de tariefformule de Bijdrage Groene Energie (1,57 c€/kWh) al bevat; apart optellen zou dubbel tellen.
