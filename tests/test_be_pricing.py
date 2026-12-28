@@ -126,7 +126,9 @@ def test_totalenergies_card_check(table):
     r = resolve_rates(table, "totalenergies", DEC, country="BE", grid_area="fluvius_west")
     energy = (r.factor * 0.16240 + r.markup_import) * 1.06
     assert round(energy * 100, 2) == 21.34
-    assert set(r.missing) == {"markup_export", "certificates_kwh"}
+    # BGE (1,57 c€) is already inside the formula (footnote 0), so certificates are 0
+    assert r.certificates == 0.0
+    assert set(r.missing) == {"markup_export"}
 
 
 def test_network_matches_totalenergies_card(table):
