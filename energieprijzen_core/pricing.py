@@ -89,6 +89,10 @@ Choices (documented for review):
   ratio x (market + markup_import) when the market price is 0 or higher.
   ``export_month_correction`` applies the legal monthly floor
   (``countries.NL.export_month_floor``) to the bill of a month.
+- Since 0.22.0: ``battery_tax_relief`` per supplier says whether it corrects
+  the double energy tax on grid power that a home battery stores and exports
+  again; ``sell_battery_grid`` adds the energy tax incl. VAT back to
+  ``sell_battery`` when it does.
 """
 
 from __future__ import annotations
@@ -156,6 +160,13 @@ class SupplierRates:
     export_min_supply_ratio: float | None = None  # per quarter, compensation >= ratio x (market + markup_import) if market >= 0
     bonus_markup: bool = False  # markup_export is part of the bonus (window, cap, battery)
     export_month_floor: float | None = None  # NL law: monthly weighted mean of the gross compensation >= floor
+    # Since 0.22.0: the supplier corrects the double energy tax on grid power that a home
+    # battery stores and exports again (True), does not (False), or it is unknown or depends
+    # on the user's setup (None). See ``sell_battery_grid``.
+    battery_tax_relief: bool | None = None
+    battery_tax_relief_status: str | None = None  # table: yes | pending | planned | no
+    battery_tax_relief_requires: tuple[str, ...] = ()  # battery_link | supplier_steering | supplier_battery
+    battery_tax_relief_settlement: str | None = None  # monthly | yearly | None (unknown)
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -358,7 +369,38 @@ def resolve_rates(
         ),
         bonus_markup=bool(period.get("solar_bonus_markup", False)),
         export_month_floor=_month_floor(table, on, country),
+        **_battery_tax_relief(s, on, user),
     )
+
+
+# Requirements the core cannot check: the consumer (who steers the battery itself) only
+# gets the correction if the supplier steers it, or it is the supplier's own battery.
+_RELIEF_NEEDS_USER = ("supplier_steering", "supplier_battery")
+
+
+def _battery_tax_relief(supplier: dict[str, Any], on: date, user: dict[str, Any]) -> dict[str, Any]:
+    """0.22.0: double energy tax on grid power through a home battery.
+
+    yes / pending (announced from ``from``, awaiting the tax office, applied
+    retroactively) give True, no gives False, planned (no start date) gives
+    None. A correction that needs supplier steering or the supplier's own
+    battery gives None: it depends on the user's setup. ``user
+    ["battery_tax_relief"]`` (bool) always wins.
+    """
+    entry = active_period(supplier.get("battery_tax_relief") or [], on)
+    status = entry["status"] if entry else None
+    requires = tuple(entry.get("requires") or ()) if entry else ()
+    relief: bool | None = {"yes": True, "pending": True, "no": False}.get(status) if status else None
+    if relief and any(r in _RELIEF_NEEDS_USER for r in requires):
+        relief = None
+    if user.get("battery_tax_relief") is not None:
+        relief = bool(user["battery_tax_relief"])
+    return {
+        "battery_tax_relief": relief,
+        "battery_tax_relief_status": status,
+        "battery_tax_relief_requires": requires,
+        "battery_tax_relief_settlement": entry.get("settlement") if entry else None,
+    }
 
 
 def _month_floor(table: dict[str, Any], on: date, country: str) -> float | None:
@@ -495,6 +537,22 @@ def sell_battery(point: PricePoint, rates: Any) -> float | None:
             need *= 1 + rates.vat_rate
         value = max(value, need)
     return value
+
+
+def sell_battery_grid(point: PricePoint, rates: Any) -> float | None:
+    """Export price for grid power that the home battery stored and exports again (0.22.0).
+
+    Equals ``sell_battery`` plus the energy tax incl. VAT that was paid when
+    charging, if the supplier corrects the double energy tax
+    (``rates.battery_tax_relief`` is True). Otherwise equals
+    ``sell_battery``: the tax paid at charging is lost. Solar power through
+    the battery is ``sell_battery``; no tax was paid on it. Energy used at
+    home is taxed once, whatever the supplier does.
+    """
+    value = sell_battery(point, rates)
+    if value is None or getattr(rates, "battery_tax_relief", None) is not True:
+        return value
+    return value + rates.energy_tax * (1 + rates.vat_rate)
 
 
 def to_hourly(prices: list[MarketPrice]) -> list[MarketPrice]:
