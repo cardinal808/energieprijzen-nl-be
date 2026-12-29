@@ -147,8 +147,34 @@ def test_vectors_carry_estimated(table):
 
     doc = build_vectors(table)
     by = {(v["supplier"], v["date"]): v for v in doc["vectors"] if "estimated" in v}
-    assert by[("vandebron", "2027-01-05")]["estimated"] == []  # user values replace the null import markup
+    assert by[("vandebron", "2027-01-05")]["estimated"] == ["markup_import", "markup_export"]
     assert by[("powerpeers", "2027-01-05")]["estimated"] == ["markup_export"]
     assert check_vectors(doc, table) == []
     by[("powerpeers", "2027-01-05")]["estimated"] = []
     assert any("estimated" in e for e in check_vectors(doc, table))
+
+
+@pytest.mark.parametrize(
+    "sid, fields, values",
+    [
+        ("budget_thuis", ("markup_import",), (0.0179 / 1.21,)),
+        ("vandebron", ("markup_import", "markup_export"), (0.0150 / 1.21, -0.0136)),
+        ("pure_energie", ("markup_import", "markup_export"), (0.0199 / 1.21, -0.0199)),
+        ("eneco", ("markup_export",), (-0.0224,)),
+        ("mega", ("markup_export",), (-0.0303,)),
+        ("noord_energie", ("markup_export",), (-0.01815,)),
+    ],
+)
+def test_most_recent_site_on_conflict(table, sid, fields, values):
+    """29-12-2026: when sites disagree, the most recently updated site is used."""
+    user = {"markup_import": 0.02} if sid == "mega" else None  # Mega import is still unknown
+    r = resolve_rates(table, sid, DAY, user)
+    for f, v in zip(fields, values):
+        assert f in r.estimated
+        assert getattr(r, f) == pytest.approx(v)
+    period = [q for q in table["suppliers"][sid]["contracts"]["dynamic"]["periods"] if q["from"] <= str(DAY)][-1]
+    for f in fields:
+        tv = period[f]
+        assert tv["indicative"] and len(tv["indicative_sources"]) >= 2
+        if tv["checked"] == "2026-12-29":  # set under the most-recent rule: spread is in the note
+            assert "Spreiding" in tv["note"]

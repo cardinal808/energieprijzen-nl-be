@@ -336,7 +336,7 @@ def test_budget_zonnebonus_2027_with_cap(table):
 
 @pytest.mark.parametrize(
     "supplier",
-    ["greenchoice", "qurrent", "vandebron", "budget_thuis", "pure_energie", "coolblue_energie", "engie"],
+    ["greenchoice", "qurrent", "budget_thuis", "coolblue_energie", "engie"],
 )
 def test_unpublished_import_markup_needs_user_value(table, supplier):
     with pytest.raises(ValueMissing):
@@ -368,7 +368,9 @@ def test_smaller_suppliers(table):
     assert pts[0].sell == pytest.approx(0.10 - 0.0149, abs=SUM_TOLERANCE)
     n = resolve_rates(table, "noord_energie", DAY)
     assert n.markup_import == pytest.approx(0.016)
-    assert n.missing == ("markup_export",)
+    # 0.19.0: export markup is an indication (most recent comparison site)
+    assert n.missing == () and n.estimated == ("markup_export",)
+    assert n.markup_export == pytest.approx(-0.01815)
     s = resolve_rates(table, "samenom", DAY)
     assert s.markup_import == pytest.approx(0.025 / 1.21)
     pts = price_points(quarters(0.10), s, DAY_ALL)
