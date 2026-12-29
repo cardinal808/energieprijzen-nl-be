@@ -10,6 +10,13 @@ Kern:
 - `solar_bonus_markup` per periode en `rates.bonus_markup`: opslag teruglevering hoort bij de bonus (venster, jaargrens, batterij). De voorwaarde "basis > 0" geldt alleen voor het percentage.
 - Testvectoren: `market_low`-gevallen (Zonneplan, ook boven de jaargrens; NextEnergy; Tibber) en `month_vectors` (Budget Thuis, Eneco, Zonneplan); `check_vectors` controleert ze.
 - `min_core` 0.21.0.
+- Nieuw: `energieprijzen_core.compat.downgrade(table, schema, target)` en `x-downgrade` (`drop`/`nullify`) in het schema.
+
+Publicatie (twee kanalen):
+- `/v2/` volgt de kern van de laatste stabiele ZEPHYR-release (`data/consumers.json`: 2026.12.2, kern 0.20.0), zodat stabiele gebruikers geen melding "werk ZEPHYR bij" krijgen zonder dat er een update is. Aanleiding: na #43 vroeg `/v2/` kern 0.20.0 terwijl 2026.12.1 (kern 0.19) de stabiele versie was.
+- `/v2/next/`: de volledige tabel voor de nieuwste kern.
+- De build controleert `/v2/` met de oudere kern uit git (schema en testvectoren); CI checkt de volledige geschiedenis uit.
+- Stabiel bij kern 0.20.0: `export_month_floor`, `export_min_supply_ratio` en `solar_bonus_markup` vallen weg (gedrag zoals in 0.20). Zie `/v2/downgrade.json`.
 
 Tabel:
 - `countries.NL.export_month_floor` 0 vanaf 2027-01-01 (Energiewet art. 2.34 lid 7; ACM-besluit modelcontracten rn. 70).

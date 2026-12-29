@@ -15,6 +15,10 @@ Bedoeld als één centraal punt voor [ZEPHYR](https://github.com/cardinal808) en
 | `https://cardinal808.github.io/energieprijzen-nl-be/v2/meta.json` | `updated`, `core_version`, `commit` en `sha256` van de tabel; goedkoop om te zien of er iets nieuws is |
 | `https://cardinal808.github.io/energieprijzen-nl-be/v2/testvectors.json` | Testvectoren: vaste marktdagen met de verwachte `buy` en `sell` per aanbieder |
 
+| `https://cardinal808.github.io/energieprijzen-nl-be/v2/next/tariffs.json` | Bètakanaal: de volledige tabel voor de nieuwste kern (ook `next/meta.json`, `next/testvectors.json`, `next/tariffs.schema.json`) |
+
+**Twee kanalen (sinds 29-12-2026).** `/v2/` is het stabiele kanaal: de tabel vraagt nooit een nieuwere kern dan de laatste stabiele ZEPHYR-release heeft (`data/consumers.json`, nu kern 0.20.0 in ZEPHYR 2026.12.2). Velden die die kern nog niet kent, worden weggelaten of leeg gemaakt volgens `x-downgrade` in het schema (`drop`: de oude kern rekent zoals vóór het veld; `nullify`: de gebruiker vult het bedrag in). Wat er is aangepast, staat in `/v2/downgrade.json`. De build controleert het stabiele kanaal met die oudere kern zelf (uit git): schema en testvectoren. Een nieuw veld zonder `x-downgrade` kan niet naar een oudere kern en laat de build falen. `/v2/next/` is voor bèta's en ontwikkeling. Bij een stabiele ZEPHYR-release met een nieuwere kern: `stable_core` en `core_commit` in `data/consumers.json` bijwerken.
+
 Er wordt alleen gepubliceerd als alle tests slagen en de tabel het schema haalt. Bij een breuk in het formaat komt er een nieuw pad (`/v3/`); `/v2/` blijft dan nog minstens een jaar staan.
 
 ## Inhoud
@@ -107,7 +111,7 @@ Dan is `buy` elk kwartier gelijk, en volgt `sell` de Belpex-prijs. De drager mag
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
 
-De tabel noemt in `min_core` de laagste kernversie die hem goed rekent. Een oudere kern weigert de tabel met `TableTooNew`; `choose_table(...).needs_core` is dan gezet, zodat de afnemer de gebruiker kan vragen bij te werken.
+De tabel noemt in `min_core` de laagste kernversie die hem goed rekent. Een oudere kern weigert de tabel met `TableTooNew`; `choose_table(...).needs_core` is dan gezet, zodat de afnemer de gebruiker kan vragen bij te werken. Stabiele releases lezen `/v2/`, bèta's `/v2/next/`; zo krijgt een stabiele gebruiker geen `TableTooNew` voordat er een stabiele update is. Volgorde bij een nieuwe kern: eerst de kern in een stabiele afnemer-release, dan `data/consumers.json` bijwerken.
 
 ```python
 from energieprijzen_core.vectors import check_vectors
