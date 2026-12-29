@@ -1,6 +1,6 @@
 name: Publiceren (GitHub Pages)
 
-# Publiceert /v2/ (tabel, schema, meta, testvectoren) alleen als de tests
+# Publiceert /v2/ (stabiel) en /v2/next/ (alles) alleen als de tests
 # slagen en de tabel het schema haalt. Een kapotte tabel komt nooit online.
 
 on:
@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  # stable channel checks with the older core from git
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"

@@ -17,18 +17,31 @@ def _build_module():
 
 
 def test_build_site(tmp_path):
+    from energieprijzen_core import __version__
+    from energieprijzen_core.tariff_table import _version
+
     meta = _build_module().build(tmp_path / "site")
     v2 = tmp_path / "site" / "v2"
-    assert {p.name for p in v2.iterdir()} == {
-        "tariffs.json",
-        "tariffs.schema.json",
-        "meta.json",
-        "testvectors.json",
-    }
-    published = json.loads((v2 / "tariffs.json").read_text())
-    assert validation_errors(published) == []
-    assert published == load_table(DATA)
-    assert meta["sha256"] == hashlib.sha256((v2 / "tariffs.json").read_bytes()).hexdigest()
+    stable_core = json.loads((ROOT / "data" / "consumers.json").read_text())["zephyr"]["stable_core"]
+    files = {p.name for p in v2.iterdir()}
+    assert {"tariffs.json", "tariffs.schema.json", "meta.json", "testvectors.json", "next"} <= files
+    nxt = v2 / "next"
+    assert {p.name for p in nxt.iterdir()} == {"tariffs.json", "tariffs.schema.json", "meta.json", "testvectors.json"}
+
+    # next: the full table for this core
+    full = json.loads((nxt / "tariffs.json").read_text())
+    assert validation_errors(full) == []
+    assert full == load_table(DATA)
+    assert meta["next"]["core_version"] == __version__
+    assert meta["next"]["sha256"] == hashlib.sha256((nxt / "tariffs.json").read_bytes()).hexdigest()
+
+    # stable: never asks more than the stable consumer has
+    stable = json.loads((v2 / "tariffs.json").read_text())
+    assert _version(stable["min_core"]) <= _version(stable_core)
+    assert meta["stable"]["core_version"] == stable_core
+    assert meta["stable"]["channel"] == "stable"
+    assert meta["stable"]["sha256"] == hashlib.sha256((v2 / "tariffs.json").read_bytes()).hexdigest()
+    assert ("downgrade.json" in files) == (stable != full)
     assert json.loads((v2 / "meta.json").read_text())["format"] == 2
     assert (tmp_path / "site" / "index.html").exists()
 
@@ -58,6 +71,6 @@ def test_vectors_detect_a_wrong_table():
 def test_vectors_include_dst_free_days_and_2027():
     doc = build_vectors(load_table(DATA))
     days = {v["date"] for v in doc["vectors"]}
-    assert days == {"2026-12-01", "2027-01-05"}
+    assert {"2026-12-01", "2027-01-05"} <= days <= {"2026-12-01", "2027-01-05", "2027-03-01"}  # 2027-03-01: export rules (0.21.0); all DST-free
     v2027 = next(v for v in doc["vectors"] if v["date"] == "2027-01-05")
     assert all(e["sell_in_saldo"] is None for e in v2027["expected"])

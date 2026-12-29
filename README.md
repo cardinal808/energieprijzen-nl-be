@@ -15,6 +15,10 @@ Bedoeld als één centraal punt voor [ZEPHYR](https://github.com/cardinal808) en
 | `https://cardinal808.github.io/energieprijzen-nl-be/v2/meta.json` | `updated`, `core_version`, `commit` en `sha256` van de tabel; goedkoop om te zien of er iets nieuws is |
 | `https://cardinal808.github.io/energieprijzen-nl-be/v2/testvectors.json` | Testvectoren: vaste marktdagen met de verwachte `buy` en `sell` per aanbieder |
 
+| `https://cardinal808.github.io/energieprijzen-nl-be/v2/next/tariffs.json` | Bètakanaal: de volledige tabel voor de nieuwste kern (ook `next/meta.json`, `next/testvectors.json`, `next/tariffs.schema.json`) |
+
+**Twee kanalen (sinds 29-12-2026).** `/v2/` is het stabiele kanaal: de tabel vraagt nooit een nieuwere kern dan de laatste stabiele ZEPHYR-release heeft (`data/consumers.json`, nu kern 0.20.0 in ZEPHYR 2026.12.2). Velden die die kern nog niet kent, worden weggelaten of leeg gemaakt volgens `x-downgrade` in het schema (`drop`: de oude kern rekent zoals vóór het veld; `nullify`: de gebruiker vult het bedrag in). Wat er is aangepast, staat in `/v2/downgrade.json`. De build controleert het stabiele kanaal met die oudere kern zelf (uit git): schema en testvectoren. Een nieuw veld zonder `x-downgrade` kan niet naar een oudere kern en laat de build falen. `/v2/next/` is voor bèta's en ontwikkeling. Bij een stabiele ZEPHYR-release met een nieuwere kern: `stable_core` en `core_commit` in `data/consumers.json` bijwerken.
+
 Er wordt alleen gepubliceerd als alle tests slagen en de tabel het schema haalt. Bij een breuk in het formaat komt er een nieuw pad (`/v3/`); `/v2/` blijft dan nog minstens een jaar staan.
 
 ## Inhoud
@@ -41,6 +45,10 @@ Elke waarde heeft een bron (`source`, op de site van de aanbieder zelf of van de
 - Batterij (kern 0.14.0): bij `solar_bonus_battery: false` geldt de bonus niet voor teruglevering uit een thuisbatterij. `sell_battery(punt, rates)` geeft de terugleverprijs zonder bonus, voor het plannen van ontladen. Strenger (kern 0.15.0): bij `solar_bonus_battery_household: false` krijgt een huishouden met thuisbatterij helemaal geen bonus (`price_points(..., has_battery=True)`).
 - Grens in euro's (kern 0.15.0): `solar_bonus_eur_year` begrenst de bonus per telperiode. De afnemer telt de ontvangen bonus en geeft die mee als `bonus_used_eur`; met `contract_start` rekent de kern een grens naar rato als het contractjaar al liep voordat de grens gold (`bonus_cap_eur`).
 - Btw over teruglevering (kern 0.18.0): `export_vat` per periode in de tabel, met de bron in `export_rule`. Ontbreekt het, dan rekent de kern zonder btw en is `rates.export_vat_known` onwaar. De gebruiker kan het zelf instellen (`user_values["export_vat"]`, ja/nee); dat gaat vóór de tabel.
+- Teruglevering vanaf 2027 (kern 0.21.0):
+  - **Maandregel (wet, alle Nederlandse aanbieders):** de terugleververgoeding mag gemiddeld gewogen over een kalendermaand niet negatief zijn (Energiewet art. 2.34 lid 7). In de tabel: `countries.NL.export_month_floor` vanaf 2027-01-01. Per kwartier mag de prijs wel negatief zijn. De afnemer rekent de correctie achteraf uit met `export_month_correction(points, kwh, rates)` (punten en kWh van één kalendermaand). Grondslag is de bruto vergoeding: markt + positieve opslag + bonus; een verkoopvergoeding (negatieve opslag) telt niet mee.
+  - **50% van de kale leveringsprijs per kwartier** (`export_min_supply_ratio`): alleen bij aanbieders die zeggen dat ze de wettelijke 50% zo toepassen (Zonneplan per kwartier, NextEnergy per uur). De vergoeding wordt minstens ratio × (markt + opslag levering), excl. energiebelasting en btw, maar alleen bij een marktprijs van 0 of hoger.
+  - **Opslag als deel van de bonus** (`solar_bonus_markup`): de opslag teruglevering geldt alleen binnen het bonusvenster, onder de jaargrens en niet voor batterij-export; hij staat dan in `sell_parts.bonus` (Zonneplan vanaf 2027).
 - Ondergrens teruglevering (kern 0.19.0 voor dynamische contracten): `export_min` is de laagste terugleververgoeding per kWh excl. btw (markt + opslag teruglevering), bijvoorbeeld 0 als de aanbieder bij een negatieve prijs niets in rekening brengt (Budget Thuis). De kern verhoogt de opslag in `sell_parts` per kwartier tot de grens; btw over teruglevering volgt uit het begrensde bedrag. Staat in `rates.export_min`.
 - Btw op de bonus (kern 0.16.0): bij `solar_bonus_vat: true` betaalt de aanbieder btw bovenop de bonus; `sell_parts.bonus` is dan incl. btw.
 - Opties per aanbieder (kern 0.16.0, V16): een periode kan `options` hebben, bijvoorbeeld `slim_terugleveren` bij Frank Energie. `available_options(tabel, aanbieder, dag)` geeft ze (id, label, beschrijving, bron); `resolve_rates(..., options=["slim_terugleveren"])` past de velden van de aangezette opties toe. Een optie die de periode niet kent, staat in `rates.options_unavailable`.
@@ -103,7 +111,7 @@ Dan is `buy` elk kwartier gelijk, en volgt `sell` de Belpex-prijs. De drager mag
 
 Kopieer de map `energieprijzen_core/` (inclusief `tariffs.schema.json`) en controleer `__version__`. Geen verplichte afhankelijkheden. Met `jsonschema` controleert de kern een tabel tegen het volledige schema; zonder (bijvoorbeeld in Home Assistant) alleen de basisstructuur. De volledige controle draait altijd in de CI hier, vóór publicatie. Draai in de eigen tests `check_vectors()` op de gepubliceerde testvectoren:
 
-De tabel noemt in `min_core` de laagste kernversie die hem goed rekent. Een oudere kern weigert de tabel met `TableTooNew`; `choose_table(...).needs_core` is dan gezet, zodat de afnemer de gebruiker kan vragen bij te werken.
+De tabel noemt in `min_core` de laagste kernversie die hem goed rekent. Een oudere kern weigert de tabel met `TableTooNew`; `choose_table(...).needs_core` is dan gezet, zodat de afnemer de gebruiker kan vragen bij te werken. Stabiele releases lezen `/v2/`, bèta's `/v2/next/`; zo krijgt een stabiele gebruiker geen `TableTooNew` voordat er een stabiele update is. Volgorde bij een nieuwe kern: eerst de kern in een stabiele afnemer-release, dan `data/consumers.json` bijwerken.
 
 ```python
 from energieprijzen_core.vectors import check_vectors
