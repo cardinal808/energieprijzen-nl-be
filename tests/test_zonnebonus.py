@@ -75,8 +75,8 @@ def test_examples_from_conditions(rates):
     for price, bonus in ((0.10, 0.03), (0.25, 0.06), (0.20, 0.06), (0.0, 0.0), (-0.05, 0.0)):
         pts = price_points([hour(2027, 1, 5, 12, price)], rates)
         assert pts[0].sell_parts.bonus == pytest.approx(bonus, abs=SUM_TOLERANCE)
-        # export compensation never below 0 at Budget Thuis (export_min, 0.19.0)
-        assert pts[0].sell == pytest.approx(max(price, 0.0) + bonus, abs=SUM_TOLERANCE)
+        # per quarter the market price may be negative; the month rule is separate (0.21.0)
+        assert pts[0].sell == pytest.approx(price + bonus, abs=SUM_TOLERANCE)
 
 
 def test_no_daylight_callback_needed_and_outside_window(rates):
@@ -158,9 +158,13 @@ def test_zonneplan_bonus_when_market_plus_markup_positive(table):
     r = resolve_rates(table, "zonneplan", date(2027, 3, 1))
     sun = lambda _s: True
     p = price_points([hour(2027, 3, 1, 12, -0.01)], r, sun)[0]
-    assert p.sell_parts.bonus == pytest.approx(0.1 * (-0.01 + 0.0165), abs=SUM_TOLERANCE)
+    # 0.21.0: the 0,0165 is part of the Zonnebonus (in sell_parts.bonus, markup 0)
+    assert p.sell_parts.markup == 0.0
+    assert p.sell_parts.bonus == pytest.approx(0.0165 + 0.1 * (-0.01 + 0.0165), abs=SUM_TOLERANCE)
     q = price_points([hour(2027, 3, 1, 12, -0.03)], r, sun)[0]
-    assert q.sell_parts.bonus == 0.0
+    # market + 0,0165 negative: no 10 %, but the inkoopvergoeding part still counts
+    assert q.sell_parts.bonus == pytest.approx(0.0165, abs=SUM_TOLERANCE)
+    assert q.sell == pytest.approx(-0.03 + 0.0165, abs=SUM_TOLERANCE)
 
 
 @pytest.fixture(scope="module")

@@ -82,6 +82,13 @@ Choices (documented for review):
   e.g. 0 when the supplier never charges for export at negative prices.
   The markup in ``sell_parts`` is raised per quarter to reach the floor;
   VAT on export and the bonus follow from the floored amount.
+- Since 0.21.0: ``solar_bonus_markup`` puts the export markup inside the
+  bonus (only in the bonus window, under the yearly cap, not for battery
+  export; the percentage still needs market + markup > 0).
+  ``export_min_supply_ratio`` lifts the compensation per quarter to at least
+  ratio x (market + markup_import) when the market price is 0 or higher.
+  ``export_month_correction`` applies the legal monthly floor
+  (``countries.NL.export_month_floor``) to the bill of a month.
 """
 
 from __future__ import annotations
@@ -145,6 +152,10 @@ class SupplierRates:
     # Since 0.20.0: indications where the sites disagree (a proposal the user should check)
     estimated_open: tuple[str, ...] = ()
     export_min: float | None = None  # lowest export compensation per kWh excl. VAT, None = no floor
+    # Since 0.21.0:
+    export_min_supply_ratio: float | None = None  # per quarter, compensation >= ratio x (market + markup_import) if market >= 0
+    bonus_markup: bool = False  # markup_export is part of the bonus (window, cap, battery)
+    export_month_floor: float | None = None  # NL law: monthly weighted mean of the gross compensation >= floor
 
 
 def _meta(tv: dict[str, Any]) -> TariffValueMeta:
@@ -340,7 +351,22 @@ def resolve_rates(
         estimated=tuple(estimated),
         estimated_open=tuple(estimated_open),
         export_min=float(period["export_min"]) if period.get("export_min") is not None else None,
+        export_min_supply_ratio=(
+            float(period["export_min_supply_ratio"])
+            if period.get("export_min_supply_ratio") is not None
+            else None
+        ),
+        bonus_markup=bool(period.get("solar_bonus_markup", False)),
+        export_month_floor=_month_floor(table, on, country),
     )
+
+
+def _month_floor(table: dict[str, Any], on: date, country: str) -> float | None:
+    """Legal monthly floor of the export compensation (0.21.0), None before it applies."""
+    entry = active_period(table["countries"].get(country, {}).get("export_month_floor") or [], on)
+    if entry is None or entry["tariff"].get("value") is None:
+        return None
+    return float(entry["tariff"]["value"])
 
 
 def _apply_options(period: dict[str, Any], options: Iterable[str]) -> tuple[dict[str, Any], tuple[str, ...], tuple[str, ...]]:
@@ -460,7 +486,15 @@ def sell_battery(point: PricePoint, rates: Any) -> float | None:
         return None
     if getattr(rates, "bonus_battery", True):
         return point.sell
-    return point.sell - point.sell_parts.bonus
+    value = point.sell - point.sell_parts.bonus
+    ratio = getattr(rates, "export_min_supply_ratio", None)
+    if ratio is not None and point.market >= 0:
+        # 0.21.0: the legal floor also holds for battery export
+        need = ratio * (point.market + rates.markup_import)
+        if rates.export_vat:
+            need *= 1 + rates.vat_rate
+        value = max(value, need)
+    return value
 
 
 def to_hourly(prices: list[MarketPrice]) -> list[MarketPrice]:
@@ -532,10 +566,7 @@ def price_points(
         floor = getattr(rates, "export_min", None)
         if me is not None and floor is not None:
             me = max(me, floor - market)  # 0.19.0: export compensation never below the floor
-        if me is None:
-            export_vat = 0.0
-        else:
-            export_vat = (market + me) * rates.vat_rate if rates.export_vat else 0.0
+        bonus_markup = bool(getattr(rates, "bonus_markup", False))
         bonus: float | None = 0.0
         if rates.solar_bonus and not cap_reached:
             if rates.bonus_base == "market_plus_markup":
@@ -548,22 +579,81 @@ def price_points(
                 bonus = min(bonus, rates.solar_bonus_max)
             if bonus and rates.bonus_vat:
                 bonus *= 1 + rates.vat_rate
+        ratio = getattr(rates, "export_min_supply_ratio", None)
 
         cursor = mp.start
         while cursor < mp.end:
             b = bonus
-            if b and rates.bonus_window == "daylight" and not daylight(cursor):  # type: ignore[misc]
+            in_window = True
+            if rates.bonus_window == "daylight" and rates.solar_bonus and not daylight(cursor):  # type: ignore[misc]
+                in_window = False
+            if rates.bonus_window == "monthly_hours" and not in_bonus_hours(rates, cursor):
+                in_window = False
+            if b and not in_window:
                 b = 0.0
-            if b and rates.bonus_window == "monthly_hours" and not in_bonus_hours(rates, cursor):
-                b = 0.0
+            m_part = me
+            if bonus_markup and me is not None and b is not None:
+                # 0.21.0: the markup is part of the bonus (Zonneplan 2027)
+                in_bonus = in_window and not cap_reached and bool(rates.solar_bonus)
+                b = b + (me if in_bonus else 0.0)
+                m_part = 0.0
+            if m_part is not None and b is not None and ratio is not None and market >= 0:
+                # 0.21.0: at least ratio x bare supply price (excl. energy tax and VAT)
+                bonus_excl = b / (1 + rates.vat_rate) if rates.bonus_vat else b
+                comp = market + m_part + bonus_excl
+                need = ratio * (market + rates.markup_import)
+                if comp < need:
+                    m_part = m_part + (need - comp)
+            if m_part is None:
+                export_vat = 0.0
+            else:
+                export_vat = (market + m_part) * rates.vat_rate if rates.export_vat else 0.0
             sell_parts = (
                 None
                 if rates.markup_export is None or b is None
-                else SellParts(markup=me, vat=export_vat, bonus=b)
+                else SellParts(markup=m_part, vat=export_vat, bonus=b)
             )
             points.append(PricePoint(cursor, cursor + QUARTER, market, buy_parts, sell_parts))
             cursor += QUARTER
     return points
+
+
+def export_month_correction(
+    points: list[PricePoint], kwh: list[float], rates: Any
+) -> float:
+    """Correction for the legal monthly floor of the export compensation (0.21.0).
+
+    ``points`` are the quarters of one calendar month (Europe/Amsterdam) with
+    export, ``kwh`` the exported energy per quarter. The gross compensation
+    per quarter is market + positive markup + bonus (a negative markup is a
+    sales fee, not part of the compensation). If its weighted mean over the
+    month is below ``rates.export_month_floor``, the return value is the
+    amount (EUR, as received: incl. VAT on export when the supplier pays it)
+    that lifts the month to the floor. 0 when no floor applies. For the
+    monthly bill only, not for planning.
+    """
+    floor = getattr(rates, "export_month_floor", None)
+    if floor is None or not points:
+        return 0.0
+    if len(points) != len(kwh):
+        raise ValueError("points and kwh must have the same length")
+    months = {(p.start.astimezone(TZ).year, p.start.astimezone(TZ).month) for p in points}
+    if len(months) != 1:
+        raise ValueError("points must lie in one calendar month")
+    total_kwh = sum(kwh)
+    if total_kwh <= 0:
+        return 0.0
+    gross = 0.0
+    for p, e in zip(points, kwh):
+        if p.sell_parts is None:
+            raise ValueError("export price unknown for a quarter")
+        sp = p.sell_parts
+        bonus_excl = sp.bonus / (1 + rates.vat_rate) if getattr(rates, "bonus_vat", False) else sp.bonus
+        gross += (p.market + max(sp.markup, 0.0) + bonus_excl) * e
+    short = floor * total_kwh - gross
+    if short <= 0:
+        return 0.0
+    return short * (1 + rates.vat_rate) if rates.export_vat else short
 
 
 def sell_in_saldo(point: PricePoint, rates: Any) -> float | None:

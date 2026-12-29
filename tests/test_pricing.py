@@ -328,9 +328,9 @@ def test_budget_zonnebonus_2027_with_cap(table):
     inside = price_points(quarters(*[0.30] * 4), r, NIGHT_ALL)
     assert inside[0].sell == pytest.approx(0.36, abs=SUM_TOLERANCE)
     neg = price_points(quarters(*[-0.01] * 4), r, DAY_ALL)
-    # 0.19.0: Budget Thuis never pays a negative export compensation (art. 12.1)
-    assert neg[0].sell == pytest.approx(0.0, abs=SUM_TOLERANCE)
-    assert r.export_min == 0.0
+    # 0.21.0: negative per quarter is allowed; the monthly mean is floored (export_month_correction)
+    assert neg[0].sell == pytest.approx(-0.01, abs=SUM_TOLERANCE)
+    assert r.export_min is None and r.export_month_floor == 0.0
     # 2026: no bonus yet
     r26 = resolve_rates(table, "budget_thuis", DAY, {"markup_import": 0.02})
     assert r26.solar_bonus == 0.0

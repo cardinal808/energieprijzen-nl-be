@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from . import __version__
 from .contract import MarketPrice, quarters_in_day
 from .fixed import FixedContract, fixed_price_points, fixed_rates, fixed_sell_in_saldo, nl_offpeak
-from .pricing import price_points, resolve_rates, sell_battery, sell_in_saldo
+from .pricing import export_month_correction, price_points, resolve_rates, sell_battery, sell_in_saldo
 from .tariff_table import ValueMissing
 
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -73,6 +73,52 @@ def market_day(day: date) -> list[MarketPrice]:
         s = start + timedelta(minutes=15 * i)
         out.append(MarketPrice(s, s + timedelta(minutes=15), round(price, 5)))
     return out
+
+
+def market_low(day: date) -> list[MarketPrice]:
+    """Quarter prices around zero (0.21.0): exercises the 50 % floor and the bonus window."""
+    start = datetime(day.year, day.month, day.day, tzinfo=TZ).astimezone(timezone.utc)
+    cycle = (0.005, 0.010, -0.010, 0.060, 0.0, -0.030)
+    out = []
+    for i in range(quarters_in_day(day, TZ)):
+        s = start + timedelta(minutes=15 * i)
+        out.append(MarketPrice(s, s + timedelta(minutes=15), cycle[(i // 4) % len(cycle)]))
+    return out
+
+
+# Since 0.21.0: export rules 2027 (bonus markup, 50 % floor) on low prices.
+EXPORT_RULE_CASES = (
+    ("zonneplan", date(2027, 3, 1), None),
+    ("zonneplan", date(2027, 3, 1), 7500.0),  # yearly cap reached: no Zonnebonus at all
+    ("nextenergy", date(2027, 3, 1), None),
+    ("tibber", date(2027, 3, 1), None),
+)
+# Since 0.21.0: legal monthly floor; (supplier, month start, price per quarter, kWh per quarter)
+MONTH_CASES = (
+    ("budget_thuis", date(2027, 1, 1), -0.02, 0.5),  # negative month: correction
+    ("eneco", date(2027, 1, 1), -0.01, 0.5),  # sales fee is not part of the gross compensation
+    ("zonneplan", date(2027, 1, 1), 0.05, 0.5),  # positive month: no correction
+)
+
+
+def _month_case(table, supplier, first: date, price: float, kwh: float, user) -> dict[str, Any]:
+    start = datetime(first.year, first.month, 1, tzinfo=TZ).astimezone(timezone.utc)
+    nxt = date(first.year + (first.month == 12), first.month % 12 + 1, 1)
+    end = datetime(nxt.year, nxt.month, 1, tzinfo=TZ).astimezone(timezone.utc)
+    n = int((end - start) / timedelta(minutes=15))
+    market = [MarketPrice(start + timedelta(minutes=15 * i), start + timedelta(minutes=15 * (i + 1)), price) for i in range(n)]
+    rates = resolve_rates(table, supplier, first, user)
+    pts = price_points(market, rates, vector_daylight)
+    return {"quarters": n, "correction": _r(export_month_correction(pts, [kwh] * len(pts), rates))}
+
+
+def _minimal_user(table, supplier, day) -> dict[str, float]:
+    """No user values unless the import markup is unknown (export-rule and month cases)."""
+    try:
+        resolve_rates(table, supplier, day, {})
+        return {}
+    except ValueMissing:
+        return {"markup_import": USER_VALUES_FOR_NULL["markup_import"]}
 
 
 def _r(x: float | None) -> float | None:
@@ -213,6 +259,34 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
                     "expected": _compute(table, supplier, day, user, market, options=opts),
                 }
             )
+    for supplier, day, used in EXPORT_RULE_CASES:
+        market = market_low(day)
+        user = _minimal_user(table, supplier, day)
+        v = {
+            "supplier": supplier,
+            "date": day.isoformat(),
+            "user_values": user,
+            "market": [
+                {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price} for m in market
+            ],
+            "expected": _compute(table, supplier, day, user, market, bonus_used_kwh=used),
+        }
+        if used is not None:
+            v["bonus_used_kwh"] = used
+        vectors.append(v)
+    month_vectors = []
+    for supplier, first, price, kwh in MONTH_CASES:
+        user = _minimal_user(table, supplier, first)
+        month_vectors.append(
+            {
+                "supplier": supplier,
+                "month": first.isoformat()[:7],
+                "user_values": user,
+                "price_per_quarter": price,
+                "kwh_per_quarter": kwh,
+                "expected": _month_case(table, supplier, first, price, kwh, user),
+            }
+        )
     fixed_vectors = [
         {
             "date": day.isoformat(),
@@ -267,6 +341,7 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
         "vectors": vectors,
         "fixed_vectors": fixed_vectors,
         "be_vectors": be_vectors,
+        "month_vectors": month_vectors,
     }
 
 
@@ -325,6 +400,13 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
                 a, b = g[key], e[key]
                 if (a is None) != (b is None) or (a is not None and abs(a - b) > tol):
                     errors.append(f"{label} {e['start']} {key}: {a} != {b}")
+    for v in document.get("month_vectors", []):  # since 0.21.0
+        first = date.fromisoformat(v["month"] + "-01")
+        got = _month_case(table, v["supplier"], first, v["price_per_quarter"], v["kwh_per_quarter"], v["user_values"])
+        for key in ("quarters", "correction"):
+            a, b = got[key], v["expected"][key]
+            if abs(a - b) > tol:
+                errors.append(f"month {v['supplier']} {v['month']} {key}: {a} != {b}")
     for v in document.get("fixed_vectors", []):
         grid = [
             MarketPrice(datetime.fromisoformat(g["start"]), datetime.fromisoformat(g["end"]), 0.0)

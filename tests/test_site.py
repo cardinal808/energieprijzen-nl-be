@@ -58,6 +58,6 @@ def test_vectors_detect_a_wrong_table():
 def test_vectors_include_dst_free_days_and_2027():
     doc = build_vectors(load_table(DATA))
     days = {v["date"] for v in doc["vectors"]}
-    assert days == {"2026-12-01", "2027-01-05"}
+    assert {"2026-12-01", "2027-01-05"} <= days <= {"2026-12-01", "2027-01-05", "2027-03-01"}  # 2027-03-01: export rules (0.21.0); all DST-free
     v2027 = next(v for v in doc["vectors"] if v["date"] == "2027-01-05")
     assert all(e["sell_in_saldo"] is None for e in v2027["expected"])

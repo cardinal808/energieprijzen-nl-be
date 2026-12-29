@@ -1,5 +1,27 @@
 # Changelog
 
+## Kern 0.21.0 en tabel 2026-12-29 (teruglevering 2027: maandregel, 50%, Zonnebonus Zonneplan)
+
+Aanleiding: VERZOEK van ZEPHYR (issue #884), getoetst aan de eigen pagina's van Zonneplan (productvoorwaarden 2027 en Zonnebonus, bewerkt 30-11-2026), en uitgezocht voor alle Nederlandse dynamische contracten.
+
+Kern:
+- `countries.NL.export_month_floor` (wet) en `rates.export_month_floor`; functie `export_month_correction(points, kwh, rates)` voor de maandrekening.
+- `export_min_supply_ratio` per periode en `rates.export_min_supply_ratio`: per kwartier minstens ratio × (markt + opslag levering) bij een marktprijs ≥ 0. Ook in `sell_battery`.
+- `solar_bonus_markup` per periode en `rates.bonus_markup`: opslag teruglevering hoort bij de bonus (venster, jaargrens, batterij). De voorwaarde "basis > 0" geldt alleen voor het percentage.
+- Testvectoren: `market_low`-gevallen (Zonneplan, ook boven de jaargrens; NextEnergy; Tibber) en `month_vectors` (Budget Thuis, Eneco, Zonneplan); `check_vectors` controleert ze.
+- `min_core` 0.21.0.
+
+Tabel:
+- `countries.NL.export_month_floor` 0 vanaf 2027-01-01 (Energiewet art. 2.34 lid 7; ACM-besluit modelcontracten rn. 70).
+- Zonneplan 2027: `solar_bonus_markup`, `export_min_supply_ratio` 0,5.
+- NextEnergy 2027: `export_min_supply_ratio` 0,5 ("terugleveringstarief per uur minstens 50% van de kale leveringsprijs").
+- Budget Thuis: `export_min` 0 per kwartier vervalt. Productvoorwaarden Dynamisch van 26-10-2026, art. 12.1: "gemiddeld gewogen over een periode van een maand niet negatief" — dat is de maandregel.
+- Tibber 2027: verkoopvergoeding vervalt (Tibber Magazine 26-11-2026: "de huidige verkoopvergoeding vervalt"), `markup_export` 0.
+
+Onderzoek andere aanbieders (eigen bronnen):
+- Maandregel genoemd door Budget Thuis, Zonneplan, NextEnergy, Tibber en Innova; Eneco (maandgemiddelde marktprijs naar 0) en Essent (art. 47: maandgemiddelde kale leveringstarief negatief → vergoeding 0) noemen een vergelijkbare regel. De wet geldt voor alle kleine aansluitingen, dus de tabel zet hem op landniveau.
+- 50% per kwartier of uur: alleen Zonneplan en NextEnergy zeggen hoe ze het toepassen. Essent rekent de 50% over een maandgemiddelde (art. 46-47); dat is niet gemodelleerd. Frank, Tibber, Innova en anderen noemen de 50% alleen als wettelijke regel, zonder rekenwijze; niet toegepast.
+
 ## Kern 0.20.0 en tabel 2026-12-29 (indicaties: eens of oneens)
 
 Nieuwe regel (Bjorn, 29-12-2026): spreken vergelijkingssites elkaar tegen, dan geldt het bedrag van de meest recent bijgewerkte site als voorstel, en mag de gebruiker het aanpassen. Noemen alle sites hetzelfde, dan geldt de indicatie als vast. Een bedrag van de aanbieder zelf gaat nog steeds voor.

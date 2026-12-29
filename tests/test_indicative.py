@@ -58,8 +58,8 @@ def test_indication_needs_sources_and_unverified(table):
     assert validation_errors(broken)
 
 
-def test_min_core_is_0_20(table):
-    assert table["min_core"] == "0.20.0"
+def test_min_core_is_0_21(table):
+    assert table["min_core"] == "0.21.0"
 
 
 # --- export floor (export_min) for dynamic contracts --------------------------
@@ -106,10 +106,11 @@ def test_no_floor_keeps_negative(table):
     assert pts_sell(r, -0.04) == pytest.approx(-0.06, abs=SUM_TOLERANCE)
 
 
-def test_budget_thuis_floor_and_bonus(table):
+def test_budget_thuis_month_rule_not_quarter(table):
+    # 0.21.0: Budget Thuis art. 12.1 (26-10-2026) is a monthly rule, not a floor per quarter
     r = resolve_rates(table, "budget_thuis", DAY, {"markup_import": 0.02})
-    assert r.export_min == 0.0
-    assert pts_sell(r, -0.05) == pytest.approx(0.0, abs=SUM_TOLERANCE)
+    assert r.export_min is None and r.export_month_floor == 0.0
+    assert pts_sell(r, -0.05) == pytest.approx(-0.05, abs=SUM_TOLERANCE)
     assert pts_sell(r, 0.10) == pytest.approx(0.13, abs=SUM_TOLERANCE)  # 30% ZonneBonus, 12:00 local
 
 
