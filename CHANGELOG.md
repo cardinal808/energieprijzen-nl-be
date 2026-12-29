@@ -1,5 +1,33 @@
 # Changelog
 
+## Kern 0.20.0 en tabel 2026-12-29 (indicaties: eens of oneens)
+
+Nieuwe regel (Bjorn, 29-12-2026): spreken vergelijkingssites elkaar tegen, dan geldt het bedrag van de meest recent bijgewerkte site als voorstel, en mag de gebruiker het aanpassen. Noemen alle sites hetzelfde, dan geldt de indicatie als vast. Een bedrag van de aanbieder zelf gaat nog steeds voor.
+
+Kern:
+- `indicative_agree` (verplicht bij een indicatie): alle sites hetzelfde of niet.
+- `indicative_values` (verplicht): per site bron, bedrag en datum.
+- `rates.estimated_open` (NL en BE): de indicaties waar de sites het oneens zijn. Testvectoren hebben `estimated_open`; `check_vectors` controleert het.
+- `min_core` 0.20.0.
+
+Tabel, eens (vast): Vandebron verkoop −1,36 ct, Greenchoice −2,24 ct, Oxxio −2,24 ct.
+Tabel, oneens (voorstel, aanpasbaar): Powerpeers verkoop wordt −1,21 ct (Energievergelijk 17-12, meest recent; 1,00 ct bij drie andere sites, 1,21 = 1,00 met btw), plus:
+
+| Aanbieder | Veld | Indicatie | Meest recent | Spreiding |
+|---|---|---|---|---|
+| Budget Thuis (2027) | inkoop | € 0,0179 incl. btw | Keuze.nl, 23-12 | Selectra € 0,0168 (1-12) |
+| Vandebron | inkoop | € 0,0150 | Energievergelijk, 27-12 | Stroomstoringkaart € 0,02571 (21-12), Zonvolt € 0,020 (22-10) |
+| Pure Energie | inkoop | € 0,0199 incl. btw | zonneplan.nl-overzicht, nov. | Salderingswijzer € 0,018 (sept.) |
+| Pure Energie | verkoop | −1,99 ct | Energievergelijk, 17-12 | zonneplan.nl € 0,0145 (nov.), Keuze.nl 3,07 ct (juni) |
+| Eneco | verkoop | −2,24 ct | Energievergelijk, 17-12 | Keuze.nl 2,92 ct (juni), zonneplan.nl € 0,0292 (nov.) |
+| Mega | verkoop | −3,03 ct | Energievergelijk, 17-12 | Keuze.nl 2,50 ct (juni), zonneplan.nl € 0,0250 (nov.) |
+| Noord Energie | verkoop | −1,815 ct | Zonnestroomcheck 1,8 ct (20-12) en Energievergelijk 1,815 ct (17-12) | Keuze.nl € 0,0194 (zomer) |
+
+Niet ingevuld:
+- Coolblue verkoop: Energievergelijk noemt −2,00 ct, maar Coolblue zegt zelf "geen terugleverkosten" en marktprijs + inkoopvergoeding. Het eigen bedrag gaat voor, dus geen indicatie.
+- Maar één site: ENGIE inkoop (Selectra 1,90 ct), Innova inkoop (3,06 ct), Greenchoice inkoop (2,24 ct), Mega inkoop (2,50 ct), Samsam verkoop (kale marktprijs). Het schema eist twee bronnen voor een indicatie.
+- Geen site: Qurrent, Energie VanOns, Groenpand, SolarEdge Energie, Groenestroom Lokaal; in België Ecofix, TotalEnergies-injectie, Mega en Servolt.
+
 ## Tabel 2026-12-28 (jaarwisseling 2027)
 
 - **Energiebelasting 2027 definitief:** € 0,08802 per kWh excl. btw (was 0,0880 afgerond uit de fiscale sleuteltabel). De Eerste Kamer nam het pakket Belastingplan 2027 aan op 15 december 2026; bedrag uit 'Belangrijkste wijzigingen belastingen 2027' van het ministerie van Financiën (tabel 8). De tabel van de Belastingdienst noemt 2027 nog niet.

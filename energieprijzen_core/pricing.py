@@ -73,6 +73,10 @@ Choices (documented for review):
   amount named on comparison sites, not confirmed by the supplier. It is
   used like any value, but its field is listed in ``rates.estimated`` so the
   consumer can show a notice. A user value replaces it (and is not listed).
+  Since 0.20.0: ``indicative_agree`` says whether all sites named the same
+  amount. If not, the field is also in ``rates.estimated_open``: the amount
+  is that of the most recently updated site, ``indicative_values`` holds the
+  spread, and the consumer should offer the field for the user to adjust.
 - Export floor (since 0.19.0 for dynamic contracts): ``export_min`` is the
   lowest export compensation per kWh excl. VAT (market + markup_export),
   e.g. 0 when the supplier never charges for export at negative prices.
@@ -138,6 +142,8 @@ class SupplierRates:
     export_vat_known: bool = True  # False: the table does not say whether VAT is paid on export
     # Since 0.19.0:
     estimated: tuple[str, ...] = ()  # fields whose table value is an indication (comparison sites)
+    # Since 0.20.0: indications where the sites disagree (a proposal the user should check)
+    estimated_open: tuple[str, ...] = ()
     export_min: float | None = None  # lowest export compensation per kWh excl. VAT, None = no floor
 
 
@@ -217,10 +223,13 @@ def resolve_rates(
     period, applied, unavailable = _apply_options(period, options)
 
     estimated: list[str] = []
+    estimated_open: list[str] = []
 
     def note_estimate(name: str, tv: dict[str, Any] | None) -> None:
         if tv is not None and tv.get("indicative") and tv.get("value") is not None:
             estimated.append(name)
+            if not tv.get("indicative_agree", True):
+                estimated_open.append(name)
 
     def field(name: str) -> tuple[float, dict[str, Any] | None]:
         tv = period.get(name)
@@ -329,6 +338,7 @@ def resolve_rates(
         options=applied,
         options_unavailable=unavailable,
         estimated=tuple(estimated),
+        estimated_open=tuple(estimated_open),
         export_min=float(period["export_min"]) if period.get("export_min") is not None else None,
     )
 

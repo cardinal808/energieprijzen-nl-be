@@ -127,6 +127,11 @@ def _estimated(table, supplier, day, user, options=()) -> list[str]:
     return list(resolve_rates(table, supplier, day, user, options=options).estimated)
 
 
+def _estimated_open(table, supplier, day, user, options=()) -> list[str]:
+    """Indications where the sites disagree (0.20.0)."""
+    return list(resolve_rates(table, supplier, day, user, options=options).estimated_open)
+
+
 def _grid(market: list[MarketPrice]) -> list[dict[str, str]]:
     return [{"start": m.start.isoformat(), "end": m.end.isoformat()} for m in market]
 
@@ -152,6 +157,7 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
                     "date": day.isoformat(),
                     "user_values": user,
                     "estimated": _estimated(table, supplier, day, user),
+                    "estimated_open": _estimated_open(table, supplier, day, user),
                     "market": [
                         {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price}
                         for m in market
@@ -287,6 +293,10 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
             est = _estimated(table, v["supplier"], day, v["user_values"], opts)
             if est != v["estimated"]:
                 errors.append(f"{label} estimated: {est} != {v['estimated']}")
+        if "estimated_open" in v:  # since 0.20.0
+            est = _estimated_open(table, v["supplier"], day, v["user_values"], opts)
+            if est != v["estimated_open"]:
+                errors.append(f"{label} estimated_open: {est} != {v['estimated_open']}")
         if len(got) != len(v["expected"]):
             errors.append(f"{label}: {len(got)} quarters, expected {len(v['expected'])}")
             continue
