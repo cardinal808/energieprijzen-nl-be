@@ -208,4 +208,6 @@ def test_no_correction_before_2027(table):
 
 
 def test_min_core(table):
-    assert table["min_core"] == "0.21.0"
+    from energieprijzen_core.tariff_table import _version
+
+    assert _version(table["min_core"]) >= (0, 21, 0)

@@ -161,11 +161,30 @@
         "country": { "enum": ["NL", "BE"] },
         "parent": { "type": ["string", "null"] },
         "resolution_minutes": { "enum": [15, 60] },
+        "battery_tax_relief": { "type": "array", "items": { "$ref": "#/$defs/batteryTaxRelief" }, "x-since": "0.22.0", "x-downgrade": "drop",
+          "description": "NL from 2027: does the supplier correct the double energy tax on grid power that a home battery stores and exports again? Dated entries, only from the supplier's own source. Missing = unknown." },
         "contracts": {
           "type": "object",
           "propertyNames": { "enum": ["dynamic", "variable", "fixed"] },
           "additionalProperties": { "$ref": "#/$defs/contract" }
         }
+      }
+    },
+    "batteryTaxRelief": {
+      "type": "object",
+      "required": ["from", "status", "source", "checked"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/date" },
+        "status": { "enum": ["yes", "pending", "planned", "no"],
+          "description": "yes: corrects from 'from'. pending: announced from 'from' (applied retroactively), awaiting approval of the method by the tax office. planned: announced without a start date (core: unknown). no: does not correct." },
+        "settlement": { "enum": ["monthly", "yearly", null], "description": "How often the correction is settled on the bill; null = not stated" },
+        "requires": { "type": "array", "uniqueItems": true,
+          "items": { "enum": ["battery_link", "supplier_steering", "supplier_battery"] },
+          "description": "battery_link: the battery is linked to the supplier (data sharing). supplier_steering: the supplier steers the battery. supplier_battery: only the supplier's own battery. The core gives null for the last two unless the user confirms." },
+        "source": { "type": "string", "format": "uri" },
+        "checked": { "$ref": "#/$defs/date" },
+        "note": { "type": "string" }
       }
     },
     "contract": {
