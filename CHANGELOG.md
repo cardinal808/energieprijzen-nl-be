@@ -1,8 +1,17 @@
 # Changelog
 
-## Tabel 2026-12-29 (indicaties: meest recente site bij tegenspraak)
+## Kern 0.20.0 en tabel 2026-12-29 (indicaties: eens of oneens)
 
-Nieuwe regel (Bjorn, 29-12-2026): spreken vergelijkingssites elkaar tegen, dan geldt het bedrag van de meest recent bijgewerkte site, met de spreiding in de notitie. De gebruiker kan het veld altijd zelf aanpassen. Een bedrag van de aanbieder zelf gaat nog steeds voor. Geen kernwijziging (0.19.0).
+Nieuwe regel (Bjorn, 29-12-2026): spreken vergelijkingssites elkaar tegen, dan geldt het bedrag van de meest recent bijgewerkte site als voorstel, en mag de gebruiker het aanpassen. Noemen alle sites hetzelfde, dan geldt de indicatie als vast. Een bedrag van de aanbieder zelf gaat nog steeds voor.
+
+Kern:
+- `indicative_agree` (verplicht bij een indicatie): alle sites hetzelfde of niet.
+- `indicative_values` (verplicht): per site bron, bedrag en datum.
+- `rates.estimated_open` (NL en BE): de indicaties waar de sites het oneens zijn. Testvectoren hebben `estimated_open`; `check_vectors` controleert het.
+- `min_core` 0.20.0.
+
+Tabel, eens (vast): Vandebron verkoop −1,36 ct, Greenchoice −2,24 ct, Oxxio −2,24 ct.
+Tabel, oneens (voorstel, aanpasbaar): Powerpeers verkoop wordt −1,21 ct (Energievergelijk 17-12, meest recent; 1,00 ct bij drie andere sites, 1,21 = 1,00 met btw), plus:
 
 | Aanbieder | Veld | Indicatie | Meest recent | Spreiding |
 |---|---|---|---|---|

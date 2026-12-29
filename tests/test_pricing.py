@@ -292,7 +292,9 @@ def test_vattenfall_and_powerpeers(table):
     assert p.missing == ()
     # 0.19.0: the export markup is an indication from comparison sites
     assert p.estimated == ("markup_export",)
-    assert p.markup_export == pytest.approx(-0.01)
+    # 0.20.0: sites disagree (1,21 vs 1,00 ct), most recent site used, open for the user
+    assert p.estimated_open == ("markup_export",)
+    assert p.markup_export == pytest.approx(-0.0121)
     # widget 1-12-2026: all-in minus market (both incl. VAT) = 0,12085
     pts = price_points(quarters(0.20419 / 1.21), p)
     assert pts[0].buy - 0.20419 == pytest.approx(0.12085, abs=2e-5)

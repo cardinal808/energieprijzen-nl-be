@@ -45,10 +45,20 @@
           "description": "true = indicatie: bedrag genoemd door minstens twee vergelijkingssites, niet door de aanbieder zelf bevestigd. verified is dan false." },
         "indicative_sources": { "type": "array", "x-since": "0.19.0", "minItems": 2,
           "items": { "type": "string" },
-          "description": "De vergelijkingssites (URL) die dit bedrag noemen; bij estimate true verplicht." }
+          "description": "De vergelijkingssites (URL) die dit bedrag noemen; bij indicative true verplicht." },
+        "indicative_agree": { "type": "boolean", "x-since": "0.20.0",
+          "description": "true = alle gevonden sites noemen hetzelfde bedrag; false = ze spreken elkaar tegen en value is het bedrag van de meest recent bijgewerkte site (voorstel; de gebruiker hoort het na te kijken)." },
+        "indicative_values": { "type": "array", "x-since": "0.20.0", "minItems": 2,
+          "items": { "type": "object", "additionalProperties": false, "required": ["source", "value", "date"],
+            "properties": {
+              "source": { "type": "string", "format": "uri" },
+              "value": { "type": "number" },
+              "date": { "type": "string", "description": "Bijgewerkt-datum van de site: YYYY-MM-DD of YYYY-MM als alleen de maand bekend is" },
+              "note": { "type": "string" } } },
+          "description": "De spreiding: per site het genoemde bedrag (in de eenheid en btw-grondslag van value) en de datum." }
       },
       "if": { "properties": { "indicative": { "const": true } }, "required": ["indicative"] },
-      "then": { "required": ["indicative_sources"], "properties": { "verified": { "const": false } } }
+      "then": { "required": ["indicative_sources", "indicative_agree", "indicative_values"], "properties": { "verified": { "const": false } } }
     },
     "country": {
       "type": "object",

@@ -24,7 +24,7 @@ def hour(price):
     return [MarketPrice(START, START + timedelta(hours=1), price)]
 
 
-@pytest.mark.parametrize("sid", ["vandebron", "greenchoice", "oxxio", "powerpeers"])
+@pytest.mark.parametrize("sid", ["vandebron", "greenchoice", "oxxio", "powerpeers", "eneco", "mega"])
 def test_indications_are_listed(table, sid):
     r = resolve_rates(table, sid, DAY, {"markup_import": 0.02})
     assert "markup_export" in r.estimated
@@ -58,8 +58,8 @@ def test_indication_needs_sources_and_unverified(table):
     assert validation_errors(broken)
 
 
-def test_min_core_is_0_19(table):
-    assert table["min_core"] == "0.19.0"
+def test_min_core_is_0_20(table):
+    assert table["min_core"] == "0.20.0"
 
 
 # --- export floor (export_min) for dynamic contracts --------------------------
@@ -149,6 +149,8 @@ def test_vectors_carry_estimated(table):
     by = {(v["supplier"], v["date"]): v for v in doc["vectors"] if "estimated" in v}
     assert by[("vandebron", "2027-01-05")]["estimated"] == ["markup_import", "markup_export"]
     assert by[("powerpeers", "2027-01-05")]["estimated"] == ["markup_export"]
+    assert by[("powerpeers", "2027-01-05")]["estimated_open"] == ["markup_export"]
+    assert by[("vandebron", "2027-01-05")]["estimated_open"] == ["markup_import"]
     assert check_vectors(doc, table) == []
     by[("powerpeers", "2027-01-05")]["estimated"] = []
     assert any("estimated" in e for e in check_vectors(doc, table))
@@ -178,3 +180,57 @@ def test_most_recent_site_on_conflict(table, sid, fields, values):
         assert tv["indicative"] and len(tv["indicative_sources"]) >= 2
         if tv["checked"] == "2026-12-29":  # set under the most-recent rule: spread is in the note
             assert "Spreiding" in tv["note"]
+
+
+# --- 0.20.0: agreeing sites vs. a proposal open for the user ------------------
+
+
+AGREE = {("vandebron", "markup_export"), ("greenchoice", "markup_export"), ("oxxio", "markup_export")}
+
+
+def _indications(table):
+    for sid, s in table["suppliers"].items():
+        for c in s["contracts"].values():
+            for q in c["periods"]:
+                for f, tv in q.items():
+                    if isinstance(tv, dict) and tv.get("indicative"):
+                        yield sid, q["from"], f, tv
+
+
+def test_every_indication_has_agree_and_spread(table):
+    found = list(_indications(table))
+    assert len(found) == 11
+    for sid, _, f, tv in found:
+        assert tv["indicative_agree"] == ((sid, f) in AGREE), (sid, f)
+        vals = tv["indicative_values"]
+        assert len(vals) >= 2
+        assert {v["source"] for v in vals} == set(tv["indicative_sources"])
+        if tv["indicative_agree"]:
+            # all sites name the same amount (rounded to 0,01 ct)
+            assert len({round(v["value"], 4) for v in vals}) == 1, (sid, f)
+        else:
+            assert len({round(v["value"], 4) for v in vals}) > 1, (sid, f)
+            newest = max(vals, key=lambda v: v["date"])
+            # the newest site may round (Noord: 1,8 ct = 1,815 ct at the site one step older)
+            assert tv["value"] == pytest.approx(newest["value"], abs=0.0002), (sid, f)
+
+
+def test_open_fields_in_rates(table):
+    day = date(2027, 1, 10)
+    r = resolve_rates(table, "vandebron", day)
+    assert r.estimated == ("markup_import", "markup_export")
+    assert r.estimated_open == ("markup_import",)  # import: sites disagree; export: all agree
+    r = resolve_rates(table, "greenchoice", day, {"markup_import": 0.02})
+    assert r.estimated == ("markup_export",) and r.estimated_open == ()
+    # a user value removes the field from both lists
+    r = resolve_rates(table, "vandebron", day, {"markup_import": 0.018})
+    assert r.estimated == ("markup_export",) and r.estimated_open == ()
+
+
+def test_agree_and_values_required(table):
+    pytest.importorskip("jsonschema")
+    for key in ("indicative_agree", "indicative_values"):
+        broken = copy.deepcopy(table)
+        tv = broken["suppliers"]["eneco"]["contracts"]["dynamic"]["periods"][-1]["markup_export"]
+        del tv[key]
+        assert validation_errors(broken), key

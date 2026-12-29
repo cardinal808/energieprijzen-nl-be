@@ -104,6 +104,8 @@ def collect_sources(table: dict) -> dict[str, Source]:
 
     def walk(node, path: list[str], supplier: str | None):
         if isinstance(node, dict):
+            if node.get("indicative"):
+                return  # 0.19.0/0.20.0: indications and their spread are not watched
             src = node.get("source")
             # Indications (0.19.0) come from comparison sites: not a source, not watched.
             if isinstance(src, str) and src.startswith("http") and not node.get("indicative"):
