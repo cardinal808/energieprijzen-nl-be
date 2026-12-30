@@ -1,5 +1,24 @@
 # Changelog
 
+## Kern 0.22.0 en tabel 2026-12-29 (dubbele energiebelasting bij thuisbatterijen)
+
+Aanleiding: het kabinet laat aanbieders vanaf 1-1-2027 de dubbele energiebelasting voorkomen op netstroom die een thuisbatterij opslaat en weer teruglevert (Kamerbrief 7-12-2026). Niet verplicht; elke aanbieder kiest zelf, met eigen voorwaarden.
+
+Kern:
+- Per aanbieder `battery_tax_relief` (gedateerd: `status`, `settlement`, `requires`, bron, `checked`, `note`), `x-downgrade: drop`.
+- `rates.battery_tax_relief` (`True`/`False`/`None`), `battery_tax_relief_status`, `battery_tax_relief_requires`, `battery_tax_relief_settlement`; `user_values["battery_tax_relief"]` gaat voor.
+- `sell_battery_grid(punt, rates)`: `sell_battery` + energiebelasting incl. btw als de aanbieder corrigeert.
+- Testvectoren: `sell_battery_grid` in elk punt; gevallen EnergyZero (ja), Hegg (alleen met eigen aansturing: onbekend, en met bevestiging van de gebruiker), DELTA (nee).
+- `min_core` 0.22.0. Het stabiele kanaal `/v2/` blijft op de kern van ZEPHYR stable en laat het veld weg.
+- `data/consumers.json` noemt ook de bèta (2026.12.3b1, kern 0.22.0). De build faalt als `/v2/next/` een nieuwere kern vraagt dan de bèta heeft; `next/meta.json` noemt `beta_release`.
+
+Tabel (eigen bronnen, gecontroleerd 29-12-2026):
+- `yes` vanaf 1-1-2027: EnergyZero en SolarEdge Energie (batterij gekoppeld, per maand), Hegg Energy (Hegg Intelligence stuurt aan, per maand), Sunergy (SlimmeRik stuurt aan).
+- `pending` vanaf 1-1-2027: Frank Energie (beide), NextEnergy (eigen aansturing, per contractjaar), Vattenfall (koppelen via de app, per jaar).
+- `planned` zonder datum: Zonneplan (eigen batterij en contract), Essent (Slim Sturen), Budget Thuis (eigen Thuisbatterij), Tibber, Pure Energie.
+- `no`: DELTA Energie (voorlopig geen oplossing).
+- Overige aanbieders: niets op de eigen site gevonden; leeg (onbekend).
+
 ## Kern 0.21.0 en tabel 2026-12-29 (teruglevering 2027: maandregel, 50%, Zonnebonus Zonneplan)
 
 Aanleiding: VERZOEK van ZEPHYR (issue #884), getoetst aan de eigen pagina's van Zonneplan (productvoorwaarden 2027 en Zonnebonus, bewerkt 30-11-2026), en uitgezocht voor alle Nederlandse dynamische contracten.

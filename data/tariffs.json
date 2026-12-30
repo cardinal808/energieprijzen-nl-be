@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.21.0",
+  "min_core": "0.22.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1322,6 +1322,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 15,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "planned",
+          "settlement": null,
+          "requires": [
+            "supplier_battery"
+          ],
+          "source": "https://www.zonneplan.nl/thuisbatterij/dubbele-energiebelasting",
+          "checked": "2026-12-29",
+          "note": "Zonneplan-methode in 2027 (geen datum) voor klanten met thuisbatterij en energiecontract van Zonneplan; andere batterijen kunnen zich aanmelden."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1421,6 +1434,19 @@
       "name": "EnergyZero",
       "country": "NL",
       "parent": null,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "yes",
+          "settlement": "monthly",
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://www.energyzero.nl/nieuws/dubbele-energiebelasting-op-je-thuisbatterij",
+          "checked": "2026-12-29",
+          "note": "Vanaf 1-1-2027 voor klanten van wie de batterij via BatterijBeter aan het contract is gekoppeld; per kwartier gemeten, per maand verrekend (laagste van netafname naar batterij en teruglevering uit batterij, met conversieverlies)."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1453,6 +1479,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "pending",
+          "settlement": "yearly",
+          "requires": [
+            "supplier_steering"
+          ],
+          "source": "https://www.nextenergy.nl/dubbele-energiebelasting-thuisbatterij",
+          "checked": "2026-12-29",
+          "note": "Vanaf 1-1-2027 onder voorbehoud van akkoord van de Belastingdienst, voor batterijen die NextEnergy aanstuurt; verrekend aan het eind van het contractjaar."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1536,6 +1575,16 @@
       "country": "NL",
       "parent": "vattenfall",
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "no",
+          "settlement": null,
+          "source": "https://nieuws.deltaenergie.nl/verduurzamen/dubbele-energiebelasting-vanaf-1-januari-2027-hoe-zit-dat/",
+          "checked": "2026-12-29",
+          "note": "Voorlopig geen oplossing; DELTA wacht op een universele oplossing voor de hele sector (28-12-2026)."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1554,6 +1603,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 15,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "planned",
+          "settlement": null,
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://tibber.com/nl/magazine/news/dubbele-energiebelasting-besluit",
+          "checked": "2026-12-29",
+          "note": "Tibber werkt eraan voor klanten met een batterij die Tibber kan uitlezen; geen datum (Tibber Magazine 10-12-2026)."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1578,6 +1640,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "pending",
+          "settlement": null,
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://www.frankenergie.nl/nl/thuisbatterij/dubbele-energiebelasting",
+          "checked": "2026-12-29",
+          "note": "Methode in november 2026 ingediend bij de Belastingdienst; meetgegevens worden vanaf 1-1-2027 bewaard, de correctie volgt na overleg met de Belastingdienst (aparte regel op de termijnfactuur)."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1596,6 +1671,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 15,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "pending",
+          "settlement": null,
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://www.frankenergie.nl/nl/thuisbatterij/dubbele-energiebelasting",
+          "checked": "2026-12-29",
+          "note": "Methode in november 2026 ingediend bij de Belastingdienst; meetgegevens worden vanaf 1-1-2027 bewaard, de correctie volgt na overleg met de Belastingdienst (aparte regel op de termijnfactuur)."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1614,6 +1702,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "pending",
+          "settlement": "yearly",
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://www.vattenfall.nl/nieuws/verrekening-dubbele-energiebelasting/",
+          "checked": "2026-12-29",
+          "note": "Regeling geldt vanaf 1-1-2027; batterij koppelen via de Vattenfall Energie App kan in de loop van 2027; alleen met datadeling het hele jaar."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1667,6 +1768,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "planned",
+          "settlement": null,
+          "requires": [
+            "supplier_steering"
+          ],
+          "source": "https://www.essent.nl/thuisbatterij",
+          "checked": "2026-12-29",
+          "note": "In de loop van 2027 voor klanten met Slim Sturen; voorwaarden nog niet bekend."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1737,6 +1851,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "planned",
+          "settlement": null,
+          "requires": [
+            "supplier_battery"
+          ],
+          "source": "https://www.budgetthuis.nl/energie/dubbele-energiebelasting-thuisbatterij",
+          "checked": "2026-12-29",
+          "note": "Methode ingediend bij de Belastingdienst, nog niet goedgekeurd; alleen voor de Thuisbatterij van Budget Thuis; aanmelden in de loop van 2027."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1769,6 +1896,19 @@
       "country": "NL",
       "parent": null,
       "resolution_minutes": 60,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "planned",
+          "settlement": null,
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://pure-energie.nl/kennisbank/dubbele-energiebelasting-op-je-thuisbatterij/",
+          "checked": "2026-12-29",
+          "note": "Bezig met een oplossing via uitlezen van de batterij; bij sommige merken met terugwerkende kracht over heel 2027. Noemt ook het batterijverlies als deel van de correctie."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1858,6 +1998,19 @@
       "country": "NL",
       "parent": "energyzero",
       "resolution_minutes": 15,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "yes",
+          "settlement": "monthly",
+          "requires": [
+            "supplier_steering"
+          ],
+          "source": "https://hegg.energy/nieuws/dubbele-energiebelasting/",
+          "checked": "2026-12-29",
+          "note": "Vanaf 1-1-2027 als Hegg Intelligence de batterij aanstuurt; per maand vastgesteld door zusterbedrijf EnergyZero."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1877,6 +2030,19 @@
       "country": "NL",
       "parent": "energyzero",
       "resolution_minutes": 15,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "yes",
+          "settlement": null,
+          "requires": [
+            "supplier_steering"
+          ],
+          "source": "https://sunergy.nl/artikelen/sunergy-schaft-dubbele-energiebelasting-op-thuisbatterijen-al-per-1-januari-af",
+          "checked": "2026-12-29",
+          "note": "Vanaf 1-1-2027 voor alle klanten met een thuisbatterij, aangestuurd door SlimmeRik; verrekening via de energierekening."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [
@@ -1894,6 +2060,19 @@
       "country": "NL",
       "parent": "energyzero",
       "resolution_minutes": 15,
+      "battery_tax_relief": [
+        {
+          "from": "2027-01-01",
+          "status": "yes",
+          "settlement": "monthly",
+          "requires": [
+            "battery_link"
+          ],
+          "source": "https://solaredge-energie.energyzero.nl/dubbele-energiebelasting",
+          "checked": "2026-12-29",
+          "note": "Vanaf 1-1-2027 als de batterij aan het energiecontract is gekoppeld; per kwartier gemeten, per maand verrekend."
+        }
+      ],
       "contracts": {
         "dynamic": {
           "periods": [

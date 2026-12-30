@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from . import __version__
 from .contract import MarketPrice, quarters_in_day
 from .fixed import FixedContract, fixed_price_points, fixed_rates, fixed_sell_in_saldo, nl_offpeak
-from .pricing import export_month_correction, price_points, resolve_rates, sell_battery, sell_in_saldo
+from .pricing import export_month_correction, price_points, resolve_rates, sell_battery, sell_battery_grid, sell_in_saldo
 from .tariff_table import ValueMissing
 
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -93,6 +93,13 @@ EXPORT_RULE_CASES = (
     ("nextenergy", date(2027, 3, 1), None),
     ("tibber", date(2027, 3, 1), None),
 )
+# Since 0.22.0: correction of the double energy tax on battery export (supplier, day, user override)
+BATTERY_TAX_CASES = (
+    ("energyzero", date(2027, 3, 1), None),  # yes, battery linked to the contract
+    ("hegg_energy", date(2027, 3, 1), None),  # yes, but only if Hegg steers the battery: unknown
+    ("hegg_energy", date(2027, 3, 1), True),  # the user says Hegg steers it
+    ("delta_energie", date(2027, 3, 1), None),  # no
+)
 # Since 0.21.0: legal monthly floor; (supplier, month start, price per quarter, kWh per quarter)
 MONTH_CASES = (
     ("budget_thuis", date(2027, 1, 1), -0.02, 0.5),  # negative month: correction
@@ -143,6 +150,7 @@ def _compute(
             "sell": _r(p.sell),
             "sell_in_saldo": _r(sell_in_saldo(p, rates)),
             "sell_battery": _r(sell_battery(p, rates)),
+            "sell_battery_grid": _r(sell_battery_grid(p, rates)),
             "buy_parts": {k: _r(v) for k, v in p.buy_parts.as_dict().items()},
             "sell_parts": None
             if p.sell_parts is None
@@ -274,6 +282,23 @@ def build_vectors(table: dict[str, Any]) -> dict[str, Any]:
         if used is not None:
             v["bonus_used_kwh"] = used
         vectors.append(v)
+    for supplier, day, override in BATTERY_TAX_CASES:
+        market = market_day(day)
+        user = _minimal_user(table, supplier, day)
+        if override is not None:
+            user = {**user, "battery_tax_relief": override}
+        vectors.append(
+            {
+                "supplier": supplier,
+                "date": day.isoformat(),
+                "user_values": user,
+                "battery_tax_relief": resolve_rates(table, supplier, day, user).battery_tax_relief,
+                "market": [
+                    {"start": m.start.isoformat(), "end": m.end.isoformat(), "price": m.price} for m in market
+                ],
+                "expected": _compute(table, supplier, day, user, market),
+            }
+        )
     month_vectors = []
     for supplier, first, price, kwh in MONTH_CASES:
         user = _minimal_user(table, supplier, first)
@@ -372,11 +397,15 @@ def check_vectors(document: dict[str, Any], table: dict[str, Any]) -> list[str]:
             est = _estimated_open(table, v["supplier"], day, v["user_values"], opts)
             if est != v["estimated_open"]:
                 errors.append(f"{label} estimated_open: {est} != {v['estimated_open']}")
+        if "battery_tax_relief" in v:  # since 0.22.0
+            rel = resolve_rates(table, v["supplier"], day, v["user_values"], options=opts).battery_tax_relief
+            if rel != v["battery_tax_relief"]:
+                errors.append(f"{label} battery_tax_relief: {rel} != {v['battery_tax_relief']}")
         if len(got) != len(v["expected"]):
             errors.append(f"{label}: {len(got)} quarters, expected {len(v['expected'])}")
             continue
         for g, e in zip(got, v["expected"]):
-            for key in ("buy", "sell", "sell_in_saldo", "sell_battery"):
+            for key in ("buy", "sell", "sell_in_saldo", "sell_battery", "sell_battery_grid"):
                 if key not in e:
                     continue  # older vector documents
                 a, b = g[key], e[key]

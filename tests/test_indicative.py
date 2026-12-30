@@ -58,8 +58,10 @@ def test_indication_needs_sources_and_unverified(table):
     assert validation_errors(broken)
 
 
-def test_min_core_is_0_21(table):
-    assert table["min_core"] == "0.21.0"
+def test_min_core_at_least_0_21(table):
+    from energieprijzen_core.tariff_table import _version
+
+    assert _version(table["min_core"]) >= (0, 21, 0)
 
 
 # --- export floor (export_min) for dynamic contracts --------------------------
