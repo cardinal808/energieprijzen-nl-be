@@ -60,7 +60,7 @@ def test_downgrade_to_0_20_drops_only_the_0_21_rules():
     table = json.loads(DATA.read_text())
     out, changes = downgrade(table, SCHEMA, "0.20.0")
     assert "export_month_floor" not in out["countries"]["NL"]
-    assert all("dropped (since 0.21.0)" in c or "dropped (since 0.22.0)" in c for c in changes)
+    assert all(any(f"dropped (since {v})" in c for v in ("0.21.0", "0.22.0", "0.23.0")) for c in changes)
     # indications stay as they are for 0.20
     assert "indicative_values" in _keys(out)
 
@@ -91,10 +91,11 @@ def test_full_table_unchanged():
     assert json.dumps(table, sort_keys=True) == before
 
 
-def test_next_never_newer_than_beta():
-    """/v2/next/ must not ask a newer core than the ZEPHYR beta has."""
+def test_channels_never_newer_than_their_release():
+    """/v2/ and /v2/next/ are downgraded to the stable and beta core (consumers.json)."""
     table = json.loads(DATA.read_text())
     z = json.loads((ROOT / "data" / "consumers.json").read_text())["zephyr"]
-    beta = z.get("beta_core") or z["stable_core"]
-    assert _version(table["min_core"]) <= _version(beta)
-    assert _version(z["stable_core"]) <= _version(beta)
+    assert _version(z["stable_core"]) <= _version(z["beta_core"])
+    for core in (z["stable_core"], z["beta_core"]):
+        out, _ = downgrade(table, SCHEMA, core)
+        assert _version(out["min_core"]) <= _version(core)

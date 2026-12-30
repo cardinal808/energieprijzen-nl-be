@@ -1,5 +1,20 @@
 # Changelog
 
+## Kern 0.23.0 en tabel 2026-12-30 (wettelijke 50% voor elk contract)
+
+Aanleiding: melding van Fire71. De 50%-regel is wet (Energiewet art. 2.34, amendement Grinwis) en geldt van 1-1-2027 tot 1-1-2030 voor elk type contract, niet alleen voor Zonneplan en NextEnergy.
+
+Kern:
+- `countries.NL.export_supply_ratio_floor` (0,5 van 2027-01-01, `null` vanaf 2030-01-01) is de standaard voor `rates.export_min_supply_ratio`. Een waarde per periode gaat voor.
+- Formule ongewijzigd: 50% × (markt + opslag levering), per kwartier of uur, bij een marktprijs van 0 of hoger.
+- De toets gaat nu over de **bruto** vergoeding (markt + positieve opslag + bonus). Terugleverkosten (negatieve opslag) gaan er daarna af; netto kan negatief blijven. Voorheen trok de kern het netto bedrag op tot 50%. Bij Zonneplan en NextEnergy veranderde daardoor niets, want hun opslag is niet negatief.
+- `sell_battery` op dezelfde manier.
+- Vaste en variabele contracten: `feed_in` is minstens 50% van het leveringstarief van het kwartier; `feed_in_cost` gaat er daarna af (`FixedRates.export_min_supply_ratio`).
+- `min_core` 0.23.0.
+
+Publicatie:
+- `/v2/next/` volgt nu `beta_core` uit `data/consumers.json` (met `beta_commit`), net als `/v2/` de stabiele kern volgt: downgraden en controleren met die kern. Een nieuwe kern breekt de build dus niet meer; de nieuwe velden komen in `next` zodra een bèta de kern heeft. Nu: bèta 2026.12.3b1 met kern 0.22.0, dus `next` laat `export_supply_ratio_floor` nog weg.
+
 ## Kern 0.22.0 en tabel 2026-12-29 (dubbele energiebelasting bij thuisbatterijen)
 
 Aanleiding: het kabinet laat aanbieders vanaf 1-1-2027 de dubbele energiebelasting voorkomen op netstroom die een thuisbatterij opslaat en weer teruglevert (Kamerbrief 7-12-2026). Niet verplicht; elke aanbieder kiest zelf, met eigen voorwaarden.

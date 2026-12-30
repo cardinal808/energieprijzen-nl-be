@@ -81,7 +81,8 @@ def _with_floor(table, markup_export, export_vat=False, floor=0.0):
 
 @pytest.mark.parametrize(
     "market, sell",
-    [(0.05, 0.03), (0.02, 0.0), (0.01, 0.0), (-0.04, 0.0)],
+    # 0.01: the legal 50% of (0.01 + 0.02) lifts the gross 0.01 to 0.015, then the 0.02 fee comes off
+    [(0.05, 0.03), (0.02, 0.0), (0.01, 0.005), (-0.04, 0.0)],
 )
 def test_nl_floor_per_quarter(table, market, sell):
     r = resolve_rates(_with_floor(table, -0.02), "vandebron", DAY, {"markup_import": 0.02})

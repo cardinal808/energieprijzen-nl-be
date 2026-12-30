@@ -8,6 +8,7 @@
   of the gross compensation is not negative (all NL suppliers from 2027).
 """
 
+import copy
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -27,6 +28,13 @@ DARK = lambda _s: False  # noqa: E731
 @pytest.fixture(scope="module")
 def table():
     return load_table(DATA)
+
+
+def without_law_ratio(table):
+    """The table without the legal 50% (0.23.0), to test the other rules on their own."""
+    t = copy.deepcopy(table)
+    del t["countries"]["NL"]["export_supply_ratio_floor"]
+    return t
 
 
 def q(y, m, d, hh, price, mm=0):
@@ -126,10 +134,16 @@ def test_nextenergy_floor_per_hour(table):
     assert price_points([q(2027, 3, 1, 12, 0.06)], r)[0].sell == pytest.approx(0.09, abs=SUM_TOLERANCE)
 
 
-def test_suppliers_without_ratio_unchanged(table):
+def test_law_ratio_is_the_default_for_every_supplier(table):
+    """0.23.0: the 50% is law for every NL contract 2027-2029, not only Zonneplan and NextEnergy."""
     r = resolve_rates(table, "tibber", date(2027, 3, 1))
-    assert r.export_min_supply_ratio is None and r.markup_export == 0.0
-    assert price_points([q(2027, 3, 1, 3, 0.005)], r)[0].sell == pytest.approx(0.005, abs=SUM_TOLERANCE)
+    assert r.export_min_supply_ratio == 0.5 and r.markup_export == 0.0
+    need = 0.5 * (0.005 + r.markup_import)
+    assert price_points([q(2027, 3, 1, 3, 0.005)], r)[0].sell == pytest.approx(need, abs=SUM_TOLERANCE)
+    # 50% of (market + supply margin), not 50% of market + margin
+    assert price_points([q(2027, 3, 1, 3, 0.10)], r)[0].sell == pytest.approx(0.10, abs=SUM_TOLERANCE)
+    assert resolve_rates(table, "tibber", date(2026, 12, 31)).export_min_supply_ratio is None
+    assert resolve_rates(table, "tibber", date(2030, 1, 1)).export_min_supply_ratio is None
 
 
 def test_tibber_sales_fee_ends_2027(table):
@@ -159,7 +173,7 @@ def test_month_floor_from_2027_only(table):
 
 
 def test_negative_month_is_lifted_to_zero(table):
-    r = resolve_rates(table, "tibber", date(2027, 1, 1))
+    r = resolve_rates(without_law_ratio(table), "tibber", date(2027, 1, 1))  # month rule alone
     pts = price_points(month(2027, 1, [-0.02, 0.01]), r)
     kwh = [1.0] * len(pts)
     corr = export_month_correction(pts, kwh, r)

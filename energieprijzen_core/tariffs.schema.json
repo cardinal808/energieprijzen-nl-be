@@ -68,6 +68,8 @@
         "energy_tax": { "type": "array", "items": { "$ref": "#/$defs/datedValue" } },
         "levies": { "type": "array", "items": { "$ref": "#/$defs/datedValue" }, "x-since": "0.12.0", "description": "Federal levies per kWh (BE: bijzondere accijns incl. the former energiebijdrage), EUR/kWh, schijf 1" },
         "energy_tax_reduction_per_day": { "type": "array", "items": { "$ref": "#/$defs/datedValue" } },
+        "export_supply_ratio_floor": { "type": "array", "items": { "$ref": "#/$defs/datedValue" }, "x-since": "0.23.0", "x-downgrade": "drop",
+          "description": "NL law (Energiewet art. 2.34): from 2027 until 2030 the export compensation is at least this share of the bare supply price (excl. energy tax and VAT), for every contract type. Default for every NL contract; a period's export_min_supply_ratio wins. Tested on the gross compensation; export costs come off afterwards." },
         "export_month_floor": { "type": "array", "items": { "$ref": "#/$defs/datedValue" }, "x-since": "0.21.0", "x-downgrade": "drop",
           "description": "NL: wettelijke ondergrens van de terugleververgoeding, gemiddeld gewogen over een kalendermaand (EUR/kWh, 0 = niet negatief; Energiewet art. 2.34). Geldt voor de bruto vergoeding: markt + positieve opslag + bonus, vóór een verkoopvergoeding. Correctie achteraf via export_month_correction." },
         "indices": {
@@ -232,7 +234,7 @@
         "export_min": { "type": "number", "x-since": "0.17.0",
           "description": "Lowest export compensation per kWh excl. VAT (EUR, e.g. 0: never negative). BE variable since 0.17.0; dynamic contracts (NL and BE, per quarter) since 0.19.0." },
         "export_min_supply_ratio": { "type": "number", "minimum": 0, "maximum": 1, "x-since": "0.21.0", "x-downgrade": "drop",
-          "description": "NL dynamisch: per kwartier (of uur) is de vergoeding minstens ratio x kale leveringsprijs (markt + markup_import, excl. energiebelasting en btw), maar alleen bij een marktprijs van 0 of hoger. Alleen als de aanbieder zelf zegt dat hij de wettelijke 50% zo toepast." },
+          "description": "NL dynamisch: per kwartier (of uur) is de vergoeding minstens ratio x kale leveringsprijs (markt + markup_import, excl. energiebelasting en btw), maar alleen bij een marktprijs van 0 of hoger. Sinds 0.23.0 is de wettelijke 50% de standaard voor elk NL-contract (countries.NL.export_supply_ratio_floor); een waarde hier gaat voor, bijvoorbeeld als de aanbieder een eigen werkwijze noemt." },
         "solar_bonus_markup": { "type": "boolean", "x-since": "0.21.0", "x-downgrade": "drop",
           "description": "true = markup_export hoort bij de bonus: alleen binnen het bonusvenster, onder de jaargrens en niet voor batterij-export; sell_parts.markup is dan 0 en het bedrag staat in sell_parts.bonus. De voorwaarde 'base > 0' geldt alleen voor het percentage." },
         "certificates_kwh": { "$ref": "#/$defs/tariffValue", "x-since": "0.13.0", "description": "BE: bijdrage groene stroom en WKK per kWh afname, charged by the supplier" },

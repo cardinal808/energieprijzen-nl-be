@@ -87,6 +87,10 @@ Choices (documented for review):
   export; the percentage still needs market + markup > 0).
   ``export_min_supply_ratio`` lifts the compensation per quarter to at least
   ratio x (market + markup_import) when the market price is 0 or higher.
+  Since 0.23.0 this is the law for every NL contract from 2027 to 2029
+  (``countries.NL.export_supply_ratio_floor``, a period value wins), tested
+  on the gross compensation: export costs (a negative markup) come off
+  afterwards, so the net price can stay below the floor.
   ``export_month_correction`` applies the legal monthly floor
   (``countries.NL.export_month_floor``) to the bill of a month.
 - Since 0.22.0: ``battery_tax_relief`` per supplier says whether it corrects
@@ -365,7 +369,7 @@ def resolve_rates(
         export_min_supply_ratio=(
             float(period["export_min_supply_ratio"])
             if period.get("export_min_supply_ratio") is not None
-            else None
+            else _supply_ratio_floor(table, on, country)
         ),
         bonus_markup=bool(period.get("solar_bonus_markup", False)),
         export_month_floor=_month_floor(table, on, country),
@@ -401,6 +405,14 @@ def _battery_tax_relief(supplier: dict[str, Any], on: date, user: dict[str, Any]
         "battery_tax_relief_requires": requires,
         "battery_tax_relief_settlement": entry.get("settlement") if entry else None,
     }
+
+
+def _supply_ratio_floor(table: dict[str, Any], on: date, country: str) -> float | None:
+    """Legal minimum share of the bare supply price (0.23.0, NL 2027-2029), None outside it."""
+    entry = active_period(table["countries"].get(country, {}).get("export_supply_ratio_floor") or [], on)
+    if entry is None or entry["tariff"].get("value") is None:
+        return None
+    return float(entry["tariff"]["value"])
 
 
 def _month_floor(table: dict[str, Any], on: date, country: str) -> float | None:
@@ -530,12 +542,19 @@ def sell_battery(point: PricePoint, rates: Any) -> float | None:
         return point.sell
     value = point.sell - point.sell_parts.bonus
     ratio = getattr(rates, "export_min_supply_ratio", None)
-    if ratio is not None and point.market >= 0:
-        # 0.21.0: the legal floor also holds for battery export
+    if ratio is not None and point.market >= 0 and rates.markup_export is not None:
+        # 0.21.0: the legal floor also holds for battery export (no bonus).
+        # 0.23.0: on the gross compensation; export costs come off afterwards.
+        agreed = 0.0 if getattr(rates, "bonus_markup", False) else rates.markup_export
+        floor = getattr(rates, "export_min", None)
+        if floor is not None:
+            agreed = max(agreed, floor - point.market)
+        gross = point.market + max(agreed, 0.0)
         need = ratio * (point.market + rates.markup_import)
-        if rates.export_vat:
-            need *= 1 + rates.vat_rate
-        value = max(value, need)
+        target = agreed + max(need - gross, 0.0)
+        lift = target - point.sell_parts.markup
+        if lift > 0:
+            value += lift * (1 + rates.vat_rate) if rates.export_vat else lift
     return value
 
 
@@ -656,12 +675,14 @@ def price_points(
                 b = b + (me if in_bonus else 0.0)
                 m_part = 0.0
             if m_part is not None and b is not None and ratio is not None and market >= 0:
-                # 0.21.0: at least ratio x bare supply price (excl. energy tax and VAT)
+                # 0.21.0: at least ratio x bare supply price (excl. energy tax and VAT).
+                # 0.23.0: tested on the gross compensation; a negative markup (export
+                # costs) may not be netted against it and comes off afterwards.
                 bonus_excl = b / (1 + rates.vat_rate) if rates.bonus_vat else b
-                comp = market + m_part + bonus_excl
+                gross = market + max(m_part, 0.0) + bonus_excl
                 need = ratio * (market + rates.markup_import)
-                if comp < need:
-                    m_part = m_part + (need - comp)
+                if gross < need:
+                    m_part = m_part + (need - gross)
             if m_part is None:
                 export_vat = 0.0
             else:
