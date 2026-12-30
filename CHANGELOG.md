@@ -10,6 +10,7 @@ Kern:
 - `sell_battery_grid(punt, rates)`: `sell_battery` + energiebelasting incl. btw als de aanbieder corrigeert.
 - Testvectoren: `sell_battery_grid` in elk punt; gevallen EnergyZero (ja), Hegg (alleen met eigen aansturing: onbekend, en met bevestiging van de gebruiker), DELTA (nee).
 - `min_core` 0.22.0. Het stabiele kanaal `/v2/` blijft op de kern van ZEPHYR stable en laat het veld weg.
+- `data/consumers.json` noemt ook de bèta (2026.12.3b1, kern 0.22.0). De build faalt als `/v2/next/` een nieuwere kern vraagt dan de bèta heeft; `next/meta.json` noemt `beta_release`.
 
 Tabel (eigen bronnen, gecontroleerd 29-12-2026):
 - `yes` vanaf 1-1-2027: EnergyZero en SolarEdge Energie (batterij gekoppeld, per maand), Hegg Energy (Hegg Intelligence stuurt aan, per maand), Sunergy (SlimmeRik stuurt aan).

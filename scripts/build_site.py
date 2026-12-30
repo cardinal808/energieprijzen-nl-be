@@ -97,6 +97,12 @@ def build(out: Path) -> dict:
     stable_core = consumer["stable_core"]
     if _version(stable_core) > _version(__version__):
         raise SystemExit(f"consumers.json stable_core {stable_core} is newer than this core {__version__}")
+    beta_core = consumer.get("beta_core") or stable_core
+    if _version(table["min_core"]) > _version(beta_core):
+        raise SystemExit(
+            f"table min_core {table['min_core']} is newer than the ZEPHYR beta ({beta_core}): "
+            "release the core in a beta first, then update data/consumers.json"
+        )
 
     if out.exists():
         shutil.rmtree(out)
@@ -108,7 +114,7 @@ def build(out: Path) -> dict:
     raw_next = _dump(nxt / "tariffs.json", table)
     shutil.copyfile(SCHEMA_PATH, nxt / "tariffs.schema.json")
     _dump(nxt / "testvectors.json", vectors, compact=True)
-    meta_next = _meta(table, raw_next, __version__, "next")
+    meta_next = _meta(table, raw_next, __version__, "next", {"beta_release": consumer.get("beta_release")})
     _dump(nxt / "meta.json", meta_next)
 
     # stable: for the core of the latest stable consumer release

@@ -3,7 +3,9 @@
     "stable_release": "2026.12.2",
     "stable_core": "0.20.0",
     "core_commit": "694c20f6400e3a897545ab73771754c279295df4",
-    "updated": "2026-12-29",
-    "note": "Bijwerken zodra een stabiele ZEPHYR-release een nieuwere kern heeft: stable_core = die kernversie, core_commit = de commit in deze repo met die kern. /v2/ volgt deze kern; /v2/next/ heeft alles."
+    "beta_release": "2026.12.3b1",
+    "beta_core": "0.22.0",
+    "updated": "2026-12-30",
+    "note": "Bijwerken bij elke release van ZEPHYR. /v2/ volgt stable_core (core_commit = de commit in deze repo met die kern). /v2/next/ vraagt nooit een nieuwere kern dan beta_core; anders faalt de build. Eerst de kern in een bèta en stable, dan pas mergen."
   }
 }
