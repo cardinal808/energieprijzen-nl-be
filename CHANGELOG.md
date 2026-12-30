@@ -5,10 +5,12 @@
 Aanleiding: melding van Fire71. De 50%-regel is wet (Energiewet art. 2.34, amendement Grinwis) en geldt van 1-1-2027 tot 1-1-2030 voor elk type contract, niet alleen voor Zonneplan en NextEnergy.
 
 Kern:
-- `countries.NL.export_supply_ratio_floor` (0,5 van 2027-01-01, `null` vanaf 2030-01-01) is de standaard voor `rates.export_min_supply_ratio`. Een waarde per periode gaat voor.
-- Formule ongewijzigd: 50% × (markt + opslag levering), per kwartier of uur, bij een marktprijs van 0 of hoger.
-- De toets gaat nu over de **bruto** vergoeding (markt + positieve opslag + bonus). Terugleverkosten (negatieve opslag) gaan er daarna af; netto kan negatief blijven. Voorheen trok de kern het netto bedrag op tot 50%. Bij Zonneplan en NextEnergy veranderde daardoor niets, want hun opslag is niet negatief.
-- `sell_battery` op dezelfde manier.
+- `countries.NL.export_supply_ratio_floor` (0,5 van 2027-01-01, `null` vanaf 2030-01-01) geldt voor elk NL-contract.
+- Standaard per kalendermaand (`rates.export_month_supply_ratio`, in `export_month_correction`): gewogen gemiddelde bruto vergoeding van de teruggeleverde kWh ≥ 50% × gewogen gemiddelde van (markt + opslag levering). Met de maandregel geldt het hoogste van 0 en die 50%. Het rekenvoorbeeld van Tibber (Tibber Magazine 28-12-2026: gewone beursprijs per kwartier) past daarbij.
+- Per kwartier of uur alleen bij aanbieders die die werkwijze zelf noemen (`export_min_supply_ratio` per periode: Zonneplan, NextEnergy); dan vervalt de maandtoets.
+- Formule: 50% × (markt + opslag levering), niet 50% × markt + opslag.
+- De toetsen gaan over de **bruto** vergoeding (markt + positieve opslag + bonus). Terugleverkosten (negatieve opslag) gaan er daarna af; netto kan negatief blijven. Voorheen trok de kern per kwartier het netto bedrag op. Bij Zonneplan en NextEnergy veranderde daardoor niets, want hun opslag is niet negatief.
+- `sell_battery` per kwartier op dezelfde manier (alleen met eigen werkwijze).
 - Vaste en variabele contracten: `feed_in` is minstens 50% van het leveringstarief van het kwartier; `feed_in_cost` gaat er daarna af (`FixedRates.export_min_supply_ratio`).
 - `min_core` 0.23.0.
 

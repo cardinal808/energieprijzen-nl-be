@@ -87,10 +87,12 @@ Choices (documented for review):
   export; the percentage still needs market + markup > 0).
   ``export_min_supply_ratio`` lifts the compensation per quarter to at least
   ratio x (market + markup_import) when the market price is 0 or higher.
-  Since 0.23.0 this is the law for every NL contract from 2027 to 2029
-  (``countries.NL.export_supply_ratio_floor``, a period value wins), tested
-  on the gross compensation: export costs (a negative markup) come off
-  afterwards, so the net price can stay below the floor.
+  Since 0.23.0 the legal 50% (``countries.NL.export_supply_ratio_floor``,
+  every NL contract 2027-2029) is tested per month by
+  ``export_month_correction`` (``rates.export_month_supply_ratio``), unless
+  the supplier states its own method in the period (per quarter, as above).
+  Both test the gross compensation: export costs (a negative markup) come
+  off afterwards, so the net price can stay below the floor.
   ``export_month_correction`` applies the legal monthly floor
   (``countries.NL.export_month_floor``) to the bill of a month.
 - Since 0.22.0: ``battery_tax_relief`` per supplier says whether it corrects
@@ -164,6 +166,10 @@ class SupplierRates:
     export_min_supply_ratio: float | None = None  # per quarter, compensation >= ratio x (market + markup_import) if market >= 0
     bonus_markup: bool = False  # markup_export is part of the bonus (window, cap, battery)
     export_month_floor: float | None = None  # NL law: monthly weighted mean of the gross compensation >= floor
+    # 0.23.0: NL law 2027-2029, monthly weighted mean of the gross compensation >= ratio x the
+    # weighted mean bare supply price (market + markup_import) of the exported kWh. None when the
+    # supplier states its own method (then export_min_supply_ratio applies per quarter).
+    export_month_supply_ratio: float | None = None
     # Since 0.22.0: the supplier corrects the double energy tax on grid power that a home
     # battery stores and exports again (True), does not (False), or it is unknown or depends
     # on the user's setup (None). See ``sell_battery_grid``.
@@ -369,7 +375,10 @@ def resolve_rates(
         export_min_supply_ratio=(
             float(period["export_min_supply_ratio"])
             if period.get("export_min_supply_ratio") is not None
-            else _supply_ratio_floor(table, on, country)
+            else None
+        ),
+        export_month_supply_ratio=(
+            None if period.get("export_min_supply_ratio") is not None else _supply_ratio_floor(table, on, country)
         ),
         bonus_markup=bool(period.get("solar_bonus_markup", False)),
         export_month_floor=_month_floor(table, on, country),
@@ -710,9 +719,16 @@ def export_month_correction(
     amount (EUR, as received: incl. VAT on export when the supplier pays it)
     that lifts the month to the floor. 0 when no floor applies. For the
     monthly bill only, not for planning.
+
+    Since 0.23.0 the floor of the month is also at least
+    ``rates.export_month_supply_ratio`` (the legal 50%) x the weighted mean
+    bare supply price (market + markup_import) of the exported kWh. Export
+    costs (a negative markup) still come off: the net month can stay
+    negative.
     """
     floor = getattr(rates, "export_month_floor", None)
-    if floor is None or not points:
+    ratio = getattr(rates, "export_month_supply_ratio", None)
+    if (floor is None and ratio is None) or not points:
         return 0.0
     if len(points) != len(kwh):
         raise ValueError("points and kwh must have the same length")
@@ -723,13 +739,18 @@ def export_month_correction(
     if total_kwh <= 0:
         return 0.0
     gross = 0.0
+    supply = 0.0
     for p, e in zip(points, kwh):
         if p.sell_parts is None:
             raise ValueError("export price unknown for a quarter")
         sp = p.sell_parts
         bonus_excl = sp.bonus / (1 + rates.vat_rate) if getattr(rates, "bonus_vat", False) else sp.bonus
         gross += (p.market + max(sp.markup, 0.0) + bonus_excl) * e
-    short = floor * total_kwh - gross
+        supply += (p.market + rates.markup_import) * e
+    need = floor * total_kwh if floor is not None else float("-inf")
+    if ratio is not None:
+        need = max(need, ratio * supply)  # 0.23.0: legal 50% over the month
+    short = need - gross
     if short <= 0:
         return 0.0
     return short * (1 + rates.vat_rate) if rates.export_vat else short

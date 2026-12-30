@@ -75,12 +75,8 @@ def test_examples_from_conditions(rates):
     for price, bonus in ((0.10, 0.03), (0.25, 0.06), (0.20, 0.06), (0.0, 0.0), (-0.05, 0.0)):
         pts = price_points([hour(2027, 1, 5, 12, price)], rates)
         assert pts[0].sell_parts.bonus == pytest.approx(bonus, abs=SUM_TOLERANCE)
-        # per quarter the market price may be negative; the month rule is separate (0.21.0).
-        # 0.23.0: at 0 or more the legal 50% of (market + supply margin) holds
-        expect = price + bonus
-        if price >= 0:
-            expect = max(expect, 0.5 * (price + rates.markup_import))
-        assert pts[0].sell == pytest.approx(expect, abs=SUM_TOLERANCE)
+        # per quarter the market price may be negative; the month rules are separate (0.21.0, 0.23.0)
+        assert pts[0].sell == pytest.approx(price + bonus, abs=SUM_TOLERANCE)
 
 
 def test_no_daylight_callback_needed_and_outside_window(rates):

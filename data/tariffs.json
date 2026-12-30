@@ -55,7 +55,7 @@
             "checked": "2026-12-30",
             "verified": false,
             "source_incl_vat": false,
-            "note": "Energiewet art. 2.34 (amendement Grinwis): tot 1 januari 2030 is de redelijke vergoeding minimaal 50% van de overeengekomen leveringsprijs (kale leveringstarief, zonder energiebelasting en btw), voor elk type contract. ACM-besluit modelcontracten en ACM Energiemonitor bevestigen dit. Per kwartier (of uur bij uurcontracten) toegepast bij een marktprijs van 0 of hoger. Volgens de toelichting bij de ontwerp-Energieregeling (juni 2026) mag de vergoeding niet met de terugleverkosten worden verrekend: de kern toetst op de bruto vergoeding."
+            "note": "Energiewet art. 2.34 (amendement Grinwis): tot 1 januari 2030 is de redelijke vergoeding minimaal 50% van de overeengekomen leveringsprijs (kale leveringstarief, zonder energiebelasting en btw), voor elk type contract. ACM-besluit modelcontracten en ACM Energiemonitor bevestigen dit. De wet noemt geen periode. De kern toetst per kalendermaand: gewogen gemiddelde bruto vergoeding van de teruggeleverde kWh >= 50% van het gewogen gemiddelde van (markt + opslag levering), tenzij de aanbieder een eigen werkwijze per kwartier of uur noemt (Zonneplan, NextEnergy). Rekenvoorbeeld van Tibber (Tibber Magazine 28-12-2026) past daarbij: gewone beursprijs per kwartier. Volgens de toelichting bij de ontwerp-Energieregeling (juni 2026) mag de vergoeding niet met de terugleverkosten worden verrekend: de kern toetst op de bruto vergoeding."
           }
         },
         {

@@ -75,7 +75,9 @@ class FixedRates:
     contract: FixedContract
     meta: tuple[TariffValueMeta, ...]  # table values only (VAT, energy tax)
     missing: tuple[str, ...] = ()
-    # 0.23.0: NL law 2027-2029, feed-in at least ratio x the bare supply rate of that quarter
+    # 0.23.0: NL law 2027-2029, feed-in at least ratio x the bare supply rate of that quarter.
+    # With a fixed rate the month and the quarter give the same; with an off-peak rate this
+    # is per quarter.
     export_min_supply_ratio: float | None = None
 
 
