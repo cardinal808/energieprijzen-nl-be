@@ -1547,6 +1547,7 @@
               "solar_bonus_year": "delivery_year",
               "solar_bonus_battery": false,
               "export_min_supply_ratio": 0.5,
+              "export_rule": "Vanaf 1-1-2027: \"Voor stroom die je teruglevert krijg je elk uur minstens 50% van de kale leveringsprijs.\" Per maand nooit negatief (\"Over een hele maand is het terugleveringstarief gemiddeld nooit negatief.\"). Geen terugleverkosten (https://www.nextenergy.nl/2027, gecontroleerd 30-12-2026).",
               "solar_bonus_battery_household": false
             }
           ]
