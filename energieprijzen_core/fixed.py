@@ -18,7 +18,9 @@ All user amounts are EUR/kWh **excl. VAT** (like ``user_values`` since 0.7.0):
 Rules (same shape as the dynamic contract, with the market at 0):
 
 - buy = (rate + energy_tax) x (1 + vat), rate = supply or supply_offpeak.
-- sell (outside netting) = feed_in - feed_in_cost x (1 + vat).
+- sell (outside netting) = feed_in - feed_in_cost x (1 + vat). Since 0.23.0
+  (NL 2027-2029) feed_in is at least ratio x the supply rate of the quarter
+  (``countries.NL.export_supply_ratio_floor``); the costs still come off.
 - sell_in_saldo (within netting) = buy - feed_in_cost x (1 + vat): exported
   energy nets against import at the rate of that moment.
 - ``PricePoint.market`` is 0.0: the contract does not follow the market.
@@ -39,7 +41,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from .contract import QUARTER, MarketPrice, PricePoint, SellParts, TariffValueMeta, nl_buy_parts
-from .pricing import country_rates
+from .pricing import _supply_ratio_floor, country_rates
 
 TZ_NL = ZoneInfo("Europe/Amsterdam")
 
@@ -73,6 +75,10 @@ class FixedRates:
     contract: FixedContract
     meta: tuple[TariffValueMeta, ...]  # table values only (VAT, energy tax)
     missing: tuple[str, ...] = ()
+    # 0.23.0: NL law 2027-2029, feed-in at least ratio x the bare supply rate of that quarter.
+    # With a fixed rate the month and the quarter give the same; with an off-peak rate this
+    # is per quarter.
+    export_min_supply_ratio: float | None = None
 
 
 def nl_offpeak(start: datetime) -> bool:
@@ -86,7 +92,8 @@ def fixed_rates(
 ) -> FixedRates:
     vat, energy_tax, saldering, meta = country_rates(table, on, country)
     missing = ("feed_in",) if contract.feed_in is None else ()
-    return FixedRates(vat, energy_tax, saldering, contract, meta, missing)
+    ratio = _supply_ratio_floor(table, on, country)
+    return FixedRates(vat, energy_tax, saldering, contract, meta, missing, ratio)
 
 
 def fixed_price_points(
@@ -98,15 +105,18 @@ def fixed_price_points(
     c = rates.contract
     if c.supply_offpeak is not None and offpeak is None:
         raise ValueError("offpeak is needed for a contract with an off-peak rate")
-    sell_parts: SellParts | None = None
-    if c.feed_in is not None:
-        sell_parts = SellParts(markup=c.feed_in - c.feed_in_cost, vat=-c.feed_in_cost * rates.vat_rate)
+    ratio = getattr(rates, "export_min_supply_ratio", None)
     points: list[PricePoint] = []
     for mp in grid:
         cursor = mp.start
         while cursor < mp.end:
             rate = c.supply_offpeak if c.supply_offpeak is not None and offpeak(cursor) else c.supply  # type: ignore[misc]
             buy_parts = nl_buy_parts(market=0.0, markup=rate, energy_tax=rates.energy_tax, vat_rate=rates.vat_rate)
+            sell_parts: SellParts | None = None
+            if c.feed_in is not None:
+                # 0.23.0: the floor holds for the feed-in itself; export costs come off afterwards
+                feed = max(c.feed_in, ratio * rate) if ratio is not None else c.feed_in
+                sell_parts = SellParts(markup=feed - c.feed_in_cost, vat=-c.feed_in_cost * rates.vat_rate)
             points.append(PricePoint(cursor, cursor + QUARTER, 0.0, buy_parts, sell_parts))
             cursor += QUARTER
     return points

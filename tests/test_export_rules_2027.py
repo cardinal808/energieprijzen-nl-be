@@ -8,6 +8,7 @@
   of the gross compensation is not negative (all NL suppliers from 2027).
 """
 
+import copy
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -27,6 +28,13 @@ DARK = lambda _s: False  # noqa: E731
 @pytest.fixture(scope="module")
 def table():
     return load_table(DATA)
+
+
+def without_law_ratio(table):
+    """The table without the legal 50% (0.23.0), to test the other rules on their own."""
+    t = copy.deepcopy(table)
+    del t["countries"]["NL"]["export_supply_ratio_floor"]
+    return t
 
 
 def q(y, m, d, hh, price, mm=0):
@@ -126,10 +134,17 @@ def test_nextenergy_floor_per_hour(table):
     assert price_points([q(2027, 3, 1, 12, 0.06)], r)[0].sell == pytest.approx(0.09, abs=SUM_TOLERANCE)
 
 
-def test_suppliers_without_ratio_unchanged(table):
+def test_law_ratio_is_the_default_for_every_supplier(table):
+    """0.23.0: the 50% is law for every NL contract 2027-2029, tested per month."""
     r = resolve_rates(table, "tibber", date(2027, 3, 1))
-    assert r.export_min_supply_ratio is None and r.markup_export == 0.0
+    assert r.export_month_supply_ratio == 0.5 and r.export_min_supply_ratio is None
+    # per quarter Tibber pays the plain market price (Tibber Magazine 28-12-2026)
     assert price_points([q(2027, 3, 1, 3, 0.005)], r)[0].sell == pytest.approx(0.005, abs=SUM_TOLERANCE)
+    assert resolve_rates(table, "tibber", date(2026, 12, 31)).export_month_supply_ratio is None
+    assert resolve_rates(table, "tibber", date(2030, 1, 1)).export_month_supply_ratio is None
+    # a supplier with its own per-quarter method keeps it, without the month test
+    zp = resolve_rates(table, "zonneplan", date(2027, 3, 1))
+    assert zp.export_min_supply_ratio == 0.5 and zp.export_month_supply_ratio is None
 
 
 def test_tibber_sales_fee_ends_2027(table):
@@ -159,7 +174,7 @@ def test_month_floor_from_2027_only(table):
 
 
 def test_negative_month_is_lifted_to_zero(table):
-    r = resolve_rates(table, "tibber", date(2027, 1, 1))
+    r = resolve_rates(without_law_ratio(table), "tibber", date(2027, 1, 1))  # month rule alone
     pts = price_points(month(2027, 1, [-0.02, 0.01]), r)
     kwh = [1.0] * len(pts)
     corr = export_month_correction(pts, kwh, r)
@@ -169,13 +184,13 @@ def test_negative_month_is_lifted_to_zero(table):
 
 
 def test_positive_month_no_correction(table):
-    r = resolve_rates(table, "tibber", date(2027, 1, 1))
+    r = resolve_rates(without_law_ratio(table), "tibber", date(2027, 1, 1))
     pts = price_points(month(2027, 1, [-0.02, 0.03]), r)
     assert export_month_correction(pts, [1.0] * len(pts), r) == 0.0
 
 
 def test_weighted_by_kwh(table):
-    r = resolve_rates(table, "tibber", date(2027, 1, 1))
+    r = resolve_rates(without_law_ratio(table), "tibber", date(2027, 1, 1))
     pts = price_points(month(2027, 1, [-0.02, 0.03]), r)
     kwh = [3.0 if p.market < 0 else 1.0 for p in pts]  # most export when negative
     n = len(pts) // 2
@@ -184,7 +199,7 @@ def test_weighted_by_kwh(table):
 
 def test_sales_fee_is_not_part_of_the_compensation(table):
     # Eneco: market 0,01, sales fee 2,24 ct -> net negative, but the compensation (market) is positive
-    r = resolve_rates(table, "eneco", date(2027, 1, 1), {"markup_import": 0.02})
+    r = resolve_rates(without_law_ratio(table), "eneco", date(2027, 1, 1), {"markup_import": 0.02})
     pts = price_points(month(2027, 1, [0.01]), r)
     assert pts[0].sell < 0
     assert export_month_correction(pts, [1.0] * len(pts), r) == 0.0

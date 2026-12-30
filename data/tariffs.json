@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.22.0",
+  "min_core": "0.23.0",
   "countries": {
     "NL": {
       "vat": [
@@ -45,6 +45,32 @@
         }
       ],
       "saldering_until": "2027-01-01",
+      "export_supply_ratio_floor": [
+        {
+          "from": "2027-01-01",
+          "tariff": {
+            "value": 0.5,
+            "unit": "ratio",
+            "source": "https://zoek.officielebekendmakingen.nl/kst-36611-D.pdf",
+            "checked": "2026-12-30",
+            "verified": false,
+            "source_incl_vat": false,
+            "note": "Energiewet art. 2.34 (amendement Grinwis): tot 1 januari 2030 is de redelijke vergoeding minimaal 50% van de overeengekomen leveringsprijs (kale leveringstarief, zonder energiebelasting en btw), voor elk type contract. ACM-besluit modelcontracten en ACM Energiemonitor bevestigen dit. De wet noemt geen periode. De kern toetst per kalendermaand: gewogen gemiddelde bruto vergoeding van de teruggeleverde kWh >= 50% van het gewogen gemiddelde van (markt + opslag levering), tenzij de aanbieder een eigen werkwijze per kwartier of uur noemt (Zonneplan, NextEnergy). Rekenvoorbeeld van Tibber (Tibber Magazine 28-12-2026) past daarbij: gewone beursprijs per kwartier. Volgens de toelichting bij de ontwerp-Energieregeling (juni 2026) mag de vergoeding niet met de terugleverkosten worden verrekend: de kern toetst op de bruto vergoeding."
+          }
+        },
+        {
+          "from": "2030-01-01",
+          "tariff": {
+            "value": null,
+            "unit": "ratio",
+            "source": "https://zoek.officielebekendmakingen.nl/kst-36611-D.pdf",
+            "checked": "2026-12-30",
+            "verified": false,
+            "source_incl_vat": false,
+            "note": "De wettelijke 50% geldt tot 1 januari 2030; daarna is er nog geen vast percentage."
+          }
+        }
+      ],
       "export_month_floor": [
         {
           "from": "2027-01-01",
@@ -1521,6 +1547,7 @@
               "solar_bonus_year": "delivery_year",
               "solar_bonus_battery": false,
               "export_min_supply_ratio": 0.5,
+              "export_rule": "Vanaf 1-1-2027: \"Voor stroom die je teruglevert krijg je elk uur minstens 50% van de kale leveringsprijs.\" Per maand nooit negatief (\"Over een hele maand is het terugleveringstarief gemiddeld nooit negatief.\"). Geen terugleverkosten (https://www.nextenergy.nl/2027, gecontroleerd 30-12-2026).",
               "solar_bonus_battery_household": false
             }
           ]

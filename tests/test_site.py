@@ -26,13 +26,17 @@ def test_build_site(tmp_path):
     files = {p.name for p in v2.iterdir()}
     assert {"tariffs.json", "tariffs.schema.json", "meta.json", "testvectors.json", "next"} <= files
     nxt = v2 / "next"
-    assert {p.name for p in nxt.iterdir()} == {"tariffs.json", "tariffs.schema.json", "meta.json", "testvectors.json"}
+    assert {"tariffs.json", "tariffs.schema.json", "meta.json", "testvectors.json"} <= {p.name for p in nxt.iterdir()}
+    consumer = json.loads((ROOT / "data" / "consumers.json").read_text())["zephyr"]
 
-    # next: the full table for this core
-    full = json.loads((nxt / "tariffs.json").read_text())
-    assert validation_errors(full) == []
-    assert full == load_table(DATA)
-    assert meta["next"]["core_version"] == __version__
+    # next: for the beta core; the full table once the beta has this core
+    full = load_table(DATA)
+    nxt_table = json.loads((nxt / "tariffs.json").read_text())
+    assert _version(nxt_table["min_core"]) <= _version(consumer["beta_core"])
+    assert meta["next"]["core_version"] == consumer["beta_core"]
+    if consumer["beta_core"] == __version__:
+        assert validation_errors(nxt_table) == []
+        assert nxt_table == full
     assert meta["next"]["sha256"] == hashlib.sha256((nxt / "tariffs.json").read_bytes()).hexdigest()
 
     # stable: never asks more than the stable consumer has
