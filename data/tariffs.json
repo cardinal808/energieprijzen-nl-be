@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.23.0",
+  "min_core": "0.24.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1450,6 +1450,7 @@
               "export_vat": false,
               "solar_bonus_markup": true,
               "export_min_supply_ratio": 0.5,
+              "export_min_supply_skip_negative": true,
               "export_rule": "Na 1-1-2027: marktprijs; tijdens zonuren tot 7.500 kWh/jaar plus de Zonnebonus (0,0165 + 10% over markt + 0,0165 als dat positief is). Minimaal 50% van de kale leveringsprijs per kwartier, behalve bij een negatieve beursprijs ('je terugleververgoeding in een kwartier negatief is als de beursprijs in dat kwartier negatief is'); maandgemiddelde nooit negatief (https://www.zonneplan.nl/energie/wijzigingen-in-onze-productvoorwaarden-2027, bewerkt 30-11-2026). Btw over teruglevering: nee (vanaf 2027 de 'kale' prijs, exclusief btw en energiebelasting (pagina bewerkt 27-10-2026); https://www.zonneplan.nl/energie/terugleververgoeding-bij-dynamisch-energiecontract, 18-12-2026)."
             }
           ]

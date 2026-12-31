@@ -1,5 +1,15 @@
 # Changelog
 
+## Kern 0.24.0 en tabel 2026-12-31 (50% ook bij een negatieve marktprijs)
+
+Aanleiding: melding over de releasenotes van ZEPHYR 2026.12.3b4. De formule 50% × (markt + opslag levering), excl. energiebelasting en btw, geldt ook als de marktprijs 0 of lager is. Losse kwartieren kunnen negatief zijn; alleen het gewogen maandgemiddelde niet.
+
+- De ondergrens per kwartier of uur (`export_min_supply_ratio`, eigen werkwijze van de aanbieder) geldt nu ook bij een negatieve marktprijs. Hij kan dan zelf negatief zijn. Geldt ook voor `sell_battery`.
+- Nieuw veld per periode `export_min_supply_skip_negative` (`rates.export_min_supply_skip_negative`): de aanbieder zegt dat een negatieve beursprijs een negatieve vergoeding in dat kwartier geeft. Zonneplan: `true` (eigen voorwaarden 2027). NextEnergy ("elk uur minstens 50%"): niet gezet, dus ook bij negatieve prijzen.
+- De maandtoets (standaard) telde negatieve kwartieren al mee; die verandert niet.
+- `data/consumers.json`: bèta 2026.12.3b4 met kern 0.23.0.
+- `min_core` 0.24.0.
+
 ## Kern 0.23.0 en tabel 2026-12-30 (wettelijke 50% voor elk contract)
 
 Aanleiding: melding van Fire71. De 50%-regel is wet (Energiewet art. 2.34, amendement Grinwis) en geldt van 1-1-2027 tot 1-1-2030 voor elk type contract, niet alleen voor Zonneplan en NextEnergy.

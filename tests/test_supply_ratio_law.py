@@ -126,3 +126,30 @@ def test_fixed_contract_feed_in_floor(table):
     assert p.sell == pytest.approx(0.05 - 0.01 * 1.21, abs=SUM_TOLERANCE)
     before = fixed_rates(table, date(2026, 12, 1), c)
     assert before.export_min_supply_ratio is None
+
+
+def test_own_method_floor_also_at_negative_prices(table):
+    """0.24.0: the floor 50% x (market + margin) holds at a negative market price too.
+
+    NextEnergy: "elk uur minstens 50% van de kale leveringsprijs"; the floor
+    can itself be negative, so a single hour can still be negative.
+    """
+    r = resolve_rates(table, "nextenergy", DAY, {"markup_export": 0.0})
+    assert r.export_min_supply_ratio == 0.5 and not r.export_min_supply_skip_negative
+    mi = r.markup_import
+    for market in (-0.005, -0.03):
+        p = price_points([q(market)], r)[0]
+        expect = max(market, 0.5 * (market + mi))
+        assert p.sell - p.sell_parts.bonus == pytest.approx(expect, abs=SUM_TOLERANCE)
+    # deep negative: the floor is negative too, so the hour stays negative
+    p = price_points([q(-0.10)], r)[0]
+    assert p.sell < 0
+
+
+def test_zonneplan_negative_quarter_stays_negative(table):
+    """Zonneplan: a negative market price gives a negative compensation in that quarter."""
+    r = resolve_rates(table, "zonneplan", DAY)
+    assert r.export_min_supply_skip_negative is True
+    s = datetime(2027, 3, 1, 23, tzinfo=timezone.utc)  # night: no Zonnebonus
+    p = price_points([MarketPrice(s, s + timedelta(minutes=15), -0.005)], r, lambda _: False)[0]
+    assert p.sell == pytest.approx(-0.005, abs=SUM_TOLERANCE)

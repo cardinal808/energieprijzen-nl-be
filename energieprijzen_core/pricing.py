@@ -86,7 +86,10 @@ Choices (documented for review):
   bonus (only in the bonus window, under the yearly cap, not for battery
   export; the percentage still needs market + markup > 0).
   ``export_min_supply_ratio`` lifts the compensation per quarter to at least
-  ratio x (market + markup_import) when the market price is 0 or higher.
+  ratio x (market + markup_import). Since 0.24.0 also at a negative market
+  price (the floor itself can then be negative), unless the period has
+  ``export_min_supply_skip_negative`` (Zonneplan: a negative market price
+  gives a negative compensation in that quarter).
   Since 0.23.0 the legal 50% (``countries.NL.export_supply_ratio_floor``,
   every NL contract 2027-2029) is tested per month by
   ``export_month_correction`` (``rates.export_month_supply_ratio``), unless
@@ -163,7 +166,11 @@ class SupplierRates:
     estimated_open: tuple[str, ...] = ()
     export_min: float | None = None  # lowest export compensation per kWh excl. VAT, None = no floor
     # Since 0.21.0:
-    export_min_supply_ratio: float | None = None  # per quarter, compensation >= ratio x (market + markup_import) if market >= 0
+    export_min_supply_ratio: float | None = None  # per quarter, compensation >= ratio x (market + markup_import)
+    # 0.24.0: the per-quarter floor also holds at a negative market price (then it can be
+    # negative itself), unless the supplier says a negative market price gives a negative
+    # compensation in that quarter (Zonneplan): then True.
+    export_min_supply_skip_negative: bool = False
     bonus_markup: bool = False  # markup_export is part of the bonus (window, cap, battery)
     export_month_floor: float | None = None  # NL law: monthly weighted mean of the gross compensation >= floor
     # 0.23.0: NL law 2027-2029, monthly weighted mean of the gross compensation >= ratio x the
@@ -377,6 +384,7 @@ def resolve_rates(
             if period.get("export_min_supply_ratio") is not None
             else None
         ),
+        export_min_supply_skip_negative=bool(period.get("export_min_supply_skip_negative", False)),
         export_month_supply_ratio=(
             None if period.get("export_min_supply_ratio") is not None else _supply_ratio_floor(table, on, country)
         ),
@@ -551,7 +559,8 @@ def sell_battery(point: PricePoint, rates: Any) -> float | None:
         return point.sell
     value = point.sell - point.sell_parts.bonus
     ratio = getattr(rates, "export_min_supply_ratio", None)
-    if ratio is not None and point.market >= 0 and rates.markup_export is not None:
+    skip = getattr(rates, "export_min_supply_skip_negative", False)
+    if ratio is not None and (point.market >= 0 or not skip) and rates.markup_export is not None:
         # 0.21.0: the legal floor also holds for battery export (no bonus).
         # 0.23.0: on the gross compensation; export costs come off afterwards.
         agreed = 0.0 if getattr(rates, "bonus_markup", False) else rates.markup_export
@@ -683,7 +692,9 @@ def price_points(
                 in_bonus = in_window and not cap_reached and bool(rates.solar_bonus)
                 b = b + (me if in_bonus else 0.0)
                 m_part = 0.0
-            if m_part is not None and b is not None and ratio is not None and market >= 0:
+            if m_part is not None and b is not None and ratio is not None and (
+                market >= 0 or not rates.export_min_supply_skip_negative
+            ):
                 # 0.21.0: at least ratio x bare supply price (excl. energy tax and VAT).
                 # 0.23.0: tested on the gross compensation; a negative markup (export
                 # costs) may not be netted against it and comes off afterwards.
