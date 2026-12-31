@@ -3,10 +3,10 @@
     "stable_release": "2026.12.2",
     "stable_core": "0.20.0",
     "core_commit": "694c20f6400e3a897545ab73771754c279295df4",
-    "beta_release": "2026.12.3b1",
-    "beta_core": "0.22.0",
-    "beta_commit": "25948421ae89a17e2fe16814baec1baf3b92ea2f",
-    "updated": "2026-12-30",
+    "beta_release": "2026.12.3b4",
+    "beta_core": "0.23.0",
+    "beta_commit": "25d0611b49f02d7b250c0b33c69f998d24eab942",
+    "updated": "2026-12-31",
     "note": "Bijwerken bij elke release van ZEPHYR. /v2/ volgt stable_core, /v2/next/ volgt beta_core; core_commit en beta_commit zijn de commits in deze repo met die kern. Een nieuwere kern komt pas in een kanaal als die release hem heeft."
   }
 }
