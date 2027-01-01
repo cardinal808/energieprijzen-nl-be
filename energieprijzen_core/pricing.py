@@ -164,6 +164,9 @@ class SupplierRates:
     estimated: tuple[str, ...] = ()  # fields whose table value is an indication (comparison sites)
     # Since 0.20.0: indications where the sites disagree (a proposal the user should check)
     estimated_open: tuple[str, ...] = ()
+    # Since 0.25.0: fields whose amount differs per customer (e.g. by start date); the table
+    # value is the amount for new customers. Empty once the user has filled in the field.
+    per_customer: tuple[str, ...] = ()
     export_min: float | None = None  # lowest export compensation per kWh excl. VAT, None = no floor
     # Since 0.21.0:
     export_min_supply_ratio: float | None = None  # per quarter, compensation >= ratio x (market + markup_import)
@@ -263,8 +266,11 @@ def resolve_rates(
 
     estimated: list[str] = []
     estimated_open: list[str] = []
+    per_customer: list[str] = []
 
     def note_estimate(name: str, tv: dict[str, Any] | None) -> None:
+        if tv is not None and tv.get("per_customer"):
+            per_customer.append(name)
         if tv is not None and tv.get("indicative") and tv.get("value") is not None:
             estimated.append(name)
             if not tv.get("indicative_agree", True):
@@ -378,6 +384,7 @@ def resolve_rates(
         options_unavailable=unavailable,
         estimated=tuple(estimated),
         estimated_open=tuple(estimated_open),
+        per_customer=tuple(per_customer),
         export_min=float(period["export_min"]) if period.get("export_min") is not None else None,
         export_min_supply_ratio=(
             float(period["export_min_supply_ratio"])

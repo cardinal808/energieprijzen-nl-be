@@ -1,5 +1,16 @@
 # Changelog
 
+## Kern 0.25.0 en tabel 2027-01-01 (bedrag per klant)
+
+Aanleiding: melding van Gratiz (NextEnergy, inkoopvergoeding 2,19 ct). NextEnergy schrijft: "Je inkoopvergoeding is afhankelijk van het moment waarop je klant bent geworden."
+
+- Nieuw veld `per_customer` bij een bedrag (`x-downgrade: drop`): het bedrag verschilt per klant; `value` is het bedrag voor nieuwe klanten.
+- `rates.per_customer` (NL en BE): de velden met die vlag, zolang de gebruiker ze niet zelf invult.
+- Testvectoren hebben `per_customer`; `check_vectors` controleert het.
+- NextEnergy: `markup_import` (beide perioden) en `markup_export` vanaf 2027 ("Terugleveringsprijs (= Beursprijs voor nieuwe contracten)"). Bedragen ongewijzigd (2,1 ct incl. btw; 0 vanaf 2027). Notities bijgewerkt (ook #49).
+- Bij andere aanbieders niets gevonden dat zegt dat het bedrag per klant verschilt.
+- `min_core` 0.25.0.
+
 ## Kern 0.24.0 en tabel 2026-12-31 (50% ook bij een negatieve marktprijs)
 
 Aanleiding: melding over de releasenotes van ZEPHYR 2026.12.3b4. De formule 50% × (markt + opslag levering), excl. energiebelasting en btw, geldt ook als de marktprijs 0 of lager is. Losse kwartieren kunnen negatief zijn; alleen het gewogen maandgemiddelde niet.
