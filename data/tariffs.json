@@ -1,7 +1,7 @@
 {
   "format": 2,
   "updated": "2026-12-11",
-  "min_core": "0.24.0",
+  "min_core": "0.25.0",
   "countries": {
     "NL": {
       "vat": [
@@ -1524,7 +1524,7 @@
           "periods": [
             {
               "from": "2026-11-30",
-              "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2027-01-01", "verified": false, "source_incl_vat": true, "note": "Pagina dynamische energie (1-1-2027): 'Bij ons: 2,1 ct per kWh en 7,9 ct per m³ (incl. btw)', het bedrag voor nieuwe klanten, afgerond. 'Je inkoopvergoeding is afhankelijk van het moment waarop je klant bent geworden' (ook op /actuele-energieprijzen). Bestaande klanten vullen het bedrag uit hun app of contract in als eigen waarde (een klant meldt 2,19 ct incl. btw). Controle met factuur gewenst." },
+              "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2027-01-01", "verified": false, "source_incl_vat": true, "per_customer": true, "note": "Pagina dynamische energie (1-1-2027): 'Bij ons: 2,1 ct per kWh en 7,9 ct per m³ (incl. btw)', het bedrag voor nieuwe klanten, afgerond. 'Je inkoopvergoeding is afhankelijk van het moment waarop je klant bent geworden' (ook op /actuele-energieprijzen). Bestaande klanten vullen het bedrag uit hun app of contract in als eigen waarde (een klant meldt 2,19 ct incl. btw). Controle met factuur gewenst." },
               "markup_export": { "value": null, "unit": "EUR/kWh", "source": "", "checked": "2026-11-30", "verified": false, "source_incl_vat": true, "note": "Bronnen spreken elkaar tegen: gebruiker vult zelf in" },
               "solar_bonus": { "value": 0.5, "unit": "ratio", "source": "https://www.nextenergy.nl/zonnebonus", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Zonnebonus 50% bovenop de beursprijs (EPEX Spot Day Ahead NL), alleen als de beursprijs > 0 en alleen op teruglevering; alleen als de contractbevestiging de Zonnebonus noemt (aanvullende voorwaarden art. 10.1-10.3); het percentage staat in de contractbevestiging en kan wijzigen (art. 10.8)" },
               "solar_bonus_base": "market",
@@ -1538,8 +1538,8 @@
             },
             {
               "from": "2027-01-01",
-              "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2027-01-01", "verified": false, "source_incl_vat": true, "note": "Pagina dynamische energie (1-1-2027): 'Bij ons: 2,1 ct per kWh en 7,9 ct per m³ (incl. btw)', het bedrag voor nieuwe klanten, afgerond. 'Je inkoopvergoeding is afhankelijk van het moment waarop je klant bent geworden' (ook op /actuele-energieprijzen). Bestaande klanten vullen het bedrag uit hun app of contract in als eigen waarde (een klant meldt 2,19 ct incl. btw). Controle met factuur gewenst." },
-              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/2027", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "note": "Vanaf 1-1-2027: 'Je betaalt geen terugleverkosten'; terugleveringstarief per uur minstens 50% van de kale leveringsprijs (export_min_supply_ratio, kern 0.21.0) en per maand nooit negatief (countries.NL.export_month_floor). Daarbovenop de Zonnebonus. De pagina /actuele-energieprijzen (1-1-2027) noemt 'Terugleveringsprijs (= Beursprijs voor nieuwe contracten)' en 'Terugleveringsprijs = Beursprijs - Verkoopvergoeding': bij een ouder contract kan er nog een verkoopvergoeding zijn; die vult de gebruiker zelf in." },
+              "markup_import": { "value": 0.021, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/dynamische-energie", "checked": "2027-01-01", "verified": false, "source_incl_vat": true, "per_customer": true, "note": "Pagina dynamische energie (1-1-2027): 'Bij ons: 2,1 ct per kWh en 7,9 ct per m³ (incl. btw)', het bedrag voor nieuwe klanten, afgerond. 'Je inkoopvergoeding is afhankelijk van het moment waarop je klant bent geworden' (ook op /actuele-energieprijzen). Bestaande klanten vullen het bedrag uit hun app of contract in als eigen waarde (een klant meldt 2,19 ct incl. btw). Controle met factuur gewenst." },
+              "markup_export": { "value": 0.0, "unit": "EUR/kWh", "source": "https://www.nextenergy.nl/2027", "checked": "2026-12-18", "verified": false, "source_incl_vat": false, "per_customer": true, "note": "Vanaf 1-1-2027: 'Je betaalt geen terugleverkosten'; terugleveringstarief per uur minstens 50% van de kale leveringsprijs (export_min_supply_ratio, kern 0.21.0) en per maand nooit negatief (countries.NL.export_month_floor). Daarbovenop de Zonnebonus. De pagina /actuele-energieprijzen (1-1-2027) noemt 'Terugleveringsprijs (= Beursprijs voor nieuwe contracten)' en 'Terugleveringsprijs = Beursprijs - Verkoopvergoeding': bij een ouder contract kan er nog een verkoopvergoeding zijn; die vult de gebruiker zelf in." },
               "solar_bonus": { "value": 0.5, "unit": "ratio", "source": "https://www.nextenergy.nl/zonnebonus", "checked": "2026-12-11", "verified": false, "source_incl_vat": false, "note": "Zonnebonus 50% bovenop de beursprijs (EPEX Spot Day Ahead NL), alleen als de beursprijs > 0 en alleen op teruglevering; alleen als de contractbevestiging de Zonnebonus noemt (aanvullende voorwaarden art. 10.1-10.3); het percentage staat in de contractbevestiging en kan wijzigen (art. 10.8)" },
               "solar_bonus_base": "market",
               "solar_bonus_window": "monthly_hours",

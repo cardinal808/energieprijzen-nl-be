@@ -88,6 +88,7 @@ class BeRates:
     # Since 0.19.0:
     estimated: tuple[str, ...] = ()  # fields whose table value is an indication (comparison sites)
     estimated_open: tuple[str, ...] = ()  # since 0.20.0: indications where the sites disagree
+    per_customer: tuple[str, ...] = ()  # since 0.25.0: amount differs per customer (table: new customers)
     export_min: float | None = None  # dynamic: lowest injection price per kWh, None = no floor
 
 
@@ -190,6 +191,7 @@ def resolve_be_rates(
 
     estimated: list[str] = []
     estimated_open: list[str] = []
+    per_customer: list[str] = []
 
     def field(name: str, *, convert: bool) -> float:
         if user.get(name) is not None:
@@ -197,6 +199,8 @@ def resolve_be_rates(
         tv = period.get(name)
         value = _value(tv, name)
         meta.append(_meta(tv))  # type: ignore[arg-type]
+        if tv.get("per_customer"):  # type: ignore[union-attr]
+            per_customer.append(name)
         if tv.get("indicative"):  # type: ignore[union-attr]
             estimated.append(name)
             if not tv.get("indicative_agree", True):  # type: ignore[union-attr]
@@ -270,6 +274,7 @@ def resolve_be_rates(
         index_estimate=any(e for _, _, e in index_values),
         estimated=tuple(estimated),
         estimated_open=tuple(estimated_open),
+        per_customer=tuple(per_customer),
         export_min=(
             float(period["export_min"])
             if contract == "dynamic" and period.get("export_min") is not None

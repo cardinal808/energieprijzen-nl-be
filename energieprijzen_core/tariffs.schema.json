@@ -41,6 +41,8 @@
         "verified": { "type": "boolean" },
         "source_incl_vat": { "type": "boolean" },
         "note": { "type": "string" },
+        "per_customer": { "type": "boolean", "x-since": "0.25.0", "x-downgrade": "drop",
+          "description": "true = de aanbieder zegt dat dit bedrag per klant verschilt (bijv. naar het moment van klant worden). value is het bedrag voor nieuwe klanten; de gebruiker hoort zijn eigen bedrag in te vullen." },
         "indicative": { "type": "boolean", "x-since": "0.19.0", "x-downgrade": "nullify",
           "description": "true = indicatie: bedrag genoemd door minstens twee vergelijkingssites, niet door de aanbieder zelf bevestigd. verified is dan false." },
         "indicative_sources": { "type": "array", "x-since": "0.19.0", "x-downgrade": "drop", "minItems": 2,
